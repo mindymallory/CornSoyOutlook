@@ -1,0 +1,75 @@
+"""Shared helpers: HTTP with retries, data paths, and change-aware CSV writes."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+DATA.mkdir(exist_ok=True)
+MANIFEST = DATA / "manifest.json"
+
+SESSION = requests.Session()
+SESSION.headers["User-Agent"] = "outlook-charts/0.1 (GitHub Actions data refresh)"
+
+
+def get(url: str, *, params=None, headers=None, tries: int = 4, timeout: int = 120):
+    """GET with exponential backoff. USDA endpoints are slow right after a release."""
+    last = None
+    for i in range(tries):
+        try:
+            r = SESSION.get(url, params=params, headers=headers, timeout=timeout)
+            if r.status_code == 200:
+                return r
+            last = RuntimeError(f"{r.status_code} {r.reason} for {r.url}")
+        except requests.RequestException as e:  # network hiccup
+            last = e
+        time.sleep(5 * 2**i)
+    raise last
+
+
+def require_env(name: str) -> str:
+    v = os.environ.get(name, "").strip()
+    if not v:
+        raise SystemExit(f"Missing secret {name}. Add it under Settings > Secrets and variables > Actions.")
+    return v
+
+
+def write_csv(df: pd.DataFrame, name: str, source: str) -> bool:
+    """Write data/<name>.csv only when the content changed; record the fetch in manifest.json.
+
+    Returns True when the file changed, so the workflow commits only real updates.
+    """
+    path = DATA / f"{name}.csv"
+    new = df.to_csv(index=False)
+    old = path.read_text() if path.exists() else None
+    changed = new != old
+    if changed:
+        path.write_text(new)
+    man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    entry = man.get(name, {})
+    entry.update(
+        source=source,
+        rows=len(df),
+        sha1=hashlib.sha1(new.encode()).hexdigest()[:12],
+        checked_utc=datetime.now(timezone.utc).isoformat(timespec="minutes"),
+    )
+    if changed:
+        entry["updated_utc"] = entry["checked_utc"]
+    man[name] = entry
+    MANIFEST.write_text(json.dumps(man, indent=2, sort_keys=True))
+    print(f"{name}: {'UPDATED' if changed else 'unchanged'} ({len(df)} rows)")
+    return changed
+
+
+def marketing_year_now(month_start: int = 9) -> int:
+    """Corn and soybeans: U.S. marketing year starts Sep 1. MY 2025 = Sep 2025-Aug 2026."""
+    t = datetime.now(timezone.utc)
+    return t.year if t.month >= month_start else t.year - 1
