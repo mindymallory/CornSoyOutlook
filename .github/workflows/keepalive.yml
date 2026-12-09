@@ -1,0 +1,19 @@
+name: Monthly health check
+# GitHub pauses scheduled workflows after 60 days without repository activity.
+# This run fails loudly if any data file has not been checked in 10 days.
+on:
+  schedule: [{ cron: "0 15 1 * *" }]
+  workflow_dispatch: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json, datetime as dt, sys
+          m = json.load(open("data/manifest.json"))
+          now = dt.datetime.now(dt.timezone.utc)
+          stale = [k for k, v in m.items() if (now - dt.datetime.fromisoformat(v["checked_utc"])).days > 10]
+          print("stale:", stale); sys.exit(1 if stale else 0)
+          PY

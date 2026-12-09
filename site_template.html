@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corn and Soybean Outlook: Live Charts</title>
+<style>
+  :root { --bg:#ffffff; --text:#191919; --muted:#666666; --rule:#e3e3e3; --link:#1f6fc8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --rule:#333; --link:#6aa9f0; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:24px 20px 64px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:48px 0 6px; }
+  .sub, .missing, details, footer { color:var(--muted); font-size:.92rem; }
+  a { color:var(--link); } section { border-top:1px solid var(--rule); }
+  .js-plotly-plot { background:#fff; border-radius:6px; }
+  ul.cite li { margin-bottom:6px; }
+</style>
+</head>
+<body><main>
+<h1>Corn and Soybean Outlook: Live Charts</h1>
+<p class="sub">Charts refresh automatically when USDA publishes new data. Page built {{BUILT}}.
+Every chart lists its exact source and release schedule; the plotted numbers are downloadable.</p>
+<nav><ol>
+{{TOC}}
+</ol></nav>
+{{SECTIONS}}
+<footer><p>All data are public U.S. Department of Agriculture releases, used without modification other than the
+unit conversions and ratios described under each chart. USDA does not endorse this site.</p></footer>
+</main></body></html>

@@ -1,0 +1,62 @@
+# Release calendar for the sources behind the outlook charts.
+# Times are US Eastern. GitHub Actions cron runs in UTC; see .github/workflows/update-data.yml.
+# Sources:
+#   WASDE 2026/2027: USDA OCE WASDE page (usda.gov/wasde), checked 2026-12-09
+#   NASS 2027: OMB "Schedule of Release Dates for Principal Federal Economic Indicators for 2027"
+#   2026 NASS/FAS: CME Group, "Understanding Major USDA Reports in 2026"
+#   ERS: data product pages (next-update dates shown there)
+
+wasde:            # also the day FAS updates PSD Online and the PSD API
+  time_et: "12:00"
+  2026: [2026-01-12, 2026-02-10, 2026-03-10, 2026-04-09, 2026-05-12, 2026-06-11,
+         2026-07-10, 2026-08-12, 2026-09-11, 2026-10-09, 2026-11-10, 2026-12-10]
+  2027: [2027-01-12, 2027-02-10, 2027-03-10, 2027-04-09, 2027-05-12, 2027-06-11,
+         2027-07-09, 2027-08-12, 2027-09-10, 2027-10-08, 2027-11-10, 2027-12-10]
+
+nass_crop_production:   # same days as WASDE in 2027
+  time_et: "12:00"
+  2027: [2027-01-12, 2027-02-10, 2027-03-10, 2027-04-09, 2027-05-12, 2027-06-11,
+         2027-07-09, 2027-08-12, 2027-09-10, 2027-10-08, 2027-11-10, 2027-12-10]
+
+nass_grain_stocks:
+  time_et: "12:00"
+  2026: [2026-01-12, 2026-03-31, 2026-06-30, 2026-09-30]
+  2027: [2027-01-12, 2027-03-31, 2027-06-30, 2027-09-30]
+
+nass_prospective_plantings:
+  time_et: "12:00"
+  2026: [2026-03-31]
+  2027: [2027-03-31]
+
+nass_acreage:
+  time_et: "12:00"
+  2026: [2026-06-30]
+  2027: [2027-06-30]
+
+nass_agricultural_prices:   # monthly prices received; MYA price builds from these
+  time_et: "15:00"
+  2027: [2027-01-29, 2027-02-26, 2027-03-30, 2027-04-30, 2027-05-28, 2027-06-29,
+         2027-07-30, 2027-08-31, 2027-09-29, 2027-10-29, 2027-11-30, 2027-12-30]
+
+nass_crop_progress:
+  time_et: "16:00"
+  rule: "Mondays (Tuesday after a federal holiday), early April through late November"
+
+fas_export_sales:
+  time_et: "08:30"
+  rule: "Thursdays; shifts one day later in holiday weeks"
+
+ams_fgis_export_inspections:
+  time_et: "11:00"
+  rule: "Mondays (Tuesday after a federal holiday); FGIS CY{year}.csv refreshed the same day"
+
+ers_feed_grains_database:
+  rule: "Monthly, one to two business days after WASDE"
+  next_update_shown: 2026-12-11
+
+ers_oil_crops_yearbook:
+  rule: "Annual, March"
+  next_update_shown: 2027-03-22
+
+conab_grain_survey:   # Brazil; monthly 'levantamento'
+  rule: "Monthly; dates in the annual Conab calendar on gov.br/conab (2026 calendar: calendario-de-safras-e-prohort-2026.pdf)"
