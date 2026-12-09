@@ -20,6 +20,18 @@ SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "outlook-charts/0.1 (GitHub Actions data refresh)"
 
 
+class HTTPError(RuntimeError):
+    def __init__(self, status: int, msg: str):
+        super().__init__(msg)
+        self.status = status
+
+
+def _redact(url: str) -> str:
+    """Keep API keys out of the Actions log."""
+    import re
+    return re.sub(r"(key|api_key)=[^&]+", r"\1=***", url)
+
+
 def get(url: str, *, params=None, headers=None, tries: int = 4, timeout: int = 120):
     """GET with exponential backoff. USDA endpoints are slow right after a release."""
     last = None
@@ -28,7 +40,9 @@ def get(url: str, *, params=None, headers=None, tries: int = 4, timeout: int = 1
             r = SESSION.get(url, params=params, headers=headers, timeout=timeout)
             if r.status_code == 200:
                 return r
-            last = RuntimeError(f"{r.status_code} {r.reason} for {r.url}")
+            last = HTTPError(r.status_code, f"{r.status_code} {r.reason} for {_redact(r.url)}: {r.text[:200]}")
+            if 400 <= r.status_code < 500 and r.status_code != 429:
+                break  # a bad request or a refused key will not succeed on retry
         except requests.RequestException as e:  # network hiccup
             last = e
         time.sleep(5 * 2**i)
@@ -73,3 +87,30 @@ def marketing_year_now(month_start: int = 9) -> int:
     """Corn and soybeans: U.S. marketing year starts Sep 1. MY 2025 = Sep 2025-Aug 2026."""
     t = datetime.now(timezone.utc)
     return t.year if t.month >= month_start else t.year - 1
+
+
+# FAS Open Data moved behind an API gateway at api.fas.usda.gov (key in "X-Api-Key").
+# The older host still answers for some keys, with the key in "API_KEY". Try the gateway
+# first and remember whichever host accepts the key for the rest of the run.
+FAS_HOSTS = [
+    ("https://api.fas.usda.gov", "X-Api-Key"),
+    ("https://apps.fas.usda.gov/OpenData", "API_KEY"),
+]
+_fas_host = None
+
+
+def fas_get(path: str):
+    """GET an FAS Open Data path such as /api/psd/countries; returns parsed JSON."""
+    global _fas_host
+    key = require_env("FAS_API_KEY")
+    hosts = [_fas_host] if _fas_host else FAS_HOSTS
+    last = None
+    for base, header in hosts:
+        try:
+            r = get(base + path, headers={header: key, "Accept": "application/json"})
+            _fas_host = (base, header)
+            return r.json()
+        except Exception as e:
+            last = e
+            print(f"FAS {base}{path}: {e}")
+    raise last

@@ -26,13 +26,14 @@ SERIES = {
 }
 
 
-def query(key: str, short_desc: str, freq: str, extra: dict | None = None) -> pd.DataFrame:
+def query(key: str, short_desc: str, extra: dict | None = None) -> pd.DataFrame:
+    """All national survey rows for one series. Frequency is filtered in pandas, because
+    Quick Stats answers HTTP 400 (not an empty list) when a filter matches nothing."""
     params = {
         "key": key,
         "source_desc": "SURVEY",
         "agg_level_desc": "NATIONAL",
         "short_desc": short_desc,
-        "freq_desc": freq,
         "format": "JSON",
     }
     params.update(extra or {})
@@ -49,29 +50,29 @@ def main():
 
     rows = []
     for crop, sd in SERIES["us_production"].items():
-        df = query(key, sd, "ANNUAL")
-        df = df[df["reference_period_desc"] == "YEAR"]  # final estimate; in-season forecasts say "YEAR - AUG FORECAST"
+        df = query(key, sd)
+        df = df[(df["freq_desc"] == "ANNUAL") & (df["reference_period_desc"] == "YEAR")]  # final estimate; in-season forecasts say "YEAR - AUG FORECAST"
         rows.append(df.assign(crop=crop)[["crop", "year", "value"]])
     prod = pd.concat(rows).rename(columns={"value": "production_bu"})
     write_csv(prod.sort_values(["crop", "year"]), "nass_us_production",
               "USDA NASS Quick Stats, Crop Production (annual)")
 
-    rows = []
+    # Price received: one pull per crop, split into marketing-year averages and monthly prices.
+    # MYA rows carry reference_period_desc "MARKETING YEAR"; monthly rows carry "JAN".."DEC".
+    mya_rows, mon_rows = [], []
     for crop, sd in SERIES["us_mya_price"].items():
-        df = query(key, sd, "MARKETING YEAR")
-        rows.append(df.assign(crop=crop)[["crop", "year", "value"]])
-    mya = pd.concat(rows).rename(columns={"value": "mya_price_usd_bu"})
+        df = query(key, sd)
+        mya_rows.append(df[df["reference_period_desc"] == "MARKETING YEAR"].assign(crop=crop)[["crop", "year", "value"]])
+        m = df[(df["freq_desc"] == "MONTHLY") & (df["year"].astype(int) >= 2000)]
+        mon_rows.append(m.assign(crop=crop)[["crop", "year", "reference_period_desc", "value"]])
+    mya = pd.concat(mya_rows).rename(columns={"value": "mya_price_usd_bu"})
+    if mya.empty:
+        raise SystemExit("NASS: no marketing-year price rows; check reference_period_desc values")
     write_csv(mya.sort_values(["crop", "year"]), "nass_us_mya_price",
               "USDA NASS Quick Stats, Agricultural Prices, marketing-year average price received")
-
-    rows = []
-    for crop, sd in SERIES["us_mya_price"].items():
-        df = query(key, sd, "MONTHLY", {"year__GE": "2000"})
-        rows.append(df.assign(crop=crop)[["crop", "year", "reference_period_desc", "value"]])
-    monthly = pd.concat(rows).rename(columns={"reference_period_desc": "month", "value": "price_usd_bu"})
+    monthly = pd.concat(mon_rows).rename(columns={"reference_period_desc": "month", "value": "price_usd_bu"})
     write_csv(monthly.sort_values(["crop", "year"]), "nass_us_monthly_price",
               "USDA NASS Quick Stats, Agricultural Prices, monthly price received")
-
 
 if __name__ == "__main__":
     main()
