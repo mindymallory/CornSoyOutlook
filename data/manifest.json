@@ -1,0 +1,30 @@
+{
+  "ers_feed_grains": {
+    "checked_utc": "2026-12-09T23:32+00:00",
+    "rows": 24869,
+    "sha1": "676b6e4adbc8",
+    "source": "USDA ERS, Feed Grains Database, Yearbook Tables (all years)",
+    "updated_utc": "2026-12-09T23:32+00:00"
+  },
+  "ers_oil_crops": {
+    "checked_utc": "2026-12-09T23:32+00:00",
+    "rows": 30935,
+    "sha1": "f49d57aa1841",
+    "source": "USDA ERS, Oil Crops Yearbook, All Tables",
+    "updated_utc": "2026-12-09T23:32+00:00"
+  },
+  "fgis_weekly_inspections": {
+    "checked_utc": "2026-12-09T23:30+00:00",
+    "rows": 1766,
+    "sha1": "acf9fdb43318",
+    "source": "USDA AMS FGIS, Export Grain Inspections (yearly certificate files)",
+    "updated_utc": "2026-12-09T23:30+00:00"
+  },
+  "nass_us_production": {
+    "checked_utc": "2026-12-09T23:31+00:00",
+    "rows": 264,
+    "sha1": "562592395b53",
+    "source": "USDA NASS Quick Stats, Crop Production (annual)",
+    "updated_utc": "2026-12-09T23:31+00:00"
+  }
+}
