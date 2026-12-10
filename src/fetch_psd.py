@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import pandas as pd
 
+from datetime import date
+
 from common import DATA, fas_get, marketing_year_now, write_csv
+from freshness import wasde_release
 
 COMMODITIES = {"CORN": "0440000", "SOYBEANS": "2222000"}
 FIRST_MY = 1976
@@ -61,6 +64,7 @@ def main():
     if not frames:
         raise SystemExit("PSD: no data returned for any year; check the FAS key and host messages above")
     new = pd.concat(frames)
+    release = psd_vintage(new)
     new["attribute"] = new["attributeId"].map(attr_name)
     new["country"] = new["countryCode"].map(cty_name)
     keep = ["crop", "commodityCode", "countryCode", "country", "marketYear", "attribute", "unitId", "value"]
@@ -74,7 +78,25 @@ def main():
         new = pd.concat([old, new])
     new = new.drop_duplicates(["crop", "countryCode", "marketYear", "attribute"], keep="last")
     write_csv(new.sort_values(["crop", "countryCode", "marketYear", "attribute"]), "psd_country_balance",
-              "USDA FAS, Production, Supply and Distribution (PSD) database, via FAS OpenData API")
+              "USDA FAS, Production, Supply and Distribution (PSD) database, via FAS OpenData API",
+              release=release)
+
+
+def psd_vintage(raw: pd.DataFrame):
+    """PSD records carry calendarYear and month: the release they come from. USDA posts each
+    month's PSD update on that month's WASDE day, so the release time is the WASDE time."""
+    print("PSD record columns:", list(raw.columns))
+    low = {c.lower(): c for c in raw.columns}
+    if "calendaryear" not in low or "month" not in low:
+        print("PSD: records carry no release month")
+        return None
+    ym = pd.to_numeric(raw[low["calendaryear"]], errors="coerce") * 100 + pd.to_numeric(raw[low["month"]], errors="coerce")
+    if ym.dropna().empty:
+        return None
+    y, m = divmod(int(ym.max()), 100)
+    t = wasde_release(y, m)
+    return {"when": t, "vintage": f"{date(y, m, 1):%B %Y} PSD update", "key": f"{y}-{m:02d}",
+            "basis": "release month on the PSD records; USDA posts PSD with that month's WASDE (noon ET)"}
 
 
 if __name__ == "__main__":

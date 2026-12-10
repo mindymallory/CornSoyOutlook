@@ -21,6 +21,7 @@ import zipfile
 import pandas as pd
 
 from common import get, write_csv
+from freshness import header_time, page_updated
 
 BASE = "https://www.ers.usda.gov"
 CAR_PAGE = BASE + "/data-products/commodity-costs-and-returns"
@@ -45,17 +46,32 @@ def link(html: str, pattern: str, page: str) -> str:
 
 def costs_and_returns():
     html = get(CAR_PAGE).text
-    hist = []
+    hist, stamps = [], []
     for crop in ("corn", "soybeans"):
         url = link(html, rf'href="([^"]*/media/\d+/{crop}\.csv[^"]*)"', CAR_PAGE)
-        d = pd.read_csv(io.BytesIO(get(url).content), encoding_errors="replace")
+        resp = get(url)
+        stamps.append(header_time(resp))
+        d = pd.read_csv(io.BytesIO(resp.content), encoding_errors="replace")
         hist.append(d[d["Region"] == "U.S. total"])
     write_csv(pd.concat(hist), "ers_costs_returns",
-              "USDA ERS, Commodity Costs and Returns, corn and soybeans, U.S. total")
+              "USDA ERS, Commodity Costs and Returns, corn and soybeans, U.S. total",
+              release=file_or_page(stamps, html))
     url = link(html, r'href="([^"]*cost-of-production-forecasts[^"]*\.csv[^"]*)"', CAR_PAGE)
-    f = pd.read_csv(io.BytesIO(get(url).content), encoding_errors="replace")
+    resp = get(url)
+    f = pd.read_csv(io.BytesIO(resp.content), encoding_errors="replace")
     f = f[f["Commodity"].isin(["Corn", "Soybeans"]) & (f["Region"] == "U.S. total")]
-    write_csv(f, "ers_cost_forecasts", "USDA ERS, Cost-of-production forecasts for major U.S. field crops")
+    write_csv(f, "ers_cost_forecasts", "USDA ERS, Cost-of-production forecasts for major U.S. field crops",
+              release=file_or_page([header_time(resp)], html))
+
+
+def file_or_page(stamps, html):
+    """History and forecasts share one page but update on different days, so each file's own
+    Last-Modified stamp comes first and the page's 'Last updated' date is the fallback."""
+    stamps = [t for t in stamps if t]
+    if stamps:
+        return {"when": max(stamps), "basis": "data file's Last-Modified time stamp"}
+    d = page_updated(html)
+    return {"when": d, "basis": "'Last updated' date on the ERS data page"} if d else None
 
 
 def zip_csvs(blob, prefix=""):
@@ -92,8 +108,15 @@ def farm_income():
     if d.empty:
         raise RuntimeError(f"ERS farm income: none of {list(FIW_VARIABLES)} found for US")
     out = d[[var, year, amt]].rename(columns={var: "variable", year: "year", amt: "thousand_usd"})
+    rel = None
+    if "publicationdate" in cols:
+        pub = pd.to_datetime(d[cols["publicationdate"]], errors="coerce", format="mixed").dropna()
+        if not pub.empty:
+            rel = {"when": pub.max().date().isoformat(), "basis": "PublicationDate in the ERS release file"}
+    if rel is None and page_updated(html):
+        rel = {"when": page_updated(html), "basis": "'Last updated' date on the ERS data page"}
     write_csv(out.sort_values(["variable", "year"]), "ers_farm_income",
-              "USDA ERS, Farm Income and Wealth Statistics, U.S. totals")
+              "USDA ERS, Farm Income and Wealth Statistics, U.S. totals", release=rel)
 
 
 def main():

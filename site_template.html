@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corn and Soybean Outlook: Live Charts</title>
 <style>
-  :root { --bg:#ffffff; --text:#191919; --muted:#666666; --rule:#e3e3e3; --link:#1f6fc8; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --rule:#333; --link:#6aa9f0; } }
+  :root { --bg:#ffffff; --text:#191919; --muted:#666666; --rule:#e3e3e3; --link:#1f6fc8; --panel:#f6f7f8; --ok:#1a7f37; --late:#b42318; --pend:#9a6700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --rule:#333; --link:#6aa9f0; --panel:#222426; --ok:#4cc06a; --late:#ff7b72; --pend:#e3b341; } }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
   main { max-width:1040px; margin:0 auto; padding:24px 20px 64px; }
   h1 { font-size:1.7rem; margin:0 0 4px; } h2.group { font-size:1.45rem; margin:64px 0 0; }
@@ -26,15 +26,32 @@
   table.bs tr.sub th { padding-left:24px; }
   table.bs tr.computed th, table.bs tr.computed td { font-style:italic; }
   table.bs .unit, table.bs .note, p.bsnote { color:var(--muted); font-size:0.85em; }
+  .freshbox { margin:8px 0 12px; }
+  p.fresh { margin:4px 0; padding:6px 10px; border-left:4px solid var(--rule); background:var(--panel); font-size:.9rem; line-height:1.45; }
+  p.fresh .fdet, p.fresh .fnote { color:var(--muted); font-size:.92em; }
+  p.fresh .badge, table.fresh td.st { font-weight:600; white-space:nowrap; }
+  p.fresh .badge { margin-right:4px; }
+  p.fresh.ok { border-left-color:var(--ok); } p.fresh.ok .badge, table.fresh tr.ok td.st { color:var(--ok); }
+  p.fresh.late { border-left-color:var(--late); } p.fresh.late .badge, table.fresh tr.late td.st { color:var(--late); }
+  p.fresh.pending { border-left-color:var(--pend); } p.fresh.pending .badge, table.fresh tr.pending td.st { color:var(--pend); }
+  p.fresh .fnote { color:var(--text); }
+  .basis { color:var(--muted); font-size:.85em; }
+  table.bs.fresh td { text-align:left; white-space:normal; vertical-align:top; min-width:90px; }
+  table.bs.fresh thead th { text-align:left; }
+  table.bs.fresh tbody th { vertical-align:top; font-weight:600; }
+  section.freshsum h2 { font-size:1.45rem; margin:40px 0 4px; }
 </style>
 </head>
 <body><main>
 <h1>Corn and Soybean Outlook: Live Charts</h1>
 <p class="sub">Charts refresh automatically when USDA publishes new data. Page built {{BUILT}}.
-Every chart lists its exact source and release schedule; the plotted numbers are downloadable.</p>
+Every chart lists its exact source and release schedule; the plotted numbers are downloadable.
+The box above each chart says which week, month or report it shows and when USDA released it.</p>
 <nav><ol>
+<li><a href="#freshness">Data freshness: every source at a glance</a></li>
 {{TOC}}
 </ol></nav>
+{{FRESHNESS}}
 {{SECTIONS}}
 <footer><p>All data are public releases of the U.S. Department of Agriculture, the U.S. Energy Information
 Administration and the Federal Reserve, used without modification other than the unit conversions, averages and

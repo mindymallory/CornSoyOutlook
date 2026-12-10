@@ -17,6 +17,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from common import DATA, MANIFEST, ROOT
+import freshness as fr
 
 SITE = ROOT / "site"
 (SITE / "data").mkdir(parents=True, exist_ok=True)
@@ -1161,6 +1162,129 @@ GROUPS = [
 
 
 
+
+# ---------------------------------------------------------------- data freshness
+
+# Datasets where every scheduled release brings a new period (a week, month or report). Only for
+# these can the page say a newer release is missing; an annual series does not change each month.
+EACH_RELEASE_NEW = {"esr_weekly_by_country", "fgis_weekly_inspections", "psd_country_balance", "wasde_us_balance",
+                    "nass_us_monthly_price", "nass_soybean_crush", "eia_weekly_ethanol"}
+
+
+def _utc(s):
+    if not s:
+        return None
+    t = datetime.fromisoformat(s)
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def et(t, timed=True) -> str:
+    """'Thu Dec 10, 2026, 12:00 PM ET' (or the date alone)."""
+    t = t.astimezone(fr.ET) if t.tzinfo else t.replace(tzinfo=fr.ET)
+    d = f"{t:%a} {t:%b} {t.day}, {t.year}"
+    if not timed:
+        return d
+    return f"{d}, {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'} ET"
+
+
+def freshness(name, man, now):
+    """Everything the page says about one dataset's vintage, as plain strings."""
+    label, cal = fr.META.get(name, (name, None))
+    e = man.get(name)
+    out = {"name": label}
+    if not e:
+        out.update(status="missing", badge="Not fetched yet", latest="No data yet", released="", first="", checked="",
+                   next="", note="The workflow has not saved this file yet; the workflow log says why (often a "
+                                 "missing API key).")
+        return out
+    out["latest"] = e.get("latest_obs") or "not recorded yet (appears after the next run)"
+    rel_s = e.get("release_et")
+    rel = None
+    if rel_s:
+        timed = len(rel_s) > 10
+        rel = datetime.fromisoformat(rel_s).replace(tzinfo=fr.ET)
+        out["released"] = et(rel, timed)
+        out["released_basis"] = e.get("release_basis", "")
+    else:
+        out["released"] = "Not stated by the source"
+        out["released_basis"] = ""
+    first = _utc(e.get("first_seen_utc") or e.get("updated_utc"))
+    out["first"] = ("by " if e.get("first_seen_backfilled") or not e.get("first_seen_utc") else "") + et(first) \
+        if first else "not recorded"
+    checked = _utc(e.get("checked_utc"))
+    out["checked"] = et(checked) if checked else "not recorded"
+    nxt = fr.next_release(cal, now) if cal else {"when": None, "basis": "not on our release calendar"}
+    out["next"] = (et(nxt["when"], nxt.get("timed", True)) + (f" ({nxt['basis']})" if nxt["basis"] != "USDA release calendar" else "")) \
+        if nxt["when"] else nxt["basis"]
+    # Was a newer release due? Count from the vintage's release (or, failing that, when we first saw it).
+    out["status"], out["badge"], out["note"] = "info", "Schedule not dated", ""
+    base = rel or first
+    if cal and base:
+        due = fr.next_release(cal, base)
+        if due["when"] is None:
+            out["badge"] = "No dated schedule"
+        elif name not in EACH_RELEASE_NEW:
+            out["badge"] = "Annual or occasional series"
+            out["note"] = "A scheduled release does not always add a new period here, so no check for a missed one."
+        elif checked and due["when"] <= checked:
+            out["status"], out["badge"] = "late", "Newer release not found"
+            out["note"] = (f"USDA's schedule had a newer release on {et(due['when'], due.get('timed', True))}; "
+                           f"the last check, {et(checked)}, still found the data above.")
+        elif due["when"] <= now:
+            out["status"], out["badge"] = "pending", "Newer release out, not checked yet"
+            out["note"] = (f"A newer release was due {et(due['when'], due.get('timed', True))}, after this site's "
+                           "last check. The site checks again at its next scheduled run.")
+        else:
+            out["status"], out["badge"] = "ok", "Up to date"
+            out["note"] = "No newer release was scheduled before the last check."
+    return out
+
+
+ICON = {"ok": "✓", "late": "⚠", "pending": "◷", "missing": "–", "info": "·"}
+
+
+def fresh_block(names, man, now) -> str:
+    """The visible freshness box above a chart or table: one entry per input file."""
+    rows = []
+    for n in names:
+        f = freshness(n, man, now)
+        basis = f' <span class="basis">({html.escape(f["released_basis"])})</span>' if f.get("released_basis") else ""
+        details = (f'Released: {html.escape(f["released"])}{basis} · On this site since: {html.escape(f["first"])} · '
+                   f'Last checked: {html.escape(f["checked"])} · Next release: {html.escape(f["next"])}'
+                   if f["status"] != "missing" else html.escape(f["note"]))
+        note = f'<br><span class="fnote">{html.escape(f["note"])}</span>' if f["note"] and f["status"] in ("late", "pending") else ""
+        rows.append(f'<p class="fresh {f["status"]}"><span class="badge">{ICON[f["status"]]} {html.escape(f["badge"])}</span> '
+                    f'<b>{html.escape(f["name"])}:</b> {html.escape(f["latest"])}<br>'
+                    f'<span class="fdet">{details}</span>{note}</p>')
+    return '<div class="freshbox">' + "".join(rows) + "</div>"
+
+
+def fresh_table(man, now) -> str:
+    used = []
+    for c in CHARTS:
+        for i in c["inputs"]:
+            if i not in used:
+                used.append(i)
+    body = []
+    for n in used:
+        f = freshness(n, man, now)
+        basis = f'<br><span class="basis">{html.escape(f.get("released_basis", ""))}</span>' if f.get("released_basis") else ""
+        body.append(
+            f'<tr class="{f["status"]}"><th>{html.escape(f["name"])}</th><td>{html.escape(f["latest"])}</td>'
+            f'<td>{html.escape(f["released"])}{basis}</td><td>{html.escape(f["first"])}</td>'
+            f'<td>{html.escape(f["checked"])}</td><td>{html.escape(f["next"])}</td>'
+            f'<td class="st">{ICON[f["status"]]} {html.escape(f["badge"])}</td></tr>')
+    return f"""<section id="freshness" class="freshsum">
+<h2>Data freshness</h2>
+<p class="sub">Each source's newest data, when USDA (or EIA, or the Fed) released it, when this site first picked it
+up, and when it last checked. All times are U.S. Eastern. The release time comes from the source itself wherever it
+states one, and the small print says where; "not stated" means the source gives none, and no date is guessed.
+"On this site since" changes only when a new week, month or report arrives, not when the workflow merely runs.</p>
+<div class="bs"><table class="bs fresh"><thead><tr><th>Source</th><th>Latest data</th><th>Released</th>
+<th>On this site since</th><th>Last checked</th><th>Next scheduled release</th><th>Status</th></tr></thead>
+<tbody>{''.join(body)}</tbody></table></div>
+</section>"""
+
 def manifest():
     return json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
 
@@ -1195,9 +1319,11 @@ def main():
         for i in ids:
             first = render(by_id[i], ctx, man, sections, toc, first)
         toc.append("</ol></li>")
-    built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    now = datetime.now(timezone.utc)
+    built = et(now)
     page = (ROOT / "site_template.html").read_text()
-    page = page.replace("{{TOC}}", "\n".join(toc)).replace("{{SECTIONS}}", "\n".join(sections)).replace("{{BUILT}}", built)
+    page = (page.replace("{{TOC}}", "\n".join(toc)).replace("{{SECTIONS}}", "\n".join(sections))
+            .replace("{{BUILT}}", built).replace("{{FRESHNESS}}", fresh_table(man, now)))
     (SITE / "index.html").write_text(page)
     print(f"site built {built}")
 
@@ -1209,7 +1335,8 @@ def render(ch, ctx, man, sections, toc, first):
     except Exception as e:  # keep the site up if one chart breaks
         print(f"{ch['id']}: FAILED {e!r}")
         res = None
-    updated = [man.get(i, {}).get("updated_utc", "not yet fetched")[:10] for i in ch["inputs"]]
+    updated = [et(_utc(man[i]["updated_utc"])) if man.get(i, {}).get("updated_utc") else "not yet fetched"
+               for i in ch["inputs"]]
     cites = "".join(f"<li>{html.escape(CITE[s])}</li>" for s in ch["sources"])
     toc.append(f'<li><a href="#{ch["id"]}">{html.escape(ch["title"])}</a></li>')
     if res is None:
@@ -1229,12 +1356,13 @@ def render(ch, ctx, man, sections, toc, first):
     sections.append(f"""
 <section id="{ch['id']}">
   <h3>{html.escape(ch['title'])}</h3>
+  {fresh_block(ch["inputs"], man, datetime.now(timezone.utc))}
   <p>{html.escape(ch['text'])}</p>
   {body}
   <details><summary>Source and update schedule</summary>
     <ul class="cite">{cites}</ul>
     <p><b>Series:</b> {html.escape(ch['series'])}</p>
-    <p><b>Updated:</b> {html.escape(ch['cadence'])} Data last changed: {', '.join(updated)}.</p>
+    <p><b>Updated:</b> {html.escape(ch['cadence'])} File content last changed (including revisions): {'; '.join(updated)}.</p>
   </details>
 </section>""")
     return first

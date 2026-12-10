@@ -56,11 +56,18 @@ def require_env(name: str) -> str:
     return v
 
 
-def write_csv(df: pd.DataFrame, name: str, source: str) -> bool:
+def write_csv(df: pd.DataFrame, name: str, source: str, release: dict | None = None) -> bool:
     """Write data/<name>.csv only when the content changed; record the fetch in manifest.json.
+
+    The manifest also records which vintage of data the file holds (latest_obs, latest_key), when
+    the source released it (release_et, release_basis; see freshness.py), and first_seen_utc, the
+    first run that saw this vintage. first_seen_utc changes only when a new vintage arrives, not
+    on revisions or reruns, so the page can show when new data really came in.
 
     Returns True when the file changed, so the workflow commits only real updates.
     """
+    import freshness
+    df, info = freshness.describe(name, df, release)
     path = DATA / f"{name}.csv"
     new = df.to_csv(index=False)
     old = path.read_text() if path.exists() else None
@@ -69,17 +76,32 @@ def write_csv(df: pd.DataFrame, name: str, source: str) -> bool:
         path.write_text(new)
     man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     entry = man.get(name, {})
+    had_history = "updated_utc" in entry
+    prev_key = entry.get("latest_key")
+    now = datetime.now(timezone.utc).isoformat(timespec="minutes")
     entry.update(
         source=source,
         rows=len(df),
         sha1=hashlib.sha1(new.encode()).hexdigest()[:12],
-        checked_utc=datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        checked_utc=now,
+        **info,
     )
+    if prev_key != info["latest_key"]:
+        if prev_key is None and had_history and not changed:
+            # Files fetched before vintages were tracked: the earliest record we have is the last
+            # content change, so the page says "by" that time rather than claiming the moment.
+            entry["first_seen_utc"] = entry["updated_utc"]
+            entry["first_seen_backfilled"] = True
+        else:
+            entry["first_seen_utc"] = now
+            entry.pop("first_seen_backfilled", None)
     if changed:
-        entry["updated_utc"] = entry["checked_utc"]
+        entry["updated_utc"] = now
     man[name] = entry
     MANIFEST.write_text(json.dumps(man, indent=2, sort_keys=True))
-    print(f"{name}: {'UPDATED' if changed else 'unchanged'} ({len(df)} rows)")
+    print(f"{name}: {'UPDATED' if changed else 'unchanged'} ({len(df)} rows); latest {info['latest_obs']}, "
+          f"released {info['release_et'] or 'n/a'} ({info['release_basis']})"
+          f"{'; NEW VINTAGE' if prev_key != info['latest_key'] else ''}")
     return changed
 
 
