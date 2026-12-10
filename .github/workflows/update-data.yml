@@ -7,7 +7,7 @@ on:
     - cron: "0 14 * * 4,5"     # FAS Export Sales: Thu 8:30 AM ET (Fri in holiday weeks)
     - cron: "15 17 * * 1,2"    # FGIS export inspections: Mon 11 AM ET (Tue after holidays)
     - cron: "40 17 * * 1-5"    # WASDE / PSD / Crop Production / Grain Stocks: noon ET
-    - cron: "30 21 * * 1-5"    # NASS Agricultural Prices 3 PM ET; ERS file refresh catch-up
+    - cron: "30 21 * * 1-5"    # NASS Agricultural Prices 3 PM ET; ERS, EIA (Wed), daily grain bids
   workflow_dispatch: {}
   # Rebuild when the code changes. The bot's own data commits use GITHUB_TOKEN, which never
   # starts another run, so this cannot loop.
@@ -39,10 +39,12 @@ jobs:
         env:
           NASS_API_KEY: ${{ secrets.NASS_API_KEY }}
           FAS_API_KEY: ${{ secrets.FAS_API_KEY }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}       # optional: biofuel feedstocks, ethanol
+          MMN_API_KEY: ${{ secrets.MMN_API_KEY }}       # optional: fertilizer prices, Indiana basis
         run: |
           cd src
           status=0
-          for s in fetch_esr fetch_fgis fetch_psd fetch_nass fetch_ers; do
+          for s in fetch_esr fetch_fgis fetch_psd fetch_nass fetch_ers fetch_ers_econ fetch_eia fetch_mmn fetch_fred; do
             python "$s.py" || { echo "::warning::$s failed"; status=1; }
           done
           echo "FETCH_STATUS=$status" >> "$GITHUB_ENV"

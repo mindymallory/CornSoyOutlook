@@ -65,9 +65,14 @@ def main():
     new["country"] = new["countryCode"].map(cty_name)
     keep = ["crop", "commodityCode", "countryCode", "country", "marketYear", "attribute", "unitId", "value"]
     new = new[keep]
+    # The API returns some fields as text; match the saved file's types so the refresh replaces
+    # those years instead of appending a second copy.
+    new["marketYear"] = pd.to_numeric(new["marketYear"]).astype(int)
+    new["value"] = pd.to_numeric(new["value"], errors="coerce")
     if not old.empty:
         old = old[~(old["crop"].isin(new["crop"].unique()) & old["marketYear"].isin(new["marketYear"].unique()))]
         new = pd.concat([old, new])
+    new = new.drop_duplicates(["crop", "countryCode", "marketYear", "attribute"], keep="last")
     write_csv(new.sort_values(["crop", "countryCode", "marketYear", "attribute"]), "psd_country_balance",
               "USDA FAS, Production, Supply and Distribution (PSD) database, via FAS OpenData API")
 

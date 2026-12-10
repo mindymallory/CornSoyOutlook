@@ -114,3 +114,14 @@ def fas_get(path: str):
             last = e
             print(f"FAS {base}{path}: {e}")
     raise last
+
+
+def optional_env(name: str, what: str) -> str | None:
+    """A secret that only some charts need. Missing: print a GitHub warning and return None, so
+    the fetcher can exit cleanly and the rest of the site still builds."""
+    v = os.environ.get(name, "").strip()
+    if not v:
+        print(f"::warning::{name} is not set, so {what} will not update. "
+              f"Add it under Settings > Secrets and variables > Actions.")
+        return None
+    return v
