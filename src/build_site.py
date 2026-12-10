@@ -433,93 +433,113 @@ def _find(attrs, *keys):
     return None
 
 
+def _wasde_block(t, crop):
+    """One commodity's rows from a WASDE U.S. table. Each table stacks blocks (corn: feed grains in
+    metric tons, then corn in bushels; soybeans: beans, then oil, then meal). A block ends where an
+    (attribute, year, month) key repeats."""
+    t = t.sort_values("order")
+    seen, block, ids = set(), 0, []
+    for k in zip(t.attribute, t.market_year, t.forecast_month.fillna("")):
+        if k in seen:
+            block, seen = block + 1, set()
+        seen.add(k)
+        ids.append(block)
+    t = t.assign(block=ids)
+    if crop == "Corn":  # the bushel block is the one with the ethanol row
+        has = t.groupby("block").attribute.apply(lambda a: a.str.contains("Ethanol").any())
+        return t[t.block == (has[has].index[0] if has.any() else t.block.max())]
+    return t[t.block == 0]
+
+
+def _wasde_unit(attr):
+    a = attr.lower()
+    if "area" in a:
+        return "million acres"
+    if "yield" in a:
+        return "bushels per acre"
+    if "price" in a or "percent" in a:
+        return ""
+    return "million bushels"
+
+
 def chart_wasde_tables(ctx):
     w = ctx.get("wasde")
-    if w is None or w.empty or "ForecastYear" not in w:
+    if w is None or w.empty or "Report_Month" not in w:
         return chart_balance_sheet(ctx)  # PSD fallback until the WASDE file is first fetched
-    w = w.assign(ym=w.ForecastYear * 12 + w.ForecastMonth)
-    months = sorted(w.ym.unique())
-    cur = months[-1]
-    prev = months[-2] if len(months) > 1 else None
-    L = w[w.ym == cur]
-    fy, fm = int(L.ForecastYear.iloc[0]), int(L.ForecastMonth.iloc[0])
-    pm_name = MONTH_NAMES[(fm - 2) % 12][:3]
-    released = str(L.ReleaseDate.dropna().iloc[0]) if L.ReleaseDate.notna().any() else ""
+    w = w.assign(rm=pd.to_datetime(w.Report_Month, format="%B %Y", errors="coerce"))
+    rm = w.rm.max()
+    L = w[w.rm == rm]
+    cur_full, cur_abbr = rm.strftime("%B"), rm.strftime("%b")
     parts, rows_out = [], []
     for crop in ("Corn", "Soybeans"):
-        g = L[L.Commodity == crop].sort_values("order")
-        if g.empty:
+        t = L[L.crop == crop]
+        if t.empty:
             continue
-        title = g.ReportTitle.iloc[0]
-        attrs = list(dict.fromkeys(g.Attribute))
-        units = g.drop_duplicates("Attribute").set_index("Attribute")["Unit"].to_dict()
-        years = sorted(g.MarketYear.dropna().unique())
-        flags = g.dropna(subset=["MarketYear"]).drop_duplicates("MarketYear").set_index("MarketYear")["ProjEstFlag"]
-        vals = {y: g[g.MarketYear == y].drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
-                for y in years}
-        # Show three marketing years, as the WASDE tables do. When the latest file carries fewer, take
-        # the older year from the newest earlier report that still listed it.
-        source_note = {}
-        while len(years) < 3:
-            y0 = years[0]
-            older = f"{int(y0[:4]) - 1}/{str(int(y0[:4]))[-2:]}"
-            h = w[(w.Commodity == crop) & (w.MarketYear == older) & (w.ym < cur)]
-            if h.empty:
-                break
-            hm = h[h.ym == h.ym.max()]
-            vals[older] = hm.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
-            m = int(hm.ForecastMonth.iloc[0])
-            source_note[older] = f"{MONTH_NAMES[m - 1][:3]} {int(hm.ForecastYear.iloc[0])} report"
-            flags[older] = hm.ProjEstFlag.dropna().iloc[0] if hm.ProjEstFlag.notna().any() else ""
-            years.insert(0, older)
+        t = _wasde_block(t, crop).copy()
+        t["attr"] = t.attribute.str.replace(r"\s+\d+/$", "", regex=True).str.strip()
+        t["fm"] = t.forecast_month.fillna("")
+        years = list(dict.fromkeys(t.MarketYear))
+        flags = t.drop_duplicates("MarketYear").set_index("MarketYear")["ProjEstFlag"].fillna("").to_dict()
         proj = years[-1]
-        change = None
-        if prev is not None:
-            pg = w[(w.ym == prev) & (w.Commodity == crop) & (w.MarketYear == proj)]
-            if not pg.empty:
-                change = vals[proj] - pg.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
-        # Stocks-to-use, computed here: ending stocks / total use.
+        months = [m for m in dict.fromkeys(t[t.MarketYear == proj].fm) if m]
+        cur = next((m for m in months if m in (cur_full, cur_abbr)), months[-1] if months else "")
+        prior = next((m for m in months if m != cur), None)
+        attrs = list(dict.fromkeys(t.attr))
+        vals = {}
+        for y in years:
+            g = t[(t.MarketYear == y) & ((t.fm == "") | (t.fm == cur))]
+            vals[y] = g.drop_duplicates("attr", keep="last").set_index("attr")["value"].astype(float)
+        prev = None
+        if prior:
+            prev = t[(t.MarketYear == proj) & (t.fm == prior)].drop_duplicates("attr").set_index("attr")["value"].astype(float)
         end = _find(attrs, ("ending", "stocks"))
         use = _find(attrs, ("use", "total"), ("total", "use"))
+        label = "Stocks-to-use, percent"
         if end and use:
-            label = "Stocks-to-use, percent (computed)"
             for y in years:
                 vals[y] = pd.concat([vals[y], pd.Series({label: 100 * vals[y].get(end, np.nan) / vals[y].get(use, np.nan)})])
-            if change is not None and prev is not None:
-                pg = pg.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
-                change = pd.concat([change, pd.Series({label: vals[proj][label] - 100 * pg.get(end, np.nan) / pg.get(use, np.nan)})])
+            if prev is not None:
+                prev = pd.concat([prev, pd.Series({label: 100 * prev.get(end, np.nan) / prev.get(use, np.nan)})])
             attrs.insert(attrs.index(end) + 1, label)
-            units[label] = "percent"
-        head = "".join(f"<th>{html.escape(y)}{(' ' + html.escape(str(flags.get(y, '')))) if str(flags.get(y, '')) not in ('', 'nan') else ''}"
-                       f"{'<br><span class=note>' + html.escape(source_note[y]) + '</span>' if y in source_note else ''}</th>"
-                       for y in years)
+        change = (vals[proj] - prev) if prev is not None else None
+        def th_year(y):
+            f = flags.get(y, "")
+            return f"<th>{html.escape(y)}{(' ' + html.escape(f)) if f else ''}</th>"
+        head = "".join(th_year(y) for y in years[:-1])
+        if prev is not None:
+            head += f"<th>{html.escape(proj)} {html.escape(flags.get(proj, ''))}<br><span class=note>{html.escape(prior[:3])}</span></th>"
+        head += f"<th>{html.escape(proj)} {html.escape(flags.get(proj, ''))}<br><span class=note>{html.escape(cur[:3])}</span></th>"
         if change is not None:
-            head += f"<th>Change from {pm_name}</th>"
+            head += "<th>Change</th>"
         body = []
         for a in attrs:
-            u = units.get(a, "")
-            ustr = f' <span class="unit">{html.escape(str(u).lower())}</span>' if str(u) not in ("", "nan") else ""
-            dec = _decimals(a, u, [vals[y].get(a, np.nan) for y in years])
-            cells = "".join(f"<td>{_fmt(vals[y].get(a, np.nan), dec)}</td>" for y in years)
+            u = _wasde_unit(a)
+            ustr = f' <span class="unit">{u}</span>' if u else ""
+            series = [vals[y].get(a, np.nan) for y in years] + ([prev.get(a, np.nan)] if prev is not None else [])
+            dec = _decimals(a, u if u else ("$" if "$" in a else ""), series)
+            cells = "".join(f"<td>{_fmt(vals[y].get(a, np.nan), dec)}</td>" for y in years[:-1])
+            if prev is not None:
+                cells += f"<td>{_fmt(prev.get(a, np.nan), dec)}</td>"
+            cells += f"<td>{_fmt(vals[proj].get(a, np.nan), dec)}</td>"
             if change is not None:
                 cells += f'<td class="chg">{_fmt(change.get(a, np.nan), dec, signed=True)}</td>'
-            cls = ' class="computed"' if "computed" in a else (' class="sub"' if "ethanol" in a.lower() else "")
-            name = re.sub(r"\s+\d+/$", "", a)  # drop WASDE footnote markers such as "3/"
-            body.append(f"<tr{cls}><th scope=row>{html.escape(name)}{ustr}</th>{cells}</tr>")
+            cls = ' class="computed"' if a == label else (' class="sub"' if "ethanol" in a.lower() else "")
+            body.append(f"<tr{cls}><th scope=row>{html.escape(a)}{ustr}</th>{cells}</tr>")
             for y in years:
-                rows_out.append(dict(crop=crop, attribute=a, unit=u, market_year=y, flag=flags.get(y, ""),
-                                     value=vals[y].get(a, np.nan),
-                                     change_from_prior_report=(change.get(a, np.nan) if (change is not None and y == proj) else np.nan)))
+                rows_out.append(dict(report=rm.strftime("%B %Y"), crop=crop, attribute=a, unit=u, market_year=y,
+                                     flag=flags.get(y, ""), value=vals[y].get(a, np.nan),
+                                     prior_report_value=(prev.get(a, np.nan) if (prev is not None and y == proj) else np.nan)))
+        title = re.sub(r"\s+\d+/$", "", str(t.sub_report_title.iloc[0]))
+        cap = f"{crop}" + (f" (from {html.escape(title)})" if title else "")
         parts.append(f'''<div class="bs"><table class="bs">
-<caption>{html.escape(crop)}: {html.escape(title)}</caption>
+<caption>{cap}</caption>
 <thead><tr><th></th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>''')
     if not parts:
         return chart_balance_sheet(ctx)
-    rel = f", released {html.escape(released)}" if released else ""
-    lead = (f'<p class="bsnote"><b>{MONTH_NAMES[fm - 1]} {fy} WASDE</b>{rel}. Values as published by USDA in the '
-            f'WASDE report data; the change column compares the {html.escape(proj)} projection with the '
-            f'{MONTH_NAMES[(fm - 2) % 12]} report. Stocks-to-use is ending stocks divided by total use.</p>')
-    return lead + "".join(parts), pd.DataFrame(rows_out).assign(report=f"{fy}-{fm:02d}")
+    lead = (f'<p class="bsnote"><b>{rm.strftime("%B %Y")} WASDE.</b> Values as published by USDA. The last two '
+            f'columns are the projection in the prior and current month\'s reports; Change is the difference. '
+            f'Stocks-to-use is computed here as ending stocks divided by total use.</p>')
+    return lead + "".join(parts), pd.DataFrame(rows_out)
 
 
 def car_item(car, crop, item):
