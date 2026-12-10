@@ -1,7 +1,8 @@
 {
   "ers_cost_forecasts": {
     "checked_utc": "2026-12-10T01:15+00:00",
-    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "first_seen_backfilled": true,
+    "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
     "latest_obs": "forecasts for 2026 and 2027",
     "release_basis": "'Last updated' date on the ERS data page",
@@ -13,7 +14,8 @@
   },
   "ers_costs_returns": {
     "checked_utc": "2026-12-10T01:15+00:00",
-    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "first_seen_backfilled": true,
+    "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
     "latest_obs": "2025 costs and returns",
     "release_basis": "'Last updated' date on the ERS data page",
@@ -25,7 +27,8 @@
   },
   "ers_farm_income": {
     "checked_utc": "2026-12-10T01:15+00:00",
-    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "first_seen_backfilled": true,
+    "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2026-12-02",
     "latest_obs": "through 2026",
     "release_basis": "release date in the ERS file name",
@@ -37,7 +40,8 @@
   },
   "ers_feed_grains": {
     "checked_utc": "2026-12-10T01:15+00:00",
-    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "first_seen_backfilled": true,
+    "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-11-12",
     "latest_obs": "through 2026",
     "release_basis": "'Last updated' date on the ERS data page",
@@ -49,7 +53,8 @@
   },
   "ers_oil_crops": {
     "checked_utc": "2026-12-10T01:15+00:00",
-    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "first_seen_backfilled": true,
+    "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-03-23",
     "latest_obs": "through marketing year 2025/26",
     "release_basis": "'Last updated' date on the ERS data page",
