@@ -77,55 +77,84 @@ def main():
     if extras(key):
         raise SystemExit(1)
 
-LAND = {
-    "Cropland value": "AG LAND, CROPLAND - ASSET VALUE, MEASURED IN $ / ACRE",
-    "Cropland cash rent": "AG LAND, CROPLAND - RENT, CASH, MEASURED IN $ / ACRE",
-}
+def safe_query(key, short_desc, extra, what):
+    """query(), but a 400 (Quick Stats' answer to a filter that matches nothing) returns an empty frame."""
+    try:
+        return query(key, short_desc, extra)
+    except Exception as e:
+        print(f"NASS {what}: query {extra} returned {e}")
+        return pd.DataFrame()
+
+
+def annual(d):
+    if d.empty:
+        return d
+    return d[(d["freq_desc"] == "ANNUAL") & (d["reference_period_desc"] == "YEAR")]
 
 
 def land_values(key):
-    """Cropland value and cash rent per acre, U.S. and Indiana (Land Values report, August)."""
+    """Cropland value and cash rent per acre, U.S. and Indiana (Land Values and Cash Rents reports)."""
     rows = []
-    for label, sd in LAND.items():
-        for geo, extra in (("United States", {}), ("Indiana", {"agg_level_desc": "STATE", "state_alpha": "IN"})):
-            d = query(key, sd, extra)
-            d = d[(d["freq_desc"] == "ANNUAL") & (d["reference_period_desc"] == "YEAR")]
-            rows.append(d.assign(series=label, geography=geo)[["series", "geography", "year", "value"]])
-    out = pd.concat(rows).rename(columns={"value": "usd_per_acre"})
+    geos = (("United States", {}), ("Indiana", {"agg_level_desc": "STATE", "state_alpha": "IN"}))
+    for geo, extra in geos:
+        v = annual(safe_query(key, "AG LAND, CROPLAND - ASSET VALUE, MEASURED IN $ / ACRE", extra, "land value"))
+        if not v.empty:
+            rows.append(v.assign(series="Cropland value"))
+        r = annual(safe_query(key, None, {**extra, "commodity_desc": "RENT", "year__GE": "1990"}, "cash rent"))
+        if not r.empty:
+            sd = r["short_desc"]
+            print(f"NASS rent series found ({geo}):", sorted(sd.unique())[:30])
+            r = r[sd.str.contains("CASH, CROPLAND") & sd.str.contains(r"\$ / ACRE") & ~sd.str.contains("IRRIGATED")]
+            if not r.empty:
+                r = r[r["short_desc"] == min(r["short_desc"].unique(), key=len)]
+                rows.append(r.assign(series="Cropland cash rent"))
+        for d in rows[-2:]:
+            d["geography"] = geo
+    if not rows:
+        raise RuntimeError("NASS land values: no cropland value or cash rent rows")
+    out = pd.concat(rows)[["series", "geography", "year", "value"]].rename(columns={"value": "usd_per_acre"})
+    out = out.drop_duplicates(["series", "geography", "year"])
     write_csv(out.sort_values(["series", "geography", "year"]), "nass_land_values",
-              "USDA NASS Quick Stats, Land Values (cropland value and cash rent per acre)")
+              "USDA NASS Quick Stats, Land Values and Cash Rents (cropland, $ per acre)")
 
 
 def price_indexes(key):
-    """Index of prices received (all farm commodities) and prices paid (all items), annual."""
-    d = query(key, None, {"commodity_desc": "COMMODITY TOTALS", "statisticcat_desc__LIKE": "INDEX FOR PRICE"})
-    print("NASS index series found:", sorted(d["short_desc"].unique()) if not d.empty else "none")
-    d = d[(d["freq_desc"] == "ANNUAL") & (d["reference_period_desc"] == "YEAR")]
-    sd = d["short_desc"]
-    received = sd.str.match(r"COMMODITY TOTALS - INDEX FOR PRICE RECEIVED, 2011 = 100$")
-    paid = sd.str.contains("INDEX FOR PRICE PAID, 2011 = 100") & sd.str.contains("INTEREST")
-    paid_any = sd.str.contains("INDEX FOR PRICE PAID, 2011 = 100")
-    if not paid.any():
-        paid = paid_any
-    pick = d[received].assign(index="Prices received")
-    pp = d[paid]
-    if pp["short_desc"].nunique() > 1:  # keep the broadest "all items" series
-        pp = pp[pp["short_desc"] == min(pp["short_desc"].unique(), key=len)]
-    out = pd.concat([pick, pp.assign(index="Prices paid")])
-    if out.empty:
-        raise SystemExit("NASS price indexes: no matching series")
+    """Index of prices received (all farm commodities) and prices paid (all items), annual, 2011 = 100."""
+    rec = annual(safe_query(key, None, {"sector_desc": "ECONOMICS", "group_desc": "PRICES RECEIVED",
+                                        "commodity_desc": "COMMODITY TOTALS", "year__GE": "1990"}, "prices received"))
+    paid = annual(safe_query(key, None, {"sector_desc": "ECONOMICS", "group_desc": "PRICES PAID",
+                                         "year__GE": "1990", "freq_desc": "ANNUAL"}, "prices paid"))
+    for name, d in (("received", rec), ("paid", paid)):
+        print(f"NASS index series ({name}):",
+              sorted(s for s in d["short_desc"].unique() if "INDEX" in s)[:40] if not d.empty else "none")
+    out = []
+    if not rec.empty:
+        r = rec[rec["short_desc"].str.contains("INDEX FOR PRICE RECEIVED, 2011")]
+        if not r.empty:
+            out.append(r[r["short_desc"] == min(r["short_desc"].unique(), key=len)].assign(index="Prices received"))
+    if not paid.empty:
+        p = paid[paid["short_desc"].str.contains("INDEX FOR PRICE PAID, 2011")]
+        for pref in ("WAGE", "INTEREST", "PRODUCTION ITEMS"):
+            if p["short_desc"].str.contains(pref).any():
+                p = p[p["short_desc"].str.contains(pref)]
+                break
+        if not p.empty:
+            out.append(p[p["short_desc"] == min(p["short_desc"].unique(), key=len)].assign(index="Prices paid"))
+    if not out:
+        raise RuntimeError("NASS price indexes: no matching series")
+    out = pd.concat(out)
     write_csv(out[["index", "short_desc", "year", "value"]].sort_values(["index", "year"]), "nass_price_indexes",
               "USDA NASS Quick Stats, Agricultural Prices, indexes of prices received and paid (2011 = 100)")
 
 
 def soybean_crush(key):
     """Monthly soybeans crushed (NASS Fats and Oils: Oilseed Crushings)."""
-    d = query(key, None, {"commodity_desc": "SOYBEANS", "year__GE": "2010"})
+    d = query(key, None, {"commodity_desc": "SOYBEANS", "year__GE": "2010", "freq_desc": "MONTHLY"})
     d = d[(d["freq_desc"] == "MONTHLY") & d["short_desc"].str.contains("CRUSH")]
     print("NASS crush series found:", sorted(d["short_desc"].unique()))
     d = d[d["short_desc"].str.contains("TONS")]
     if d.empty:
-        raise SystemExit("NASS soybean crush: no monthly series in tons")
+        raise RuntimeError("NASS soybean crush: no monthly series in tons")
     d = d[d["short_desc"] == d["short_desc"].value_counts().index[0]]
     out = d[["short_desc", "year", "reference_period_desc", "value"]].rename(
         columns={"reference_period_desc": "month", "value": "tons"})

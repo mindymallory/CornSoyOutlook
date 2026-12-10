@@ -41,7 +41,7 @@ def series(key: str, sid: str) -> pd.DataFrame:
         offset += 5000
     df = pd.DataFrame(rows)
     if df.empty:
-        raise SystemExit(f"EIA {sid}: no data returned")
+        raise RuntimeError(f"EIA {sid}: no data returned")
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     return df[["period", "value"]]
 

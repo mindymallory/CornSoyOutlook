@@ -32,7 +32,7 @@ FIW_VARIABLES = ["Net farm income", "Net cash farm income", "Direct government p
 def link(html: str, pattern: str, page: str) -> str:
     m = re.search(pattern, html)
     if not m:
-        raise SystemExit(f"link {pattern!r} not found on {page}; the page layout may have changed")
+        raise RuntimeError(f"link {pattern!r} not found on {page}; the page layout may have changed")
     url = m.group(1).replace("&amp;", "&")
     return BASE + url if url.startswith("/") else url
 
@@ -52,18 +52,37 @@ def costs_and_returns():
     write_csv(f, "ers_cost_forecasts", "USDA ERS, Cost-of-production forecasts for major U.S. field crops")
 
 
+def zip_csvs(blob, prefix=""):
+    """Every CSV in a ZIP, opening ZIPs nested inside it (ERS ships the CSV inside an inner ZIP)."""
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    for n in z.namelist():
+        if n.lower().endswith(".zip"):
+            yield from zip_csvs(z.read(n), prefix + n + "/")
+        elif n.lower().endswith(".csv"):
+            yield prefix + n, z.read(n)
+
+
 def farm_income():
     html = get(FIW_PAGE).text
     url = link(html, r'href="([^"]*/media/\d+/[^"]*release\.zip[^"]*)"', FIW_PAGE)
-    z = zipfile.ZipFile(io.BytesIO(get(url, timeout=300).content))
-    name = next(n for n in z.namelist() if n.lower().endswith(".csv") and "wealth" in n.lower())
-    d = pd.read_csv(z.open(name), low_memory=False, encoding_errors="replace")
+    d = None
+    for name, raw in zip_csvs(get(url, timeout=300).content):
+        head = pd.read_csv(io.BytesIO(raw), nrows=5, encoding_errors="replace")
+        print(f"ERS farm income ZIP: {name} columns {list(head.columns)[:12]}")
+        if "variabledescriptiontotal" in {c.lower() for c in head.columns} and d is None:
+            d = pd.read_csv(io.BytesIO(raw), low_memory=False, encoding_errors="replace")
+    if d is None:
+        raise RuntimeError("ERS farm income: no CSV with a VariableDescriptionTotal column in the release ZIP")
     cols = {c.lower(): c for c in d.columns}
     var, state = cols["variabledescriptiontotal"], cols["state"]
     year, amt = cols["year"], cols["amount"]
-    d = d[(d[state] == "US") & d[var].isin(FIW_VARIABLES)]
+    d[var] = d[var].astype(str).str.strip()
+    d = d[d[state].astype(str).str.strip() == "US"]
+    print("ERS farm income: U.S. variables with 'income' or 'payments':",
+          sorted(v for v in d[var].unique() if "income" in v.lower() or "payments" in v.lower())[:40])
+    d = d[d[var].str.lower().isin([v.lower() for v in FIW_VARIABLES])]
     if d.empty:
-        raise SystemExit("ERS farm income: none of the expected variables found")
+        raise RuntimeError(f"ERS farm income: none of {FIW_VARIABLES} found for US")
     out = d[[var, year, amt]].rename(columns={var: "variable", year: "year", amt: "thousand_usd"})
     write_csv(out.sort_values(["variable", "year"]), "ers_farm_income",
               "USDA ERS, Farm Income and Wealth Statistics, U.S. totals")
@@ -75,7 +94,7 @@ def main():
         try:
             fn()
         except Exception as e:
-            print(f"::warning::ERS {fn.__name__} failed: {e}")
+            print(f"::warning::ERS {fn.__name__} failed: {e!r}")
             failed = True
     if failed:
         raise SystemExit(1)

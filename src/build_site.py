@@ -1035,6 +1035,11 @@ def main():
         "crush": load("nass_soybean_crush"), "land": load("nass_land_values"),
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
     }
+    for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
+        if ctx[k] is not None:
+            ctx[k]["Item"] = ctx[k]["Item"].astype(str).str.strip()
+            # History files say "Soybean", the forecast file "Soybeans".
+            ctx[k]["Commodity"] = ctx[k]["Commodity"].astype(str).str.strip().replace({"Soybean": "Soybeans"})
     man = manifest()
     by_id = {c["id"]: c for c in CHARTS}
     sections, toc = [], []
