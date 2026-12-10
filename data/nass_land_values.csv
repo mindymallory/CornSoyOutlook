@@ -1,0 +1,123 @@
+series,geography,year,usd_per_acre
+Cropland cash rent,Indiana,1994,83.4
+Cropland cash rent,Indiana,1995,88.4
+Cropland cash rent,Indiana,1996,94.8
+Cropland cash rent,Indiana,1997,97.3
+Cropland cash rent,Indiana,1998,98.0
+Cropland cash rent,Indiana,1999,99.0
+Cropland cash rent,Indiana,2000,100.0
+Cropland cash rent,Indiana,2001,100.0
+Cropland cash rent,Indiana,2002,101.0
+Cropland cash rent,Indiana,2003,103.0
+Cropland cash rent,Indiana,2004,107.0
+Cropland cash rent,Indiana,2005,109.0
+Cropland cash rent,Indiana,2006,111.0
+Cropland cash rent,Indiana,2007,120.0
+Cropland cash rent,Indiana,2008,135.0
+Cropland cash rent,Indiana,2009,139.0
+Cropland cash rent,Indiana,2010,141.0
+Cropland cash rent,Indiana,2011,152.0
+Cropland cash rent,Indiana,2012,175.0
+Cropland cash rent,Indiana,2013,192.0
+Cropland cash rent,Indiana,2014,195.0
+Cropland cash rent,Indiana,2015,197.0
+Cropland cash rent,Indiana,2016,192.0
+Cropland cash rent,Indiana,2017,195.0
+Cropland cash rent,Indiana,2018,198.0
+Cropland cash rent,Indiana,2019,194.0
+Cropland cash rent,Indiana,2020,194.0
+Cropland cash rent,Indiana,2021,200.0
+Cropland cash rent,Indiana,2022,212.0
+Cropland cash rent,Indiana,2023,226.0
+Cropland cash rent,Indiana,2024,231.0
+Cropland cash rent,Indiana,2025,227.0
+Cropland cash rent,Indiana,2026,232.0
+Cropland cash rent,United States,1998,66.5
+Cropland cash rent,United States,1999,67.5
+Cropland cash rent,United States,2000,70.0
+Cropland cash rent,United States,2001,71.0
+Cropland cash rent,United States,2002,71.6
+Cropland cash rent,United States,2003,73.0
+Cropland cash rent,United States,2004,76.5
+Cropland cash rent,United States,2005,78.0
+Cropland cash rent,United States,2006,79.5
+Cropland cash rent,United States,2007,77.5
+Cropland cash rent,United States,2008,85.5
+Cropland cash rent,United States,2009,99.0
+Cropland cash rent,United States,2010,102.0
+Cropland cash rent,United States,2011,111.0
+Cropland cash rent,United States,2012,125.0
+Cropland cash rent,United States,2013,136.0
+Cropland cash rent,United States,2014,141.0
+Cropland cash rent,United States,2015,144.0
+Cropland cash rent,United States,2016,136.0
+Cropland cash rent,United States,2017,136.0
+Cropland cash rent,United States,2018,138.0
+Cropland cash rent,United States,2019,140.0
+Cropland cash rent,United States,2020,139.0
+Cropland cash rent,United States,2021,141.0
+Cropland cash rent,United States,2022,148.0
+Cropland cash rent,United States,2023,155.0
+Cropland cash rent,United States,2024,160.0
+Cropland cash rent,United States,2025,161.0
+Cropland cash rent,United States,2026,160.0
+Cropland value,Indiana,1997,1900.0
+Cropland value,Indiana,1998,2100.0
+Cropland value,Indiana,1999,2180.0
+Cropland value,Indiana,2000,2250.0
+Cropland value,Indiana,2001,2330.0
+Cropland value,Indiana,2002,2440.0
+Cropland value,Indiana,2003,2550.0
+Cropland value,Indiana,2004,2730.0
+Cropland value,Indiana,2005,2980.0
+Cropland value,Indiana,2006,3250.0
+Cropland value,Indiana,2007,3640.0
+Cropland value,Indiana,2008,4140.0
+Cropland value,Indiana,2009,3890.0
+Cropland value,Indiana,2010,4270.0
+Cropland value,Indiana,2011,5070.0
+Cropland value,Indiana,2012,5840.0
+Cropland value,Indiana,2013,6590.0
+Cropland value,Indiana,2014,6940.0
+Cropland value,Indiana,2015,6780.0
+Cropland value,Indiana,2016,6690.0
+Cropland value,Indiana,2017,6300.0
+Cropland value,Indiana,2018,6210.0
+Cropland value,Indiana,2019,6090.0
+Cropland value,Indiana,2020,5970.0
+Cropland value,Indiana,2021,6420.0
+Cropland value,Indiana,2022,7170.0
+Cropland value,Indiana,2023,7620.0
+Cropland value,Indiana,2024,7870.0
+Cropland value,Indiana,2025,8250.0
+Cropland value,Indiana,2026,8600.0
+Cropland value,United States,1997,1270.0
+Cropland value,United States,1998,1340.0
+Cropland value,United States,1999,1400.0
+Cropland value,United States,2000,1460.0
+Cropland value,United States,2001,1510.0
+Cropland value,United States,2002,1590.0
+Cropland value,United States,2003,1660.0
+Cropland value,United States,2004,1750.0
+Cropland value,United States,2005,2060.0
+Cropland value,United States,2006,2300.0
+Cropland value,United States,2007,2530.0
+Cropland value,United States,2008,2760.0
+Cropland value,United States,2009,2640.0
+Cropland value,United States,2010,2700.0
+Cropland value,United States,2011,2980.0
+Cropland value,United States,2012,3350.0
+Cropland value,United States,2013,3810.0
+Cropland value,United States,2014,4090.0
+Cropland value,United States,2015,4100.0
+Cropland value,United States,2016,4040.0
+Cropland value,United States,2017,4030.0
+Cropland value,United States,2018,4050.0
+Cropland value,United States,2019,4080.0
+Cropland value,United States,2020,4060.0
+Cropland value,United States,2021,4350.0
+Cropland value,United States,2022,4940.0
+Cropland value,United States,2023,5320.0
+Cropland value,United States,2024,5570.0
+Cropland value,United States,2025,5830.0
+Cropland value,United States,2026,6020.0
