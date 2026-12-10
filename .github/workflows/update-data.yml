@@ -2,6 +2,9 @@ name: Update data and publish charts
 
 # GitHub cron is UTC and can start several minutes late. Each slot sits after the
 # Eastern-time release under both EST (UTC-5) and EDT (UTC-4).
+# GitHub runs a schedule as the account that last edited the cron lines and can skip or
+# delay slots on new workflows. If the Actions tab shows no "schedule" runs, a code push
+# still rebuilds the site.
 on:
   schedule:
     - cron: "0 14 * * 4,5"     # FAS Export Sales: Thu 8:30 AM ET (Fri in holiday weeks)
