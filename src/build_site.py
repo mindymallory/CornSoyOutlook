@@ -337,17 +337,19 @@ def chart_stu_price(ctx):
                 name = f"Corn fit, {span}: price = exp({a:.2f} + {b:.2f} / STU)"
                 note = f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}"
                 at = elbow
+                off = dict(ax=-50, ay=60)
             else:
                 a, b, r2 = fit_stu_price_soy(x, y)
                 fit = lambda z, a=a, b=b: a + b * np.log(z)
                 name = f"Soybean fit, {span}: price = {a:.2f} {'-' if b < 0 else '+'} {abs(b):.2f} ln(STU)"
                 note = f"R² = {r2:.2f}"
                 at = float(np.quantile(x, 0.8))
+                off = dict(ax=60, ay=-50)
             g = np.linspace(x.min() - 0.5, x.max() + 0.5, 200)
             fig.add_scatter(x=g, y=fit(g), mode="lines", line=dict(color=GRAY, width=2), name=name,
                             hovertemplate="Fitted: %{x:.1f}% → $%{y:.2f}/bu<extra></extra>", row=1, col=j)
             fig.add_annotation(x=at, y=float(fit(np.array([at]))[0]), text=note, showarrow=True, arrowhead=0,
-                               ax=60, ay=-50, font=dict(size=12), row=1, col=j)
+                               **off, font=dict(size=12), row=1, col=j)
             df = df.assign(fitted_price=fit(df.stocks_to_use_pct))
         cur = wasde_current_point(ctx, crop)
         if cur and cur["year"] not in df.index:
@@ -355,11 +357,12 @@ def chart_stu_price(ctx):
             fig.add_scatter(x=[cur["stu"]], y=[cur["price"]], mode="markers",
                             marker=dict(size=16, symbol="diamond", color=COLOR[crop],
                                         line=dict(color="#1f1f1f", width=2)),
-                            name=f"{cur['label']} projected, {cur['report']} WASDE",
+                            name="Current marketing year, latest WASDE projection",
                             hovertemplate=(f"{cur['label']} projected ({cur['report']} WASDE): "
                                            "%{x:.1f}% stocks-to-use, $%{y:.2f}/bu<extra></extra>"),
-                            legendgroup="proj", showlegend=True, row=1, col=j)
-            fig.add_annotation(x=cur["stu"], y=cur["price"], showarrow=True, arrowhead=0, ax=-70, ay=-45,
+                            legendgroup="proj", showlegend=j == 1, row=1, col=j)
+            fig.add_annotation(x=cur["stu"], y=cur["price"], showarrow=True, arrowhead=0, ax=150, ay=-80 if crop == "CORN" else -30,
+                               align="left",
                                text=f"<b>{cur['label']} projected</b><br>{mm} WASDE: {cur['stu']:.1f}%, ${cur['price']:.2f}",
                                font=dict(size=12), row=1, col=j)
             row = pd.DataFrame({"stocks_to_use_pct": [cur["stu"]], "mya_price_usd_bu": [cur["price"]],
