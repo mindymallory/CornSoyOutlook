@@ -23,8 +23,8 @@ from common import DATA, get, write_csv
 
 PAGE = "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates"
 TABLES = {  # sub_report_title starts with -> commodity kept from that table
-    "u.s. feed grains and corn supply and use": "corn",
-    "u.s. soybeans and products supply and use": "soybeans",
+    "u.s. feed grain": "corn",  # "U.S. Feed Grain and Corn Supply and Use"
+    "u.s. soybeans and products": "soybeans",
 }
 
 
@@ -88,18 +88,17 @@ def parse(xml_bytes: bytes) -> pd.DataFrame:
             continue
         print(f"WASDE '{start}': commodities {sorted(t['commodity'].unique())}; other fields "
               f"{sorted(set(t.columns) - {'order', 'value_raw'})}")
-        c = t[t["commodity"].str.lower() == crop]
-        if c.empty:  # a table with a single commodity may not name it
-            c = t[~t["commodity"].str.lower().str.contains("feed grains|oil|meal")]
-        keep.append(c.assign(crop=crop.title()))
+        keep.append(t.assign(crop=crop.title()))
     if not keep:
         raise RuntimeError("WASDE: U.S. corn and soybean tables not found")
     u = pd.concat(keep)
     u["value"] = pd.to_numeric(u["value_raw"].str.replace(",", "").str.strip(), errors="coerce")
-    my = u["market_year"].str.extract(r"(\d{4}/\d{2})\s*(?:\((\w+)\.?\))?")
-    u["MarketYear"], u["ProjEstFlag"] = my[0], my[1].fillna("").map(lambda f: f + "." if f else "")
-    cols = ["Report_Month", "sr", "sub_report_title", "sub_report_subtitle", "crop", "attribute",
-            "MarketYear", "ProjEstFlag", "forecast_month", "value", "order"]
+    u["MarketYear"] = u["market_year"].str.extract(r"(\d{4}/\d{2})")[0]
+    u["ProjEstFlag"] = u["market_year"].str.extract(r"(Est|Proj)", flags=re.I)[0].fillna("").map(
+        lambda f: f.title() + "." if f else "")
+    cols = ["Report_Month", "sr", "sub_report_title", "sub_report_subtitle", "crop", "Name", "Textbox",
+            "commodity", "commodity_header", "region", "region_header", "attribute_group", "m2_unit_descr",
+            "attribute", "market_year", "MarketYear", "ProjEstFlag", "forecast_month", "value", "order"]
     for c in cols:
         if c not in u:
             u[c] = ""
