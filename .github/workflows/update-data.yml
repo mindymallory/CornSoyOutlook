@@ -9,6 +9,11 @@ on:
     - cron: "40 17 * * 1-5"    # WASDE / PSD / Crop Production / Grain Stocks: noon ET
     - cron: "30 21 * * 1-5"    # NASS Agricultural Prices 3 PM ET; ERS file refresh catch-up
   workflow_dispatch: {}
+  # Rebuild when the code changes. The bot's own data commits use GITHUB_TOKEN, which never
+  # starts another run, so this cannot loop.
+  push:
+    branches: [main]
+    paths: ["src/**", "site_template.html", "requirements.txt", ".github/workflows/update-data.yml"]
 
 permissions:
   contents: write
