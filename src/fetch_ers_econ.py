@@ -87,12 +87,13 @@ def zip_csvs(blob, prefix=""):
 def farm_income():
     html = get(FIW_PAGE).text
     url = link(html, r'href="([^"]*/media/\d+/[^"]*release\.zip[^"]*)"', FIW_PAGE)
-    d = None
+    d, fname = None, ""
     for name, raw in zip_csvs(get(url, timeout=300).content):
         head = pd.read_csv(io.BytesIO(raw), nrows=5, encoding_errors="replace")
         print(f"ERS farm income ZIP: {name} columns {list(head.columns)[:12]}")
         if "variabledescriptiontotal" in {c.lower() for c in head.columns} and d is None:
             d = pd.read_csv(io.BytesIO(raw), low_memory=False, encoding_errors="replace")
+            fname = name
     if d is None:
         raise RuntimeError("ERS farm income: no CSV with a VariableDescriptionTotal column in the release ZIP")
     cols = {c.lower(): c for c in d.columns}
@@ -109,10 +110,17 @@ def farm_income():
         raise RuntimeError(f"ERS farm income: none of {list(FIW_VARIABLES)} found for US")
     out = d[[var, year, amt]].rename(columns={var: "variable", year: "year", amt: "thousand_usd"})
     rel = None
+    print("ERS farm income PublicationDate values:",
+          sorted(d[cols["publicationdate"]].astype(str).unique())[:5] if "publicationdate" in cols else "no such column")
     if "publicationdate" in cols:
         pub = pd.to_datetime(d[cols["publicationdate"]], errors="coerce", format="mixed").dropna()
         if not pub.empty:
             rel = {"when": pub.max().date().isoformat(), "basis": "PublicationDate in the ERS release file"}
+    m = re.search(r"([A-Z][a-z]+)-(\d{1,2})-(\d{4})-release", fname)
+    if rel is None and m:  # ERS names the file for its release day, e.g. December-2-2026-release.csv
+        t = pd.to_datetime(" ".join(m.groups()), format="%B %d %Y", errors="coerce")
+        if not pd.isna(t):
+            rel = {"when": t.date().isoformat(), "basis": "release date in the ERS file name"}
     if rel is None and page_updated(html):
         rel = {"when": page_updated(html), "basis": "'Last updated' date on the ERS data page"}
     write_csv(out.sort_values(["variable", "year"]), "ers_farm_income",
