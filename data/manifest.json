@@ -1,58 +1,79 @@
 {
+  "ers_cost_forecasts": {
+    "checked_utc": "2026-12-10T00:39+00:00",
+    "rows": 68,
+    "sha1": "664faae5c4b5",
+    "source": "USDA ERS, Cost-of-production forecasts for major U.S. field crops",
+    "updated_utc": "2026-12-10T00:39+00:00"
+  },
+  "ers_costs_returns": {
+    "checked_utc": "2026-12-10T00:39+00:00",
+    "rows": 1564,
+    "sha1": "826b5f590dbc",
+    "source": "USDA ERS, Commodity Costs and Returns, corn and soybeans, U.S. total",
+    "updated_utc": "2026-12-10T00:39+00:00"
+  },
   "ers_feed_grains": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 24869,
     "sha1": "676b6e4adbc8",
     "source": "USDA ERS, Feed Grains Database, Yearbook Tables (all years)",
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "ers_oil_crops": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 30935,
     "sha1": "f49d57aa1841",
     "source": "USDA ERS, Oil Crops Yearbook, All Tables",
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "esr_weekly_by_country": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 81100,
     "sha1": "0bb34fb37668",
     "source": "USDA FAS, U.S. Export Sales (ESR), via FAS Open Data API",
     "updated_utc": "2026-12-10T00:06+00:00"
   },
   "fgis_weekly_inspections": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 1766,
     "sha1": "65ce8c15e7a7",
     "source": "USDA AMS FGIS, Export Grain Inspections (yearly certificate files)",
     "updated_utc": "2026-12-10T00:06+00:00"
   },
+  "fred_prime_rate": {
+    "checked_utc": "2026-12-10T00:39+00:00",
+    "rows": 935,
+    "sha1": "cb3b43e91ebd",
+    "source": "Federal Reserve Board H.15 via FRED, MPRIME",
+    "updated_utc": "2026-12-10T00:39+00:00"
+  },
   "nass_us_monthly_price": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 644,
     "sha1": "bedb5994f300",
     "source": "USDA NASS Quick Stats, Agricultural Prices, monthly price received",
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_mya_price": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 273,
     "sha1": "d8765ee52db4",
     "source": "USDA NASS Quick Stats, Agricultural Prices, marketing-year average price received",
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_production": {
-    "checked_utc": "2026-12-10T00:23+00:00",
+    "checked_utc": "2026-12-10T00:39+00:00",
     "rows": 264,
     "sha1": "562592395b53",
     "source": "USDA NASS Quick Stats, Crop Production (annual)",
     "updated_utc": "2026-12-09T23:31+00:00"
   },
   "psd_country_balance": {
-    "checked_utc": "2026-12-10T00:23+00:00",
-    "rows": 141566,
-    "sha1": "cbfb19b1b461",
+    "checked_utc": "2026-12-10T00:39+00:00",
+    "rows": 133328,
+    "sha1": "13f31708913d",
     "source": "USDA FAS, Production, Supply and Distribution (PSD) database, via FAS OpenData API",
-    "updated_utc": "2026-12-10T00:23+00:00"
+    "updated_utc": "2026-12-10T00:39+00:00"
   }
 }
