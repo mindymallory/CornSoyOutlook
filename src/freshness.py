@@ -165,7 +165,7 @@ def _latest(name: str, df: pd.DataFrame):
         return f"{date(m[0], m[1], 1):%B %Y}", f"{m[0]}-{m[1]:02d}", k == m
     if name == "nass_us_production":
         y = df["year"].astype(int)
-        return f"{y.max()} crop, latest NASS annual estimate", str(y.max()), y == y.max()
+        return f"{y.max()} crop, latest NASS estimate", str(y.max()), y == y.max()
     if name == "nass_us_mya_price":
         y = df["year"].astype(int)
         return f"{y.max()}/{(y.max() + 1) % 100:02d} marketing year", str(y.max()), y == y.max()
