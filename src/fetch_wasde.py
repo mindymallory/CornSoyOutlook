@@ -1,103 +1,127 @@
-"""USDA WASDE report data (no key): the U.S. corn and soybean supply and use tables as published.
+"""USDA WASDE report (no key): the U.S. corn and soybean supply and use tables as published.
 
-  Page:    https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data
-  Files:   one CSV per monthly report, e.g. oce-wasde-report-data-2026-11.csv (some carry -V2).
-  Release: WASDE is out at noon ET on the dates in config/release_calendar.yml; OCE posts the CSV
-           the day after, so these tables trail the report by about a day.
+  Source:  the report's XML file in USDA's ESMIS archive (Cornell/National Agricultural Library),
+           https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates
+           File: release-files/<id>/wasdeMMYY.xml (a corrected release may carry v2).
+  Release: noon ET on the dates in config/release_calendar.yml; ESMIS posts the files at release.
 
-Columns: WasdeNumber, ReportDate, ReportTitle, Attribute, ReliabilityProjection, Commodity, Region,
-MarketYear, ProjEstFlag, AnnualQuarterFlag, Value, Unit, ReleaseDate, ReleaseTime, ForecastYear,
-ForecastMonth. The script keeps the "U.S. ..." supply and use tables for corn and soybeans, annual
-rows only, from each monthly file, and appends them to data/wasde_us_balance.csv so the site can
-show the change from the prior month's report and fill older marketing years.
+USDA's own www.usda.gov file server refuses GitHub's runners, so the XML comes from ESMIS. The XML
+is a report-layout tree: <srNN> sub-reports, each a <Report sub_report_title=...> holding matrix
+groups for commodity, market year (e.g. "2026/27 (Proj.) "), forecast month ("Oct"/"Nov" for the
+projected year), and row attribute, down to <Cell cell_value1="..."/>. The walk below collects
+every cell with the attributes of all its ancestors, so it does not depend on the nesting depth.
 """
 from __future__ import annotations
 
 import io
 import re
-from datetime import date
+import xml.etree.ElementTree as ET
 
 import pandas as pd
 
 from common import DATA, get, write_csv
 
-PAGE = "https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data"
-FILE_BASE = "https://www.usda.gov/sites/default/files/documents/"
-FIRST_RUN_MONTHS = 14          # enough months to show a final year and the prior-month change
-COMMODITIES = {"corn": "Corn", "soybeans": "Soybeans"}
-KEEP = ["ForecastYear", "ForecastMonth", "ReportDate", "ReleaseDate", "ReportTitle", "Commodity",
-        "Attribute", "MarketYear", "ProjEstFlag", "Value", "Unit", "order"]
+PAGE = "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-demand-estimates"
+TABLES = {  # sub_report_title starts with -> commodity kept from that table
+    "u.s. feed grains and corn supply and use": "corn",
+    "u.s. soybeans and products supply and use": "soybeans",
+}
 
 
-def month_links() -> dict[tuple[int, int], str]:
-    """(year, month) -> newest file URL listed on the page (a -V2 file replaces the first one)."""
-    links = {}
-    try:
-        html = get(PAGE).text
-        for m in re.finditer(r'href="([^"]*oce-wasde-report-data-(\d{4})-(\d{2})(?:-V(\d+))?\.csv)"', html):
-            url, y, mo, v = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4) or 1)
-            if url.startswith("/"):
-                url = "https://www.usda.gov" + url
-            if (y, mo) not in links or v >= links[(y, mo)][1]:
-                links[(y, mo)] = (url, v)
-    except Exception as e:  # the page layout or host may change; fall back to the file-name pattern
-        print(f"::warning::WASDE data page not read ({e!r}); trying file names directly")
-    if not links:
-        t = date.today()
-        for k in range(FIRST_RUN_MONTHS):
-            y, mo = divmod(t.year * 12 + t.month - 1 - k, 12)
-            links[(y, mo + 1)] = (f"{FILE_BASE}oce-wasde-report-data-{y}-{mo + 1:02d}.csv", 1)
-    return {k: v[0] for k, v in links.items()}
+def latest_xml_urls(n: int = 2) -> list[str]:
+    html = get(PAGE).text
+    found = {}
+    for m in re.finditer(r'href="([^"]*release-files/\d+/wasde(\d{2})(\d{2})(?:v(\d+))?\.xml)"', html, re.I):
+        url, mm, yy, v = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4) or 1)
+        if url.startswith("/"):
+            url = "https://esmis.nal.usda.gov" + url
+        key = (yy, mm)
+        if key not in found or v >= found[key][1]:
+            found[key] = (url, v)
+    if not found:
+        raise RuntimeError("no wasdeMMYY.xml link on the ESMIS WASDE page")
+    return [found[k][0] for k in sorted(found)[-n:]]
 
 
-def us_rows(raw: bytes) -> pd.DataFrame:
-    d = pd.read_csv(io.BytesIO(raw), dtype=str, encoding_errors="replace")
-    d.columns = [c.strip() for c in d.columns]
+def clean(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "").replace("\r", " ").replace("\n", " ")).strip()
+
+
+def cells(root) -> list[dict]:
+    out = []
+
+    def walk(el, ctx):
+        here = dict(ctx)
+        for k, v in el.attrib.items():
+            if k.startswith("cell_value") or v == "filler":
+                continue
+            here[re.sub(r"\d+$", "", k)] = v
+        if el.tag.startswith("sr") and el.tag[2:].isdigit():
+            here["sr"] = el.tag
+        for k, v in el.attrib.items():
+            if k.startswith("cell_value"):
+                out.append({**here, "value_raw": v})
+        for ch in el:
+            walk(ch, here)
+
+    walk(root, {})
+    return out
+
+
+def parse(xml_bytes: bytes) -> pd.DataFrame:
+    root = ET.parse(io.BytesIO(xml_bytes)).getroot()
+    d = pd.DataFrame(cells(root))
+    if d.empty:
+        raise RuntimeError("no cells in the XML")
     d = d.reset_index(names="order")
-    for c in ("ReportTitle", "Commodity", "Region", "AnnualQuarterFlag", "ReliabilityProjection", "Attribute"):
-        d[c] = d[c].fillna("").str.strip()
-    us = d[d["ReportTitle"].str.startswith("U.S.") & (d["Region"] == "United States")
-           & d["Commodity"].str.lower().isin(COMMODITIES) & (d["ReliabilityProjection"] == "")
-           & d["AnnualQuarterFlag"].str.lower().isin(["annual", ""])]
-    us = us.assign(Commodity=us["Commodity"].str.lower().map(COMMODITIES),
-                   Value=pd.to_numeric(us["Value"].str.replace(",", ""), errors="coerce"))
-    return us[KEEP]
+    for c in ("sub_report_title", "commodity", "market_year", "forecast_month", "attribute"):
+        if c not in d:
+            d[c] = ""
+        d[c] = d[c].fillna("").map(clean)
+    titles = sorted(t for t in d["sub_report_title"].unique() if t.lower().startswith("u.s."))
+    print("WASDE U.S. tables in the report:", titles)
+    keep = []
+    for start, crop in TABLES.items():
+        t = d[d["sub_report_title"].str.lower().str.startswith(start)]
+        if t.empty:
+            print(f"::warning::WASDE: no table titled '{start}'")
+            continue
+        print(f"WASDE '{start}': commodities {sorted(t['commodity'].unique())}; other fields "
+              f"{sorted(set(t.columns) - {'order', 'value_raw'})}")
+        c = t[t["commodity"].str.lower() == crop]
+        if c.empty:  # a table with a single commodity may not name it
+            c = t[~t["commodity"].str.lower().str.contains("feed grains|oil|meal")]
+        keep.append(c.assign(crop=crop.title()))
+    if not keep:
+        raise RuntimeError("WASDE: U.S. corn and soybean tables not found")
+    u = pd.concat(keep)
+    u["value"] = pd.to_numeric(u["value_raw"].str.replace(",", "").str.strip(), errors="coerce")
+    my = u["market_year"].str.extract(r"(\d{4}/\d{2})\s*(?:\((\w+)\.?\))?")
+    u["MarketYear"], u["ProjEstFlag"] = my[0], my[1].fillna("").map(lambda f: f + "." if f else "")
+    cols = ["Report_Month", "sr", "sub_report_title", "sub_report_subtitle", "crop", "attribute",
+            "MarketYear", "ProjEstFlag", "forecast_month", "value", "order"]
+    for c in cols:
+        if c not in u:
+            u[c] = ""
+    u = u[cols].dropna(subset=["MarketYear"])
+    for crop, g in u.groupby("crop"):
+        print(f"WASDE {crop} rows:", list(dict.fromkeys(g.sort_values('order')['attribute'])))
+        print(f"WASDE {crop} years/months:", sorted(set(zip(g.MarketYear, g.ProjEstFlag, g.forecast_month))))
+    return u
 
 
 def main():
-    path = DATA / "wasde_us_balance.csv"
-    old = pd.read_csv(path, dtype={"ForecastYear": int, "ForecastMonth": int}) if path.exists() else pd.DataFrame()
-    have = set(zip(old["ForecastYear"], old["ForecastMonth"])) if not old.empty else set()
-    links = month_links()
-    newest = sorted(links)[-FIRST_RUN_MONTHS:]
-    # Always re-read the two newest months (a corrected -V2 file can replace a month); fetch older
-    # months only when they are not stored yet.
-    want = [k for k in newest if k not in have or k in newest[-2:]]
-    frames, failed = [], []
-    for y, mo in want:
-        try:
-            f = us_rows(get(links[(y, mo)], timeout=180).content)
-            if f.empty:
-                raise RuntimeError("no U.S. corn or soybean rows")
-            frames.append(f.assign(ForecastYear=y, ForecastMonth=mo))
-            print(f"WASDE {y}-{mo:02d}: {len(f)} U.S. rows")
-        except Exception as e:
-            failed.append(f"{y}-{mo:02d}")
-            print(f"WASDE {y}-{mo:02d}: not read ({e})")
-    if not frames:
-        raise SystemExit(f"WASDE: no monthly file could be read ({', '.join(failed)})")
+    frames = []
+    for url in latest_xml_urls(2):
+        frames.append(parse(get(url, timeout=180).content).assign(source_file=url.rsplit("/", 1)[-1]))
     new = pd.concat(frames)
-    latest = new[(new.ForecastYear * 12 + new.ForecastMonth) == (new.ForecastYear * 12 + new.ForecastMonth).max()]
-    for crop, g in latest.groupby("Commodity"):
-        print(f"WASDE {crop} attributes:", list(dict.fromkeys(g.sort_values("order")["Attribute"])))
-        print(f"WASDE {crop} years:", sorted(g["MarketYear"].dropna().unique()), "flags:",
-              sorted(g["ProjEstFlag"].dropna().unique()))
-    if not old.empty:
-        months = set(zip(new.ForecastYear, new.ForecastMonth))
-        old = old[[k not in months for k in zip(old.ForecastYear, old.ForecastMonth)]]
-        new = pd.concat([old, new])
-    write_csv(new.sort_values(["ForecastYear", "ForecastMonth", "Commodity", "order"]), "wasde_us_balance",
-              "USDA OCE, WASDE report data (CSV), U.S. corn and soybean supply and use")
+    path = DATA / "wasde_us_balance.csv"
+    if path.exists():
+        old = pd.read_csv(path, dtype=str)
+        if "Report_Month" in old and "source_file" in old:
+            old = old[~old["Report_Month"].isin(new["Report_Month"].unique())]
+            new = pd.concat([old, new.astype(str)])
+    write_csv(new, "wasde_us_balance", "USDA WASDE report (XML via ESMIS), U.S. corn and soybean supply and use")
 
 
 if __name__ == "__main__":
