@@ -134,10 +134,10 @@ def price_indexes(key):
             out.append(r[r["short_desc"] == min(r["short_desc"].unique(), key=len)].assign(index="Prices received"))
     if not paid.empty:
         p = paid[paid["short_desc"].str.contains("INDEX FOR PRICE PAID, 2011")]
-        # The broadest index: all commodity totals including interest, taxes and wage rates, then
-        # commodity totals, then production items.
+        # The broadest index: PPITW (commodities, services, interest, taxes and wage rates), the
+        # headline "prices paid" index in Agricultural Prices; then narrower fallbacks.
         sd = p["short_desc"]
-        for m in (sd.str.startswith("COMMODITY TOTALS") & sd.str.contains("INTEREST"),
+        for m in (sd.str.startswith("PPITW"), sd.str.startswith("COMMODITY TOTALS") & sd.str.contains("INTEREST"),
                   sd.str.startswith("COMMODITY TOTALS"), sd.str.startswith("PRODUCTION ITEMS")):
             if m.any():
                 p = p[m]

@@ -746,7 +746,7 @@ def chart_farm_income(ctx):
     f = ctx["fiw"]
     if f is None:
         return None
-    colors = {"Net farm income": "#257de0", "Net cash farm income": "#00b894", "Direct government payments": "#f47230"}
+    colors = {"Net farm income": "#257de0", "Net cash farm income": "#00b894", "Government payments": "#f47230"}
     fig, rows = go.Figure(), []
     for v, color in colors.items():
         s = f[(f.variable == v) & (f.year >= 2000)].set_index("year")["thousand_usd"].sort_index() / 1e6
@@ -798,7 +798,7 @@ def chart_paid_received(ctx):
     for name, color in (("Prices received", "#257de0"), ("Prices paid", "#f47230")):
         s = ix[(ix["index"] == name) & (ix.year >= 1990)].sort_values("year")
         fig.add_scatter(x=s.year, y=s.value, name=name + (" (all farm commodities)" if "received" in name else
-                                                       " (all production items, interest, taxes and wages)"),
+                                                       " (commodities, services, interest, taxes and wages)"),
                         line=dict(color=color, width=2))
     fig.add_hline(y=100, line=dict(color="#b5b5b5", width=1))
     fig.update_layout(**LAYOUT, yaxis_title="Index, 2011 = 100")
@@ -979,10 +979,10 @@ CHARTS = [
          cadence="Monthly with WASDE (noon ET)."),
     dict(id="farm-income", fn=chart_farm_income, sources=["ers_fiw"], inputs=["ers_farm_income"],
          title="U.S. net farm income and government payments",
-         text="ERS's estimates of net farm income, net cash farm income and direct government payments for the "
+         text="ERS's estimates of net farm income, net cash farm income and total government payments to farmers for the "
               "whole U.S. farm sector, nominal dollars. The latest year is a forecast.",
-         series="ERS Farm Income and Wealth Statistics, U.S.: Net farm income; Net cash farm income; Direct "
-                "government payments.",
+         series="ERS Farm Income and Wealth Statistics, U.S.: Net farm income; Net cash income; Value of "
+                "government payments, total.",
          cadence="February, September and December (next February 4, 2027)."),
     dict(id="land-values", fn=chart_land, sources=["nass"], inputs=["nass_land_values"],
          title="Cropland values and cash rents: Indiana and United States",
@@ -998,11 +998,11 @@ CHARTS = [
          cadence="Monthly."),
     dict(id="paid-received", fn=chart_paid_received, sources=["nass"], inputs=["nass_price_indexes"],
          title="Prices farmers receive against prices they pay",
-         text="NASS's annual indexes of prices received for all farm commodities and prices paid for production "
-              "items, interest, taxes and wages, both 2011 = 100. When the paid line rises faster than the received "
+         text="NASS's annual indexes of prices received for all farm commodities and prices paid for commodities, "
+              "services, interest, taxes and farm wage rates (PPITW), both 2011 = 100. When the paid line rises faster than the received "
               "line, farm margins narrow.",
-         series="NASS Agricultural Prices: index for price received, commodity totals; index for price paid, all "
-                "items including interest, taxes and wage rates (2011 = 100).",
+         series="NASS Agricultural Prices: index for price received, commodity totals; index for price paid, PPITW "
+                "(commodities, services, interest, taxes and wage rates) (2011 = 100).",
          cadence="Annual series published with Agricultural Prices (3 PM ET, end of month)."),
 ]
 

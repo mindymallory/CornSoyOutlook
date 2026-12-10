@@ -30,7 +30,7 @@ FIW_PAGE = BASE + "/data-products/farm-income-and-wealth-statistics/data-files-u
 FIW_VARIABLES = {
     "Net farm income": ["net farm income"],
     "Net cash farm income": ["net cash farm income", "net cash income"],
-    "Direct government payments": ["direct government payments", "direct government farm program payments",
+    "Government payments": ["value of government payments, total", "direct government payments", "direct government farm program payments",
                                    "government payments, total", "total direct government payments"],
 }
 
