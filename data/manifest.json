@@ -1,71 +1,66 @@
 {
   "ers_cost_forecasts": {
-    "checked_utc": "2026-12-10T01:13+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:39+00:00",
-    "latest_key": "sha:664faae5c4b5",
+    "checked_utc": "2026-12-10T01:15+00:00",
+    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "latest_key": "2026-11-10",
     "latest_obs": "forecasts for 2026 and 2027",
-    "release_basis": "not stated by the source",
-    "release_et": null,
+    "release_basis": "'Last updated' date on the ERS data page",
+    "release_et": "2026-11-10",
     "rows": 68,
     "sha1": "664faae5c4b5",
     "source": "USDA ERS, Cost-of-production forecasts for major U.S. field crops",
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_costs_returns": {
-    "checked_utc": "2026-12-10T01:13+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:39+00:00",
-    "latest_key": "sha:826b5f590dbc",
+    "checked_utc": "2026-12-10T01:15+00:00",
+    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "latest_key": "2026-11-10",
     "latest_obs": "2025 costs and returns",
-    "release_basis": "not stated by the source",
-    "release_et": null,
+    "release_basis": "'Last updated' date on the ERS data page",
+    "release_et": "2026-11-10",
     "rows": 1564,
     "sha1": "826b5f590dbc",
     "source": "USDA ERS, Commodity Costs and Returns, corn and soybeans, U.S. total",
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_farm_income": {
-    "checked_utc": "2026-12-10T01:13+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:47+00:00",
-    "latest_key": "sha:a2a47f60007b",
+    "checked_utc": "2026-12-10T01:15+00:00",
+    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "latest_key": "2026-12-02",
     "latest_obs": "through 2026",
-    "release_basis": "not stated by the source",
-    "release_et": null,
+    "release_basis": "release date in the ERS file name",
+    "release_et": "2026-12-02",
     "rows": 328,
     "sha1": "a2a47f60007b",
     "source": "USDA ERS, Farm Income and Wealth Statistics, U.S. totals",
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "ers_feed_grains": {
-    "checked_utc": "2026-12-10T01:13+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-09T23:32+00:00",
-    "latest_key": "sha:676b6e4adbc8",
+    "checked_utc": "2026-12-10T01:15+00:00",
+    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "latest_key": "2026-11-12",
     "latest_obs": "through 2026",
-    "release_basis": "not stated by the source",
-    "release_et": null,
+    "release_basis": "'Last updated' date on the ERS data page",
+    "release_et": "2026-11-12",
     "rows": 24869,
     "sha1": "676b6e4adbc8",
     "source": "USDA ERS, Feed Grains Database, Yearbook Tables (all years)",
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "ers_oil_crops": {
-    "checked_utc": "2026-12-10T01:13+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-09T23:32+00:00",
-    "latest_key": "sha:f49d57aa1841",
+    "checked_utc": "2026-12-10T01:15+00:00",
+    "first_seen_utc": "2026-12-10T01:15+00:00",
+    "latest_key": "2026-03-23",
     "latest_obs": "through marketing year 2025/26",
-    "release_basis": "not stated by the source",
-    "release_et": null,
+    "release_basis": "'Last updated' date on the ERS data page",
+    "release_et": "2026-03-23",
     "rows": 30935,
     "sha1": "f49d57aa1841",
     "source": "USDA ERS, Oil Crops Yearbook, All Tables",
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "esr_weekly_by_country": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:06+00:00",
     "latest_key": "2026-11-26",
@@ -78,7 +73,7 @@
     "updated_utc": "2026-12-10T00:06+00:00"
   },
   "fgis_weekly_inspections": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:06+00:00",
     "latest_key": "2026-12-03",
@@ -91,7 +86,7 @@
     "updated_utc": "2026-12-10T00:06+00:00"
   },
   "fred_prime_rate": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11",
@@ -104,7 +99,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "nass_land_values": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026",
@@ -117,7 +112,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_price_indexes": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2025",
@@ -130,7 +125,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "nass_soybean_crush": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026-10",
@@ -143,7 +138,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_us_monthly_price": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2026-10",
@@ -156,7 +151,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_mya_price": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2025",
@@ -169,7 +164,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_production": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:31+00:00",
     "latest_key": "2026",
@@ -182,7 +177,7 @@
     "updated_utc": "2026-12-09T23:31+00:00"
   },
   "psd_country_balance": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11",
@@ -195,7 +190,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "wasde_us_balance": {
-    "checked_utc": "2026-12-10T01:13+00:00",
+    "checked_utc": "2026-12-10T01:15+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:58+00:00",
     "latest_key": "2026-11",
