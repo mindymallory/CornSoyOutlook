@@ -261,6 +261,53 @@ def fit_stu_price(stu: np.ndarray, price: np.ndarray):
     return a, b, r2, elbow
 
 
+def fit_stu_price_soy(stu: np.ndarray, price: np.ndarray):
+    """Fit price = a + b * ln(STU) by least squares (soybeans).
+
+    Chosen the same way as the corn curve: on soybeans, 2006-2025, it had the lowest leave-one-out
+    prediction error among a + b/STU, ln(price) = a + b/STU, a*STU^b, a + b*ln(STU), a straight line,
+    ln(price) linear in STU, a + b*exp(-c*STU), a shifted hyperbola and a broken-stick line. a*STU^b
+    and the shifted hyperbola came within about a cent per bushel of it. Returns (a, b, r2).
+    """
+    X = np.c_[np.ones_like(stu), np.log(stu)]
+    (a, b), *_ = np.linalg.lstsq(X, price, rcond=None)
+    fitted = a + b * np.log(stu)
+    r2 = 1 - ((price - fitted) ** 2).sum() / ((price - price.mean()) ** 2).sum()
+    return a, b, r2
+
+
+def wasde_current_point(ctx, crop):
+    """The newest WASDE projection for a crop: (market year label, start year, flag, report, STU %, price).
+
+    Reads the latest report in the WASDE file, takes the last marketing year in that crop's bushel
+    block and, for it, the current month's column. Returns None when the file or a value is missing."""
+    w = ctx.get("wasde")
+    if w is None or w.empty or "Report_Month" not in w:
+        return None
+    w = w.assign(rm=pd.to_datetime(w.Report_Month, format="%B %Y", errors="coerce"))
+    rm = w.rm.max()
+    name = {"CORN": "Corn", "SOYBEANS": "Soybeans"}[crop]
+    t = w[(w.rm == rm) & (w.crop == name)]
+    if t.empty:
+        return None
+    t = _wasde_block(t, name).copy()
+    t["attr"] = t.attribute.str.replace(r"\s+\d+/$", "", regex=True).str.strip()
+    t["fm"] = t.forecast_month.fillna("")
+    proj = list(dict.fromkeys(t.MarketYear))[-1]
+    g = t[t.MarketYear == proj]
+    months = [m for m in dict.fromkeys(g.fm) if m]
+    cur = next((m for m in months if m in (rm.strftime("%B"), rm.strftime("%b"))), months[-1] if months else "")
+    v = g[(g.fm == "") | (g.fm == cur)].drop_duplicates("attr", keep="last").set_index("attr")["value"].astype(float)
+    attrs = list(v.index)
+    end, use = _find(attrs, ("ending", "stocks")), _find(attrs, ("use", "total"), ("total", "use"))
+    price = _find(attrs, ("farm", "price"), ("price", "$/bu"))
+    if not (end and use and price):
+        return None
+    flag = str(g.ProjEstFlag.dropna().iloc[0]) if g.ProjEstFlag.notna().any() else ""
+    return dict(label=proj, year=int(proj[:4]), flag=flag, report=rm.strftime("%B %Y"),
+                stu=100 * v[end] / v[use], price=v[price])
+
+
 def chart_stu_price(ctx):
     psd, mya = ctx["psd"], ctx["mya"]
     if psd is None or mya is None:
@@ -275,22 +322,53 @@ def chart_stu_price(ctx):
         df = pd.concat([stu, p], axis=1).dropna().loc[2006:]
         fig.add_scatter(x=df.stocks_to_use_pct, y=df.mya_price_usd_bu, mode="markers+text",
                         text=[str(y)[-2:] for y in df.index], textposition="top center",
-                        marker=dict(size=9, color=COLOR[crop]), name=LABEL[crop],
+                        marker=dict(size=9, color=COLOR[crop]), name=f"{LABEL[crop]}, NASS final season average",
                         hovertemplate="%{customdata}: %{x:.1f}% stocks-to-use, $%{y:.2f}/bu<extra></extra>",
                         customdata=[f"{y}/{str(y + 1)[-2:]}" for y in df.index], row=1, col=j)
-        if crop == "CORN" and len(df) >= 8:
-            x, y = df.stocks_to_use_pct.to_numpy(), df.mya_price_usd_bu.to_numpy()
-            a, b, r2, elbow = fit_stu_price(x, y)
-            g = np.linspace(x.min() - 0.5, x.max() + 0.5, 200)
+        df = df.assign(source="PSD stocks-to-use; NASS season-average price")
+        x, y = df.stocks_to_use_pct.to_numpy(), df.mya_price_usd_bu.to_numpy()
+        fit = None
+        if len(df) >= 8:
             first, last = df.index.min(), df.index.max()
-            fig.add_scatter(x=g, y=np.exp(a + b / g), mode="lines", line=dict(color=GRAY, width=2),
-                            name=f"Corn fit, {first}-{str(last)[-2:]}: price = exp({a:.2f} + {b:.2f} / STU)",
+            span = f"{first}-{str(last)[-2:]}"
+            if crop == "CORN":
+                a, b, r2, elbow = fit_stu_price(x, y)
+                fit = lambda z, a=a, b=b: np.exp(a + b / z)
+                name = f"Corn fit, {span}: price = exp({a:.2f} + {b:.2f} / STU)"
+                note = f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}"
+                at = elbow
+            else:
+                a, b, r2 = fit_stu_price_soy(x, y)
+                fit = lambda z, a=a, b=b: a + b * np.log(z)
+                name = f"Soybean fit, {span}: price = {a:.2f} {'-' if b < 0 else '+'} {abs(b):.2f} ln(STU)"
+                note = f"R² = {r2:.2f}"
+                at = float(np.quantile(x, 0.8))
+            g = np.linspace(x.min() - 0.5, x.max() + 0.5, 200)
+            fig.add_scatter(x=g, y=fit(g), mode="lines", line=dict(color=GRAY, width=2), name=name,
                             hovertemplate="Fitted: %{x:.1f}% → $%{y:.2f}/bu<extra></extra>", row=1, col=j)
-            fig.add_annotation(x=elbow, y=float(np.exp(a + b / elbow)), text=f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}",
-                               showarrow=True, arrowhead=0, ax=60, ay=-50, font=dict(size=12), row=1, col=j)
-            df = df.assign(fitted_price=np.exp(a + b / df.stocks_to_use_pct))
+            fig.add_annotation(x=at, y=float(fit(np.array([at]))[0]), text=note, showarrow=True, arrowhead=0,
+                               ax=60, ay=-50, font=dict(size=12), row=1, col=j)
+            df = df.assign(fitted_price=fit(df.stocks_to_use_pct))
+        cur = wasde_current_point(ctx, crop)
+        if cur and cur["year"] not in df.index:
+            mm = cur["report"].split()[0]
+            fig.add_scatter(x=[cur["stu"]], y=[cur["price"]], mode="markers",
+                            marker=dict(size=16, symbol="diamond", color=COLOR[crop],
+                                        line=dict(color="#1f1f1f", width=2)),
+                            name=f"{cur['label']} projected, {cur['report']} WASDE",
+                            hovertemplate=(f"{cur['label']} projected ({cur['report']} WASDE): "
+                                           "%{x:.1f}% stocks-to-use, $%{y:.2f}/bu<extra></extra>"),
+                            legendgroup="proj", showlegend=True, row=1, col=j)
+            fig.add_annotation(x=cur["stu"], y=cur["price"], showarrow=True, arrowhead=0, ax=-70, ay=-45,
+                               text=f"<b>{cur['label']} projected</b><br>{mm} WASDE: {cur['stu']:.1f}%, ${cur['price']:.2f}",
+                               font=dict(size=12), row=1, col=j)
+            row = pd.DataFrame({"stocks_to_use_pct": [cur["stu"]], "mya_price_usd_bu": [cur["price"]],
+                                "source": [f"{cur['report']} WASDE projection"]}, index=[cur["year"]])
+            if fit is not None:
+                row["fitted_price"] = fit(row.stocks_to_use_pct)
+            df = pd.concat([df, row])
         out.append(df.assign(crop=crop).reset_index(names="marketYear"))
-    fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 480})
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 500})
     fig.update_xaxes(title_text="U.S. ending stocks, % of total use")
     fig.update_yaxes(title_text="Marketing-year average price ($/bu)", row=1, col=1)
     return fig, pd.concat(out)
@@ -1012,20 +1090,29 @@ CHARTS = [
               "useful guides to price.",
          series="PSD Ending Stocks / Domestic Consumption (world, world ex-China); U.S. uses Domestic Consumption + Exports.",
          cadence="Monthly with WASDE (noon ET)."),
-    dict(id="stocks-price", fn=chart_stu_price, sources=["psd", "nass"],
-         inputs=["psd_country_balance", "nass_us_mya_price"],
+    dict(id="stocks-price", fn=chart_stu_price, sources=["psd", "nass", "wasde"],
+         inputs=["psd_country_balance", "nass_us_mya_price", "wasde_us_balance"],
          title="U.S. stocks-to-use and the season-average price",
-         text="Each point is a marketing year since 2006/07, labeled by its starting year. Tighter stocks relative to "
-              "use go with higher season-average prices, and the response is nonlinear. The gray curve fits "
-              "ln(price) = a + b / stocks-to-use to corn by least squares and is re-estimated every time the data "
-              "update. Among the forms compared (a + b/STU, a*STU^b, a + b*ln STU, a + b*exp(-c*STU), a shifted "
-              "hyperbola and a broken-stick line), it had the lowest leave-one-out prediction error; the "
-              "three-parameter forms did no better out of sample. The marked bend is the point of greatest "
-              "curvature on the chart's scales. Prices are nominal, so the early years sit low partly because "
-              "the general price level was lower. Twenty observations do not pin down the bend precisely: a "
-              "broken-stick fit puts the break anywhere from about 8% to 13% in bootstrap resamples.",
-         series="PSD U.S. Ending Stocks / (Domestic Consumption + Exports); NASS marketing-year average price.",
-         cadence="Monthly with WASDE; prices when NASS finalizes them."),
+         text="Each round point is a finished marketing year since 2006/07, labeled by its starting year, with "
+              "NASS's season-average price. The large outlined diamond is the current marketing year as the latest "
+              "WASDE projects it: projected ending stocks over projected total use, and USDA's projected "
+              "season-average farm price. It moves with every WASDE and is left out of the fits, which use finished "
+              "years only. When NASS publishes the final price for that year, it joins the round points and the "
+              "diamond moves to the next marketing year. "
+              "The gray curves are re-estimated every time the data update, and each form was picked by "
+              "leave-one-out prediction error among a + b/STU, ln(price) = a + b/STU, a*STU^b, a + b*ln STU, a "
+              "straight line, a + b*exp(-c*STU), a shifted hyperbola and a broken-stick line. For corn, "
+              "ln(price) = a + b / STU won, and the three-parameter forms did no better out of sample; the marked "
+              "bend is the point of greatest curvature on the chart's scales, and twenty observations do not pin it "
+              "down precisely (a broken-stick fit puts the break anywhere from about 8% to 13% in bootstrap "
+              "resamples). For soybeans, price = a + b*ln STU won narrowly over a*STU^b and the shifted hyperbola, "
+              "but the fit is loose: stocks-to-use explains roughly a third of the variation in the soybean price, "
+              "against about two thirds for corn, because export demand from China and soybean oil demand for "
+              "biofuel move the soybean price at a given level of stocks. Prices are nominal, so the early years "
+              "sit low partly because the general price level was lower.",
+         series="PSD U.S. Ending Stocks / (Domestic Consumption + Exports) and NASS marketing-year average price for "
+                "finished years; for the current year, WASDE projected Ending Stocks / Use, Total and Avg. Farm Price.",
+         cadence="Monthly with WASDE (noon ET); final prices when NASS publishes them."),
     dict(id="balance-sheet", fn=chart_wasde_tables, sources=["wasde"], inputs=["wasde_us_balance"],
          title="U.S. corn and soybean balance sheets: the latest WASDE",
          text="USDA's U.S. corn and soybean supply and use tables as published in the latest WASDE: area, yield, "
