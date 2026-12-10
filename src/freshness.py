@@ -282,8 +282,12 @@ def scheduled_release(name: str, key: str):
 
 def page_updated(html: str) -> str | None:
     """ERS data product pages print 'Last updated: Tuesday, December 02, 2026'. Returns ISO date."""
-    m = re.search(r"Last updated:?\s*(?:<[^>]*>\s*)*(?:[A-Za-z]+,\s*)?([A-Z][a-z]+\.? \d{1,2}, \d{4})", html)
+    m = re.search(r"(?:Last\s+)?[Uu]pdated:?\s*(?:<[^>]*>\s*)*(?:[A-Za-z]+,\s*)?"
+                  r"([A-Z][a-z]+\.? \d{1,2},? \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})", html)
     if not m:
+        i = html.lower().find("updated")
+        print("page_updated: no date found;", "no 'updated' text on the page" if i < 0 else
+              "text near 'updated': " + re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html[max(0, i - 80):i + 200])))
         return None
     t = pd.to_datetime(m.group(1).replace(".", ""), errors="coerce")
     return None if pd.isna(t) else t.date().isoformat()
