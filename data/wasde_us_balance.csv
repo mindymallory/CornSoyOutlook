@@ -1,0 +1,273 @@
+Report_Month,sr,sub_report_title,sub_report_subtitle,crop,attribute,MarketYear,ProjEstFlag,forecast_month,value,order,source_file
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2024/25,,,87.3,1106,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2025/26,,,81.2,1107,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,,Sep,86.9,1108,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,,Oct,86.9,1109,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2024/25,,,86.2,1110,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2025/26,,,80.4,1111,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,,Sep,85.9,1112,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,,Oct,85.9,1113,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2024/25,,,50.7,1114,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2025/26,,,53.0,1115,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,,Sep,52.8,1116,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,,Oct,53.1,1117,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,342.0,1118,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,325.0,1119,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,Sep,325.0,1120,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,Oct,315.0,1121,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2024/25,,,4374.0,1122,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2025/26,,,4261.0,1123,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,,Sep,4535.0,1124,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,,Oct,4562.0,1125,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,30.0,1126,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,22.0,1127,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,Sep,25.0,1128,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,Oct,25.0,1129,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,4746.0,1130,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,4608.0,1131,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,Sep,4885.0,1132,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,Oct,4902.0,1133,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2024/25,,,2445.0,1134,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2025/26,,,2646.0,1135,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,,Sep,2780.0,1136,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,,Oct,2780.0,1137,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,1892.0,1138,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,1515.0,1139,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,Sep,1685.0,1140,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,Oct,1695.0,1141,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2024/25,,,70.0,1142,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2025/26,,,75.0,1143,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,,Sep,73.0,1144,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,,Oct,73.0,1145,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2024/25,,,14.0,1146,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2025/26,,,57.0,1147,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,,Sep,38.0,1148,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,,Oct,39.0,1149,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,4421.0,1150,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,4293.0,1151,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,Sep,4575.0,1152,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,Oct,4587.0,1153,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,325.0,1154,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,,,315.0,1155,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,Sep,310.0,1156,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,Oct,315.0,1157,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2024/25,,,10.0,1158,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2025/26,,,10.5,1159,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,,Sep,12.0,1160,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,,Oct,12.0,1161,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,1551.0,1162,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,1747.0,1163,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,September,1837.0,1164,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,October,1657.0,1165,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,29218.0,1166,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,,,30715.0,1167,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,September,32945.0,1168,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,October,32945.0,1169,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,362.0,1170,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,525.0,1171,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,September,600.0,1172,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,October,700.0,1173,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,31131.0,1174,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,32987.0,1175,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,September,35382.0,1176,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,October,35302.0,1177,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,26912.0,1178,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,,,30355.0,1179,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,September,33105.0,1180,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,October,33105.0,1181,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2024/25,,,11758.0,1182,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2025/26,,,14800.0,1183,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,,September,17800.0,1184,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,,October,17800.0,1185,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2024/25,,,15154.0,1186,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2025/26,,,15555.0,1187,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,,September,15305.0,1188,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,,October,15305.0,1189,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,2472.0,1190,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,975.0,1191,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,September,400.0,1192,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,October,400.0,1193,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,29384.0,1194,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,31330.0,1195,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,September,33505.0,1196,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,October,33505.0,1197,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2024/25,,,1747.0,1198,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2025/26,,,1657.0,1199,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,,September,1877.0,1200,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,,October,1797.0,1201,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2024/25,,,47.59,1202,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2025/26,,,64.08,1203,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,,September,70.0,1204,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,,October,70.0,1205,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,453.0,1206,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,398.0,1207,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,September,450.0,1208,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,October,450.0,1209,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,58443.0,1210,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,,,62912.0,1211,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,September,65800.0,1212,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,October,65800.0,1213,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,806.0,1214,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,1015.0,1215,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,September,900.0,1216,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,October,1000.0,1217,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,59703.0,1218,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,64325.0,1219,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,September,67150.0,1220,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,October,67250.0,1221,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,41232.0,1222,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,,,43375.0,1223,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,September,44000.0,1224,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,October,44100.0,1225,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,18073.0,1226,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,20500.0,1227,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,September,22700.0,1228,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,October,22700.0,1229,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,59305.0,1230,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,63875.0,1231,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,September,66700.0,1232,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,October,66800.0,1233,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,398.0,1234,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,,,450.0,1235,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,September,450.0,1236,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,October,450.0,1237,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2024/25,,,300.33,1238,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2025/26,,,325.32,1239,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,,September,340.0,1240,wasde1026.xml
+October 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,,October,340.0,1241,wasde1026.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2024/25,,,87.3,1106,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2025/26,,,81.2,1107,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,,Oct,86.9,1108,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,,Nov,86.9,1109,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2024/25,,,86.2,1110,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2025/26,,,80.4,1111,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,,Oct,85.9,1112,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,,Nov,85.9,1113,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2024/25,,,50.7,1114,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2025/26,,,53.0,1115,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,,Oct,53.1,1116,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,,Nov,53.3,1117,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,342.0,1118,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,325.0,1119,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,Oct,315.0,1120,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,Nov,315.0,1121,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2024/25,,,4374.0,1122,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2025/26,,,4261.0,1123,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,,Oct,4562.0,1124,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,,Nov,4574.0,1125,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,30.0,1126,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,22.0,1127,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,Oct,25.0,1128,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,Nov,25.0,1129,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,4746.0,1130,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,4608.0,1131,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,Oct,4902.0,1132,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,Nov,4914.0,1133,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2024/25,,,2445.0,1134,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2025/26,,,2646.0,1135,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,,Oct,2780.0,1136,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,,Nov,2780.0,1137,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,1892.0,1138,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,1515.0,1139,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,Oct,1695.0,1140,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,Nov,1720.0,1141,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2024/25,,,70.0,1142,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2025/26,,,75.0,1143,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,,Oct,73.0,1144,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,,Nov,76.0,1145,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2024/25,,,14.0,1146,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2025/26,,,57.0,1147,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,,Oct,39.0,1148,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,,Nov,38.0,1149,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,4421.0,1150,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,4293.0,1151,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,Oct,4587.0,1152,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,Nov,4614.0,1153,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,325.0,1154,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,,,315.0,1155,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,Oct,315.0,1156,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,Nov,300.0,1157,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2024/25,,,10.0,1158,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2025/26,,,10.5,1159,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,,Oct,12.0,1160,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,,Nov,12.1,1161,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,1551.0,1162,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,1747.0,1163,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,October,1657.0,1164,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,November,1458.0,1165,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,29218.0,1166,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,,,30576.0,1167,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,October,32945.0,1168,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,November,32945.0,1169,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,362.0,1170,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,528.0,1171,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,October,700.0,1172,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,November,700.0,1173,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,31131.0,1174,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,32851.0,1175,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,October,35302.0,1176,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,November,35103.0,1177,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,26912.0,1178,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,,,30411.0,1179,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,October,33105.0,1180,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,November,33005.0,1181,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2024/25,,,11758.0,1182,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2025/26,,,14900.0,1183,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,,October,17800.0,1184,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,,November,17800.0,1185,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2024/25,,,15154.0,1186,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2025/26,,,15511.0,1187,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,,October,15305.0,1188,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,,November,15205.0,1189,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,2472.0,1190,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,982.0,1191,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,October,400.0,1192,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,November,400.0,1193,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,29384.0,1194,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,31393.0,1195,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,October,33505.0,1196,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,November,33405.0,1197,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2024/25,,,1747.0,1198,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2025/26,,,1458.0,1199,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,,October,1797.0,1200,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,,November,1698.0,1201,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2024/25,,,47.59,1202,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2025/26,,,64.08,1203,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,,October,70.0,1204,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,,November,68.0,1205,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,453.0,1206,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,,,398.0,1207,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,October,450.0,1208,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,,November,333.0,1209,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,58443.0,1210,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,,,62608.0,1211,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,October,65800.0,1212,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,,November,65800.0,1213,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,806.0,1214,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,,,1003.0,1215,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,October,1000.0,1216,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,,November,1000.0,1217,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,59703.0,1218,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,,,64009.0,1219,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,October,67250.0,1220,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,,November,67133.0,1221,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,41232.0,1222,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,,,43374.0,1223,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,October,44100.0,1224,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,,November,44033.0,1225,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,18073.0,1226,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,,,20302.0,1227,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,October,22700.0,1228,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,,November,22700.0,1229,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,59305.0,1230,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,,,63677.0,1231,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,October,66800.0,1232,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,,November,66733.0,1233,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,398.0,1234,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,,,333.0,1235,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,October,450.0,1236,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,,November,400.0,1237,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2024/25,,,300.33,1238,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2025/26,,,325.32,1239,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,,October,340.0,1240,wasde1126.xml
+November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,,November,340.0,1241,wasde1126.xml
