@@ -495,3 +495,251 @@ November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 
 November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2025/26,Est.,,325.32,1239,wasde1126.xml,sr15,,,,,,,,2025/26 Est.
 November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,Proj.,October,340.0,1240,wasde1126.xml,sr15,,,,,,,,2026/27 Proj.
 November 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,Proj.,November,340.0,1241,wasde1126.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2024/25,,,101.8,678,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2025/26,Est.,,110.0,679,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2026/27,Proj.,Nov,107.6,680,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2026/27,Proj.,Dec,107.6,681,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2024/25,,,91.4,682,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2025/26,Est.,,99.7,683,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2026/27,Proj.,Nov,96.3,684,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2026/27,Proj.,Dec,96.3,685,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2024/25,,,4.28,686,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2025/26,Est.,,4.47,687,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2026/27,Proj.,Nov,4.3,688,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2026/27,Proj.,Dec,4.3,689,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2024/25,,,47.9,690,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2025/26,Est.,,42.3,691,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2026/27,Proj.,Nov,56.0,692,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2026/27,Proj.,Dec,56.0,693,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2024/25,,,391.1,694,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2025/26,Est.,,446.1,695,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2026/27,Proj.,Nov,414.2,696,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2026/27,Proj.,Dec,414.2,697,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2024/25,,,2.0,698,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2025/26,Est.,,2.2,699,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2026/27,Proj.,Nov,2.2,700,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2026/27,Proj.,Dec,2.2,701,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2024/25,,,441.0,702,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2025/26,Est.,,490.6,703,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2026/27,Proj.,Nov,472.4,704,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2026/27,Proj.,Dec,472.4,705,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2024/25,,,143.5,706,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2025/26,Est.,,159.9,707,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2026/27,Proj.,Nov,155.1,708,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2026/27,Proj.,Dec,155.6,709,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial",2024/25,,,179.4,710,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial",2025/26,Est.,,182.1,711,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial",2026/27,Proj.,Nov,183.6,712,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial",2026/27,Proj.,Dec,183.6,713,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2024/25,,,322.9,714,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2025/26,Est.,,342.0,715,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2026/27,Proj.,Nov,338.7,716,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2026/27,Proj.,Dec,339.2,717,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2024/25,,,75.7,718,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2025/26,Est.,,92.6,719,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2026/27,Proj.,Nov,86.5,720,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2026/27,Proj.,Dec,83.5,721,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2024/25,,,398.6,722,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2025/26,Est.,,434.6,723,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2026/27,Proj.,Nov,425.2,724,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2026/27,Proj.,Dec,422.7,725,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2024/25,,,42.3,726,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2025/26,Est.,,56.0,727,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2026/27,Proj.,Nov,47.2,728,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2026/27,Proj.,Dec,49.7,729,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2024/25,,,90.9,730,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2025/26,Est.,,98.7,731,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2026/27,Proj.,November,96.8,732,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Planted,2026/27,Proj.,December,96.8,733,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2024/25,,,83.0,734,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2025/26,Est.,,90.9,735,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2026/27,Proj.,November,88.5,736,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Area Harvested,2026/27,Proj.,December,88.5,737,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2024/25,,,179.3,738,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2025/26,Est.,,186.5,739,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2026/27,Proj.,November,179.6,740,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Yield per Harvested Acre,2026/27,Proj.,December,179.6,741,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2024/25,,,1763.0,742,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2025/26,Est.,,1551.0,743,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2026/27,Proj.,November,2095.0,744,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Beginning Stocks,2026/27,Proj.,December,2095.0,745,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2024/25,,,14892.0,746,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2025/26,Est.,,16964.0,747,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2026/27,Proj.,November,15893.0,748,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Production,2026/27,Proj.,December,15893.0,749,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2024/25,,,22.0,750,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2025/26,Est.,,31.0,751,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2026/27,Proj.,November,25.0,752,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Imports,2026/27,Proj.,December,25.0,753,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2024/25,,,16677.0,754,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2025/26,Est.,,18546.0,755,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2026/27,Proj.,November,18013.0,756,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Supply, Total",2026/27,Proj.,December,18013.0,757,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2024/25,,,5435.0,758,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2025/26,Est.,,6118.0,759,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2026/27,Proj.,November,5975.0,760,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Feed and Residual,2026/27,Proj.,December,5975.0,761,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial 2/",2024/25,,,6818.0,762,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial 2/",2025/26,Est.,,6904.0,763,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial 2/",2026/27,Proj.,November,7005.0,764,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Food, Seed & Industrial 2/",2026/27,Proj.,December,7005.0,765,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ethanol & by-products 3/,2024/25,,,5437.0,766,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ethanol & by-products 3/,2025/26,Est.,,5548.0,767,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ethanol & by-products 3/,2026/27,Proj.,November,5650.0,768,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ethanol & by-products 3/,2026/27,Proj.,December,5650.0,769,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2024/25,,,12253.0,770,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2025/26,Est.,,13022.0,771,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2026/27,Proj.,November,12980.0,772,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Domestic, Total",2026/27,Proj.,December,12980.0,773,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2024/25,,,2873.0,774,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2025/26,Est.,,3429.0,775,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2026/27,Proj.,November,3275.0,776,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Exports,2026/27,Proj.,December,3175.0,777,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2024/25,,,15126.0,778,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2025/26,Est.,,16451.0,779,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2026/27,Proj.,November,16255.0,780,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,"Use, Total",2026/27,Proj.,December,16155.0,781,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2024/25,,,1551.0,782,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2025/26,Est.,,2095.0,783,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2026/27,Proj.,November,1758.0,784,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Ending Stocks,2026/27,Proj.,December,1858.0,785,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Avg. Farm Price ($/bu) 4/,2024/25,,,4.24,786,wasde1226.xml,sr12,,,,,,,,2024/25
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Avg. Farm Price ($/bu) 4/,2025/26,Est.,,4.16,787,wasde1226.xml,sr12,,,,,,,,2025/26 Est.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Avg. Farm Price ($/bu) 4/,2026/27,Proj.,November,4.6,788,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr12,U.S. Feed Grain and Corn Supply and Use 1/,,Corn,Avg. Farm Price ($/bu) 4/,2026/27,Proj.,December,4.6,789,wasde1226.xml,sr12,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2024/25,,,87.3,1106,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2025/26,Est.,,81.2,1107,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,Proj.,Nov,86.9,1108,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Planted,2026/27,Proj.,Dec,86.9,1109,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2024/25,,,86.2,1110,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2025/26,Est.,,80.4,1111,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,Proj.,Nov,85.9,1112,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Area Harvested,2026/27,Proj.,Dec,85.9,1113,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2024/25,,,50.7,1114,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2025/26,Est.,,53.0,1115,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,Proj.,Nov,53.3,1116,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Yield per Harvested Acre,2026/27,Proj.,Dec,53.3,1117,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,342.0,1118,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,Est.,,325.0,1119,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,Nov,315.0,1120,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,Dec,315.0,1121,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2024/25,,,4374.0,1122,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2025/26,Est.,,4261.0,1123,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,Proj.,Nov,4574.0,1124,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production,2026/27,Proj.,Dec,4574.0,1125,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,30.0,1126,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,Est.,,22.0,1127,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,Nov,25.0,1128,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,Dec,25.0,1129,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,4746.0,1130,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,Est.,,4608.0,1131,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,Nov,4914.0,1132,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,Dec,4914.0,1133,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2024/25,,,2445.0,1134,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2025/26,Est.,,2646.0,1135,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,Proj.,Nov,2780.0,1136,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Crushings,2026/27,Proj.,Dec,2760.0,1137,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,1892.0,1138,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,Est.,,1515.0,1139,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,Nov,1720.0,1140,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,Dec,1740.0,1141,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2024/25,,,70.0,1142,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2025/26,Est.,,75.0,1143,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,Proj.,Nov,76.0,1144,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Seed,2026/27,Proj.,Dec,76.0,1145,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2024/25,,,14.0,1146,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2025/26,Est.,,57.0,1147,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,Proj.,Nov,38.0,1148,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Residual,2026/27,Proj.,Dec,38.0,1149,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,4421.0,1150,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,Est.,,4293.0,1151,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,Nov,4614.0,1152,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,Dec,4614.0,1153,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,325.0,1154,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,Est.,,315.0,1155,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,Proj.,Nov,300.0,1156,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,Proj.,Dec,300.0,1157,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2024/25,,,10.0,1158,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2025/26,Est.,,10.5,1159,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,Proj.,Nov,12.1,1160,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Farm Price ($/bu) 2/,2026/27,Proj.,Dec,12.1,1161,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,1551.0,1162,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,Est.,,1747.0,1163,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,November,1458.0,1164,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,December,1458.0,1165,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,29218.0,1166,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,Est.,,30576.0,1167,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,Proj.,November,32945.0,1168,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,Proj.,December,32885.0,1169,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,362.0,1170,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,Est.,,528.0,1171,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,November,700.0,1172,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,December,700.0,1173,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,31131.0,1174,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,Est.,,32851.0,1175,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,November,35103.0,1176,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,December,35043.0,1177,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,26912.0,1178,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,Est.,,30411.0,1179,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,Proj.,November,33005.0,1180,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,Proj.,December,32955.0,1181,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2024/25,,,11939.0,1182,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2025/26,Est.,,14828.0,1183,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,Proj.,November,17800.0,1184,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Biofuel 3/,2026/27,Proj.,December,17800.0,1185,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2024/25,,,14973.0,1186,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2025/26,Est.,,15583.0,1187,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,Proj.,November,15205.0,1188,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Food, Feed & other Industrial",2026/27,Proj.,December,15155.0,1189,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,2472.0,1190,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,Est.,,982.0,1191,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,November,400.0,1192,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,December,400.0,1193,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,29384.0,1194,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,Est.,,31393.0,1195,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,November,33405.0,1196,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,December,33355.0,1197,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2024/25,,,1747.0,1198,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2025/26,Est.,,1458.0,1199,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,Proj.,November,1698.0,1200,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending stocks,2026/27,Proj.,December,1688.0,1201,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2024/25,,,47.59,1202,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2025/26,Est.,,64.08,1203,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,Proj.,November,68.0,1204,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price (c/lb) 2/,2026/27,Proj.,December,68.0,1205,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2024/25,,,453.0,1206,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2025/26,Est.,,398.0,1207,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,November,333.0,1208,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Beginning Stocks,2026/27,Proj.,December,340.0,1209,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2024/25,,,58443.0,1210,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2025/26,Est.,,62590.0,1211,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,Proj.,November,65800.0,1212,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Production 4/,2026/27,Proj.,December,65543.0,1213,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2024/25,,,806.0,1214,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2025/26,Est.,,1003.0,1215,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,November,1000.0,1216,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Imports,2026/27,Proj.,December,1000.0,1217,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2024/25,,,59703.0,1218,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2025/26,Est.,,63991.0,1219,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,November,67133.0,1220,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Supply, Total",2026/27,Proj.,December,66883.0,1221,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2024/25,,,41232.0,1222,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2025/26,Est.,,43349.0,1223,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,Proj.,November,44033.0,1224,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Domestic Disappearance,2026/27,Proj.,December,43783.0,1225,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2024/25,,,18073.0,1226,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2025/26,Est.,,20302.0,1227,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,November,22700.0,1228,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Exports,2026/27,Proj.,December,22700.0,1229,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2024/25,,,59305.0,1230,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2025/26,Est.,,63651.0,1231,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,November,66733.0,1232,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,"Use, Total",2026/27,Proj.,December,66483.0,1233,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2024/25,,,398.0,1234,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2025/26,Est.,,340.0,1235,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,Proj.,November,400.0,1236,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Ending Stocks,2026/27,Proj.,December,400.0,1237,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2024/25,,,300.33,1238,wasde1226.xml,sr15,,,,,,,,2024/25
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2025/26,Est.,,325.32,1239,wasde1226.xml,sr15,,,,,,,,2025/26 Est.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,Proj.,November,340.0,1240,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.
+December 2026,sr15,U.S. Soybeans and Products Supply and Use (Domestic Measure) 1/,,Soybeans,Avg. Price ($/s.t.) 2/,2026/27,Proj.,December,340.0,1241,wasde1226.xml,sr15,,,,,,,,2026/27 Proj.

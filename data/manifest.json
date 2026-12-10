@@ -1,6 +1,6 @@
 {
   "ers_cost_forecasts": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -13,7 +13,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_costs_returns": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -26,7 +26,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_farm_income": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2026-12-02",
@@ -39,7 +39,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "ers_feed_grains": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-11-12",
@@ -52,7 +52,7 @@
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "ers_oil_crops": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-03-23",
@@ -65,20 +65,19 @@
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "esr_weekly_by_country": {
-    "checked_utc": "2026-12-10T04:21+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:06+00:00",
-    "latest_key": "2026-11-26",
-    "latest_obs": "week ending Thu Nov 26, 2026",
+    "checked_utc": "2026-12-10T18:49+00:00",
+    "first_seen_utc": "2026-12-10T18:49+00:00",
+    "latest_key": "2026-12-03",
+    "latest_obs": "week ending Thu Dec 3, 2026",
     "release_basis": "FAS Export Sales release list (API)",
-    "release_et": "2026-12-03 08:33",
-    "rows": 81100,
-    "sha1": "0bb34fb37668",
+    "release_et": "2026-12-10 08:30",
+    "rows": 81185,
+    "sha1": "735d385aa16e",
     "source": "USDA FAS, U.S. Export Sales (ESR), via FAS Open Data API",
-    "updated_utc": "2026-12-10T00:06+00:00"
+    "updated_utc": "2026-12-10T18:49+00:00"
   },
   "fgis_weekly_inspections": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:06+00:00",
     "latest_key": "2026-12-03",
@@ -91,7 +90,7 @@
     "updated_utc": "2026-12-10T00:06+00:00"
   },
   "fred_prime_rate": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:50+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11",
@@ -104,7 +103,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "nass_land_values": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026",
@@ -117,7 +116,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_price_indexes": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2025",
@@ -130,7 +129,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "nass_soybean_crush": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026-10",
@@ -143,7 +142,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_us_monthly_price": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2026-10",
@@ -156,7 +155,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_mya_price": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2025",
@@ -169,7 +168,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_production": {
-    "checked_utc": "2026-12-10T04:21+00:00",
+    "checked_utc": "2026-12-10T18:49+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:31+00:00",
     "latest_key": "2026",
@@ -182,29 +181,27 @@
     "updated_utc": "2026-12-09T23:31+00:00"
   },
   "psd_country_balance": {
-    "checked_utc": "2026-12-10T04:21+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:39+00:00",
-    "latest_key": "2026-11",
-    "latest_obs": "November 2026 PSD update",
+    "checked_utc": "2026-12-10T18:49+00:00",
+    "first_seen_utc": "2026-12-10T18:49+00:00",
+    "latest_key": "2026-12",
+    "latest_obs": "December 2026 PSD update",
     "release_basis": "release month on the PSD records; USDA posts PSD with that month's WASDE (noon ET)",
-    "release_et": "2026-11-10 12:00",
+    "release_et": "2026-12-10 12:00",
     "rows": 133328,
-    "sha1": "13f31708913d",
+    "sha1": "05f9f0850077",
     "source": "USDA FAS, Production, Supply and Distribution (PSD) database, via FAS OpenData API",
-    "updated_utc": "2026-12-10T00:39+00:00"
+    "updated_utc": "2026-12-10T18:49+00:00"
   },
   "wasde_us_balance": {
-    "checked_utc": "2026-12-10T04:21+00:00",
-    "first_seen_backfilled": true,
-    "first_seen_utc": "2026-12-10T00:58+00:00",
-    "latest_key": "2026-11",
-    "latest_obs": "November 2026 WASDE",
+    "checked_utc": "2026-12-10T18:49+00:00",
+    "first_seen_utc": "2026-12-10T18:49+00:00",
+    "latest_key": "2026-12",
+    "latest_obs": "December 2026 WASDE",
     "release_basis": "USDA WASDE schedule",
-    "release_et": "2026-11-10 12:00",
-    "rows": 496,
-    "sha1": "a0f972b4db60",
+    "release_et": "2026-12-10 12:00",
+    "rows": 744,
+    "sha1": "2efdc8101328",
     "source": "USDA WASDE report (XML via ESMIS), U.S. corn and soybean supply and use",
-    "updated_utc": "2026-12-10T00:58+00:00"
+    "updated_utc": "2026-12-10T18:49+00:00"
   }
 }
