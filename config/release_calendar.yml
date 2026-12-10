@@ -4,6 +4,10 @@
 #   WASDE 2026/2027: USDA OCE WASDE page (usda.gov/wasde), checked 2026-12-09
 #   NASS 2027: OMB "Schedule of Release Dates for Principal Federal Economic Indicators for 2027"
 #   2026 NASS/FAS: CME Group, "Understanding Major USDA Reports in 2026"
+#   2026 NASS Agricultural Prices, Fats & Oils, Land Values: NASS 2026 PFEI schedule and
+#     2026 release calendar (nass.usda.gov), checked 2026-12-10
+#   Keys with only a rule are shown on the site as the rule, never as a computed date, except
+#     weekly rules, which the site turns into the next weekday and labels as such.
 #   ERS: data product pages (next-update dates shown there)
 
 wasde:            # also the day FAS updates PSD Online and the PSD API
@@ -33,10 +37,27 @@ nass_acreage:
   2026: [2026-06-30]
   2027: [2027-06-30]
 
+nass_crop_production_annual:   # final U.S. production for the prior crop
+  time_et: "12:00"
+  2027: [2027-01-12]
+
 nass_agricultural_prices:   # monthly prices received; MYA price builds from these
   time_et: "15:00"
+  2026: [2026-01-30, 2026-02-27, 2026-03-30, 2026-04-30, 2026-05-29, 2026-06-29,
+         2026-07-31, 2026-08-31, 2026-09-29, 2026-10-30, 2026-11-30, 2026-12-30]
   2027: [2027-01-29, 2027-02-26, 2027-03-30, 2027-04-30, 2027-05-28, 2027-06-29,
          2027-07-30, 2027-08-31, 2027-09-29, 2027-10-29, 2027-11-30, 2027-12-30]
+
+nass_fats_oils:   # Fats & Oils: Oilseed Crushings (monthly soybean crush)
+  time_et: "15:00"
+  2026: [2026-01-02, 2026-02-02, 2026-03-02, 2026-04-01, 2026-05-01, 2026-06-01,
+         2026-07-01, 2026-08-03, 2026-09-01, 2026-10-01, 2026-11-02, 2026-12-01]
+  rule: "Monthly, about the first business day (2027 dates not yet on this calendar)"
+
+nass_land_values:
+  time_et: "15:00"
+  2026: [2026-07-31]
+  rule: "Annual, late July or early August (2027 date not yet on this calendar)"
 
 nass_crop_progress:
   time_et: "16:00"
@@ -60,3 +81,31 @@ ers_oil_crops_yearbook:
 
 conab_grain_survey:   # Brazil; monthly 'levantamento'
   rule: "Monthly; dates in the annual Conab calendar on gov.br/conab (2026 calendar: calendario-de-safras-e-prohort-2026.pdf)"
+
+ers_costs_returns:
+  rule: "Annual"
+  next_update_shown: 2027-05-03
+
+ers_cost_forecasts:
+  rule: "Several times a year"
+  next_update_shown: 2027-06-17
+
+ers_farm_income:
+  rule: "February, September and December"
+  next_update_shown: 2027-02-04
+
+eia_weekly_ethanol:
+  time_et: "10:30"
+  rule: "Wednesdays (Thursday after a federal holiday); EIA Weekly Petroleum Status Report"
+
+eia_biofuel_feedstocks:
+  rule: "Monthly, at the end of the month, for the month two months earlier"
+
+mmn_3195:
+  rule: "Every other Thursday (AMS Market News)"
+
+mmn_3463:
+  rule: "Daily, business days (AMS Market News)"
+
+fred_h15:
+  rule: "Monthly average, posted in the first days of the following month"

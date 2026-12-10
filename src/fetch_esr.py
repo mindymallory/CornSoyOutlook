@@ -17,6 +17,9 @@ from __future__ import annotations
 import pandas as pd
 
 from common import DATA, fas_get, write_csv
+from freshness import ET
+
+RELEASES: list = []  # release times listed by the API, filled by current_market_years()
 
 COMMODITIES = {"CORN": 401, "SOYBEANS": 801}
 FIRST_MY = 2010
@@ -30,6 +33,11 @@ def current_market_years() -> dict[int, int]:
     my_col = next(c for c in rel.columns if c.lower() == "marketyear")
     rel[code_col] = pd.to_numeric(rel[code_col], errors="coerce")
     rel[my_col] = pd.to_numeric(rel[my_col], errors="coerce")
+    print("ESR release list columns:", list(rel.columns), rel.tail(2).to_dict("records"))
+    for c in rel.columns:
+        if "release" in c.lower():
+            t = pd.to_datetime(rel[c], errors="coerce")
+            RELEASES.extend(x for x in t.dropna())
     return rel.groupby(code_col)[my_col].max().astype(int).to_dict()
 
 
@@ -75,7 +83,20 @@ def main():
         old = old[~(old.set_index(["crop", "esrMarketYear"]).index.isin(new.set_index(["crop", "esrMarketYear"]).index))]
         new = pd.concat([old, new])
     write_csv(new.sort_values(["crop", "marketYear", "weekEndingDate", "countryCode"]),
-              "esr_weekly_by_country", "USDA FAS, U.S. Export Sales (ESR), via FAS Open Data API")
+              "esr_weekly_by_country", "USDA FAS, U.S. Export Sales (ESR), via FAS Open Data API",
+              release=release_of(pd.to_datetime(new["weekEndingDate"]).max()))
+
+
+def release_of(week_end):
+    """The API's release time for the report covering week_end: the first listed release after
+    that Thursday and within two weeks of it. None when the list gives no such time."""
+    now = pd.Timestamp.now(tz=ET).tz_localize(None)
+    fits = sorted(t.tz_convert(ET).tz_localize(None) if t.tzinfo else t for t in RELEASES)
+    fits = [t for t in fits if week_end < t <= week_end + pd.Timedelta(days=14) and t <= now]
+    if not fits:
+        print("ESR: no release time in the API list for week ending", week_end.date())
+        return None
+    return {"when": fits[0].to_pydatetime().replace(tzinfo=ET), "basis": "FAS Export Sales release list (API)"}
 
 
 if __name__ == "__main__":

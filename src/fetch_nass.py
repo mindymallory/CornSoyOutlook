@@ -43,6 +43,8 @@ def query(key: str, short_desc: str | None, extra: dict | None = None) -> pd.Dat
     if df.empty:
         return df
     df["value"] = pd.to_numeric(df["Value"].str.replace(",", ""), errors="coerce")
+    if "load_time" not in df:  # when NASS loaded the record; write_csv reads it as the release time
+        df["load_time"] = None
     return df
 
 
@@ -53,7 +55,7 @@ def main():
     for crop, sd in SERIES["us_production"].items():
         df = query(key, sd)
         df = df[(df["freq_desc"] == "ANNUAL") & (df["reference_period_desc"] == "YEAR")]  # final estimate; in-season forecasts say "YEAR - AUG FORECAST"
-        rows.append(df.assign(crop=crop)[["crop", "year", "value"]])
+        rows.append(df.assign(crop=crop)[["crop", "year", "value", "load_time"]])
     prod = pd.concat(rows).rename(columns={"value": "production_bu"})
     write_csv(prod.sort_values(["crop", "year"]), "nass_us_production",
               "USDA NASS Quick Stats, Crop Production (annual)")
@@ -63,9 +65,9 @@ def main():
     mya_rows, mon_rows = [], []
     for crop, sd in SERIES["us_mya_price"].items():
         df = query(key, sd)
-        mya_rows.append(df[df["reference_period_desc"] == "MARKETING YEAR"].assign(crop=crop)[["crop", "year", "value"]])
+        mya_rows.append(df[df["reference_period_desc"] == "MARKETING YEAR"].assign(crop=crop)[["crop", "year", "value", "load_time"]])
         m = df[(df["freq_desc"] == "MONTHLY") & (df["year"].astype(int) >= 2000)]
-        mon_rows.append(m.assign(crop=crop)[["crop", "year", "reference_period_desc", "value"]])
+        mon_rows.append(m.assign(crop=crop)[["crop", "year", "reference_period_desc", "value", "load_time"]])
     mya = pd.concat(mya_rows).rename(columns={"value": "mya_price_usd_bu"})
     if mya.empty:
         raise SystemExit("NASS: no marketing-year price rows; check reference_period_desc values")
@@ -112,7 +114,7 @@ def land_values(key):
             d["geography"] = geo
     if not rows:
         raise RuntimeError("NASS land values: no cropland value or cash rent rows")
-    out = pd.concat(rows)[["series", "geography", "year", "value"]].rename(columns={"value": "usd_per_acre"})
+    out = pd.concat(rows)[["series", "geography", "year", "value", "load_time"]].rename(columns={"value": "usd_per_acre"})
     out = out.drop_duplicates(["series", "geography", "year"])
     write_csv(out.sort_values(["series", "geography", "year"]), "nass_land_values",
               "USDA NASS Quick Stats, Land Values and Cash Rents (cropland, $ per acre)")
@@ -149,7 +151,7 @@ def price_indexes(key):
     if not out:
         raise RuntimeError("NASS price indexes: no matching series")
     out = pd.concat(out)
-    write_csv(out[["index", "short_desc", "year", "value"]].sort_values(["index", "year"]), "nass_price_indexes",
+    write_csv(out[["index", "short_desc", "year", "value", "load_time"]].sort_values(["index", "year"]), "nass_price_indexes",
               "USDA NASS Quick Stats, Agricultural Prices, indexes of prices received and paid (2011 = 100)")
 
 
@@ -162,7 +164,7 @@ def soybean_crush(key):
     if d.empty:
         raise RuntimeError("NASS soybean crush: no monthly series in tons")
     d = d[d["short_desc"] == d["short_desc"].value_counts().index[0]]
-    out = d[["short_desc", "year", "reference_period_desc", "value"]].rename(
+    out = d[["short_desc", "year", "reference_period_desc", "value", "load_time"]].rename(
         columns={"reference_period_desc": "month", "value": "tons"})
     write_csv(out.sort_values(["year"]), "nass_soybean_crush",
               "USDA NASS Quick Stats, Fats and Oils: Oilseed Crushings, soybeans crushed (monthly)")

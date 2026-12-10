@@ -19,6 +19,7 @@ import re
 import pandas as pd
 
 from common import get, write_csv
+from freshness import header_time, page_updated
 
 PAGES = {
     "ers_feed_grains": ("https://www.ers.usda.gov/data-products/feed-grains-database/feed-grains-yearbook-tables",
@@ -39,12 +40,22 @@ def main():
         url = m.group(1).replace("&amp;", "&")
         if url.startswith("/"):
             url = "https://www.ers.usda.gov" + url
-        df = pd.read_csv(io.BytesIO(get(url).content), low_memory=False, encoding_errors="replace")
+        resp = get(url)
+        df = pd.read_csv(io.BytesIO(resp.content), low_memory=False, encoding_errors="replace")
         if name == "ers_feed_grains":
             # keep corn only; the file also has sorghum, barley, oats and hay
             col = next(c for c in df.columns if "commodity" in c.lower())
             df = df[df[col].astype(str).str.contains("Corn", case=False)]
-        write_csv(df, name, source)
+        write_csv(df, name, source, release=ers_release(html, resp))
+
+
+def ers_release(html, resp):
+    """The page's own 'Last updated' date; failing that, the file's Last-Modified stamp."""
+    d = page_updated(html)
+    if d:
+        return {"when": d, "basis": "'Last updated' date on the ERS data page"}
+    t = header_time(resp)
+    return {"when": t, "basis": "data file's Last-Modified time stamp"} if t else None
 
 
 if __name__ == "__main__":

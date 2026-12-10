@@ -47,6 +47,21 @@ and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serve
 
 Each fetcher writes a CSV only when its content changed, so most runs commit nothing.
 
+## Data freshness
+
+Every chart and table opens with a box that says which week, month or report it shows, when the
+source released it, when this site first picked it up, when it last checked, and the next
+scheduled release (all U.S. Eastern). A summary table of every source sits at the top of the page.
+
+- The vintage and release time come from the data itself (`src/freshness.py`): NASS `load_time`,
+  the FAS Export Sales release list, the release month on PSD records, the WASDE report month and
+  USDA's WASDE schedule, FGIS and ERS file time stamps or the ERS page's "Last updated" date, AMS
+  `published_date`, and FRED's "Updated" date. When a source states none, the page says so.
+- `data/manifest.json` keeps `latest_key` and `first_seen_utc` per file. `first_seen_utc` moves
+  only when a new period arrives, so a rerun or a revision does not make old data look new.
+- For weekly and monthly series, the box flags a release that USDA's schedule says came out
+  before the last check but that the data does not show yet.
+
 ## Not yet verified
 
 The prototype was written where the USDA hosts were not reachable, so no fetcher has run against a live

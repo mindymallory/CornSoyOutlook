@@ -12,6 +12,9 @@ from datetime import date
 import pandas as pd
 
 from common import DATA, get, write_csv
+from freshness import header_time
+
+LAST_MODIFIED = []  # the yearly files' Last-Modified stamps, read as the posting time
 
 URL = "https://fgisonline.ams.usda.gov/ExportGrainReport/CY{year}.csv"
 FIRST_CY = 2010
@@ -19,7 +22,10 @@ BU_PER_MT = {"CORN": 39.3679, "SOYBEANS": 36.7437}
 
 
 def load_year(y: int) -> pd.DataFrame:
-    raw = get(URL.format(year=y)).content
+    r = get(URL.format(year=y))
+    raw = r.content
+    if header_time(r):
+        LAST_MODIFIED.append(header_time(r))
     df = pd.read_csv(io.BytesIO(raw), low_memory=False, encoding_errors="replace")
     df.columns = [c.strip() for c in df.columns]
     # Column names have shifted over the years; find them by content, verify on first run.
@@ -54,7 +60,9 @@ def main():
         old = old[old["week_ending"].dt.year < min(years)]
         wk = pd.concat([old, wk])
     write_csv(wk.sort_values(["grain", "week_ending"]), "fgis_weekly_inspections",
-              "USDA AMS FGIS, Export Grain Inspections (yearly certificate files)")
+              "USDA AMS FGIS, Export Grain Inspections (yearly certificate files)",
+              release={"when": max(LAST_MODIFIED), "basis": "FGIS data file's Last-Modified time stamp"}
+              if LAST_MODIFIED else None)
 
 
 if __name__ == "__main__":
