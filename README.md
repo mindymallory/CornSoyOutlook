@@ -7,6 +7,7 @@ and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serve
 
 | Path | What it does |
 | --- | --- |
+| `src/fetch_wasde.py` | WASDE report data CSVs: U.S. corn and soybean supply and use as published, kept month by month (no key) |
 | `src/fetch_nass.py` | NASS Quick Stats: U.S. production, marketing-year average and monthly prices |
 | `src/fetch_psd.py` | FAS PSD (WASDE balance sheets): Brazil, top exporters, world and ex-China stocks, U.S. use |
 | `src/fetch_esr.py` | FAS Export Sales: weekly sales, shipments and commitments by destination |
