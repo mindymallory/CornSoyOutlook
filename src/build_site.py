@@ -435,7 +435,7 @@ def _find(attrs, *keys):
 
 def chart_wasde_tables(ctx):
     w = ctx.get("wasde")
-    if w is None or w.empty:
+    if w is None or w.empty or "ForecastYear" not in w:
         return chart_balance_sheet(ctx)  # PSD fallback until the WASDE file is first fetched
     w = w.assign(ym=w.ForecastYear * 12 + w.ForecastMonth)
     months = sorted(w.ym.unique())
