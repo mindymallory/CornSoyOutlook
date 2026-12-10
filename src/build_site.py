@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -47,6 +48,9 @@ CITE = {
             "https://mymarketnews.ams.usda.gov/"),
     "fred": ("Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates, Bank Prime Loan Rate "
              "(MPRIME), retrieved from FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MPRIME"),
+    "wasde": ("U.S. Department of Agriculture, Office of the Chief Economist, World Agricultural Outlook Board. "
+              "World Agricultural Supply and Demand Estimates (WASDE), report data in CSV format. "
+              "https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
              "Export Grain Inspections, yearly certificate files. "
              "https://fgisonline.ams.usda.gov/ExportGrainReport/"),
@@ -395,6 +399,127 @@ def chart_use_components(ctx):
     fig.update_yaxes(title_text="Million bushels", row=1, col=1)
     fig.update_xaxes(title_text="Marketing year")
     return fig, pd.concat(out)
+
+
+MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+               "October", "November", "December"]
+
+
+def _decimals(attr, unit, values):
+    """One number of decimals per table row, as WASDE prints them."""
+    a, u = attr.lower(), str(unit).lower()
+    if "$" in u or "price" in a or "dollar" in u:
+        return 2
+    if "acre" in u or "yield" in a or "percent" in u or u == "%":
+        return 1
+    vals = [float(v) for v in values if v is not None and not pd.isna(v)]
+    return 0 if all(v.is_integer() for v in vals) else 1
+
+
+def _fmt(v, dec, signed=False):
+    if v is None or pd.isna(v):
+        return ""
+    if signed and round(float(v), dec) == 0:
+        return "0"
+    return (f"{{:+,.{dec}f}}" if signed else f"{{:,.{dec}f}}").format(v)
+
+
+def _find(attrs, *keys):
+    """First attribute whose lower-case name contains every word group in one of the keys."""
+    for k in keys:
+        for a in attrs:
+            if all(w in a.lower() for w in k):
+                return a
+    return None
+
+
+def chart_wasde_tables(ctx):
+    w = ctx.get("wasde")
+    if w is None or w.empty:
+        return chart_balance_sheet(ctx)  # PSD fallback until the WASDE file is first fetched
+    w = w.assign(ym=w.ForecastYear * 12 + w.ForecastMonth)
+    months = sorted(w.ym.unique())
+    cur = months[-1]
+    prev = months[-2] if len(months) > 1 else None
+    L = w[w.ym == cur]
+    fy, fm = int(L.ForecastYear.iloc[0]), int(L.ForecastMonth.iloc[0])
+    pm_name = MONTH_NAMES[(fm - 2) % 12][:3]
+    released = str(L.ReleaseDate.dropna().iloc[0]) if L.ReleaseDate.notna().any() else ""
+    parts, rows_out = [], []
+    for crop in ("Corn", "Soybeans"):
+        g = L[L.Commodity == crop].sort_values("order")
+        if g.empty:
+            continue
+        title = g.ReportTitle.iloc[0]
+        attrs = list(dict.fromkeys(g.Attribute))
+        units = g.drop_duplicates("Attribute").set_index("Attribute")["Unit"].to_dict()
+        years = sorted(g.MarketYear.dropna().unique())
+        flags = g.dropna(subset=["MarketYear"]).drop_duplicates("MarketYear").set_index("MarketYear")["ProjEstFlag"]
+        vals = {y: g[g.MarketYear == y].drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
+                for y in years}
+        # Show three marketing years, as the WASDE tables do. When the latest file carries fewer, take
+        # the older year from the newest earlier report that still listed it.
+        source_note = {}
+        while len(years) < 3:
+            y0 = years[0]
+            older = f"{int(y0[:4]) - 1}/{str(int(y0[:4]))[-2:]}"
+            h = w[(w.Commodity == crop) & (w.MarketYear == older) & (w.ym < cur)]
+            if h.empty:
+                break
+            hm = h[h.ym == h.ym.max()]
+            vals[older] = hm.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
+            m = int(hm.ForecastMonth.iloc[0])
+            source_note[older] = f"{MONTH_NAMES[m - 1][:3]} {int(hm.ForecastYear.iloc[0])} report"
+            flags[older] = hm.ProjEstFlag.dropna().iloc[0] if hm.ProjEstFlag.notna().any() else ""
+            years.insert(0, older)
+        proj = years[-1]
+        change = None
+        if prev is not None:
+            pg = w[(w.ym == prev) & (w.Commodity == crop) & (w.MarketYear == proj)]
+            if not pg.empty:
+                change = vals[proj] - pg.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
+        # Stocks-to-use, computed here: ending stocks / total use.
+        end = _find(attrs, ("ending", "stocks"))
+        use = _find(attrs, ("use", "total"), ("total", "use"))
+        if end and use:
+            label = "Stocks-to-use, percent (computed)"
+            for y in years:
+                vals[y] = pd.concat([vals[y], pd.Series({label: 100 * vals[y].get(end, np.nan) / vals[y].get(use, np.nan)})])
+            if change is not None and prev is not None:
+                pg = pg.drop_duplicates("Attribute", keep="last").set_index("Attribute")["Value"]
+                change = pd.concat([change, pd.Series({label: vals[proj][label] - 100 * pg.get(end, np.nan) / pg.get(use, np.nan)})])
+            attrs.insert(attrs.index(end) + 1, label)
+            units[label] = "percent"
+        head = "".join(f"<th>{html.escape(y)}{(' ' + html.escape(str(flags.get(y, '')))) if str(flags.get(y, '')) not in ('', 'nan') else ''}"
+                       f"{'<br><span class=note>' + html.escape(source_note[y]) + '</span>' if y in source_note else ''}</th>"
+                       for y in years)
+        if change is not None:
+            head += f"<th>Change from {pm_name}</th>"
+        body = []
+        for a in attrs:
+            u = units.get(a, "")
+            ustr = f' <span class="unit">{html.escape(str(u).lower())}</span>' if str(u) not in ("", "nan") else ""
+            dec = _decimals(a, u, [vals[y].get(a, np.nan) for y in years])
+            cells = "".join(f"<td>{_fmt(vals[y].get(a, np.nan), dec)}</td>" for y in years)
+            if change is not None:
+                cells += f'<td class="chg">{_fmt(change.get(a, np.nan), dec, signed=True)}</td>'
+            cls = ' class="computed"' if "computed" in a else (' class="sub"' if "ethanol" in a.lower() else "")
+            name = re.sub(r"\s+\d+/$", "", a)  # drop WASDE footnote markers such as "3/"
+            body.append(f"<tr{cls}><th scope=row>{html.escape(name)}{ustr}</th>{cells}</tr>")
+            for y in years:
+                rows_out.append(dict(crop=crop, attribute=a, unit=u, market_year=y, flag=flags.get(y, ""),
+                                     value=vals[y].get(a, np.nan),
+                                     change_from_prior_report=(change.get(a, np.nan) if (change is not None and y == proj) else np.nan)))
+        parts.append(f'''<div class="bs"><table class="bs">
+<caption>{html.escape(crop)}: {html.escape(title)}</caption>
+<thead><tr><th></th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>''')
+    if not parts:
+        return chart_balance_sheet(ctx)
+    rel = f", released {html.escape(released)}" if released else ""
+    lead = (f'<p class="bsnote"><b>{MONTH_NAMES[fm - 1]} {fy} WASDE</b>{rel}. Values as published by USDA in the '
+            f'WASDE report data; the change column compares the {html.escape(proj)} projection with the '
+            f'{MONTH_NAMES[(fm - 2) % 12]} report. Stocks-to-use is ending stocks divided by total use.</p>')
+    return lead + "".join(parts), pd.DataFrame(rows_out).assign(report=f"{fy}-{fm:02d}")
 
 
 def car_item(car, crop, item):
@@ -880,18 +1005,16 @@ CHARTS = [
               "broken-stick fit puts the break anywhere from about 8% to 13% in bootstrap resamples.",
          series="PSD U.S. Ending Stocks / (Domestic Consumption + Exports); NASS marketing-year average price.",
          cadence="Monthly with WASDE; prices when NASS finalizes them."),
-    dict(id="balance-sheet", fn=chart_balance_sheet, sources=["psd", "nass"],
-         inputs=["psd_country_balance", "nass_us_mya_price"],
-         title="U.S. corn and soybean balance sheets, latest three marketing years",
-         text="USDA's supply and use for the last three marketing years; the latest is the current WASDE projection. "
-              "PSD reports metric units, converted here to bushels and acres (corn 39.368 bu/t, soybeans 36.744 bu/t, "
-              "2.471 acres/ha), so totals can differ from the WASDE bushel tables by rounding. The season-average "
-              "price is NASS's final figure and is blank for years NASS has not finished; WASDE's projected price "
-              "is not in the PSD data.",
-         series="PSD U.S. attributes Area Harvested, Yield, Beginning Stocks, Production, Imports, Total Supply, "
-                "Feed Dom. Consumption, FSI Consumption, Crush, Domestic Consumption, Exports, Ending Stocks; "
-                "NASS marketing-year average price.",
-         cadence="Monthly with WASDE (noon ET)."),
+    dict(id="balance-sheet", fn=chart_wasde_tables, sources=["wasde"], inputs=["wasde_us_balance"],
+         title="U.S. corn and soybean balance sheets: the latest WASDE",
+         text="USDA's U.S. corn and soybean supply and use tables as published in the latest WASDE: area, yield, "
+              "supply, each use category, ending stocks and the season-average farm price, in WASDE's own units, "
+              "for the last two marketing years and the current projection, with the change from the prior "
+              "month's report. Stocks-to-use is computed here from the table.",
+         series="WASDE report data, tables \"U.S. Feed Grains and Corn Supply and Use\" (corn rows) and "
+                "\"U.S. Soybeans and Products Supply and Use (Domestic Measure)\" (soybean rows).",
+         cadence="Monthly WASDE at noon ET (next: January 12, 2027). USDA posts the report data file the "
+                 "following day, and the table updates on the next scheduled run."),
     dict(id="use-components", fn=chart_use_components, sources=["ers_feed", "psd"],
          inputs=["ers_feed_grains", "psd_country_balance"],
          title="Where U.S. corn and soybeans go: ethanol, feed, crush and exports",
@@ -1034,6 +1157,7 @@ def main():
         "bids": load("mmn_indiana_grain_bids", low_memory=False),
         "crush": load("nass_soybean_crush"), "land": load("nass_land_values"),
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
+        "wasde": load("wasde_us_balance"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
         if ctx[k] is not None:
@@ -1075,10 +1199,13 @@ def render(ch, ctx, man, sections, toc, first):
         fig, data = res
         csv = f"data/{ch['id']}.csv"
         data.to_csv(SITE / csv, index=False)
-        body = fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
-                           config={"displaylogo": False, "responsive": True})
-        body += f'<p class="dl"><a href="{csv}">Download the plotted data (CSV)</a></p>'
-        first = False
+        if isinstance(fig, str):  # an HTML table, not a plotly figure
+            body = fig + f'<p class="dl"><a href="{csv}">Download the table (CSV)</a></p>'
+        else:
+            body = fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
+                               config={"displaylogo": False, "responsive": True})
+            body += f'<p class="dl"><a href="{csv}">Download the plotted data (CSV)</a></p>'
+            first = False
     sections.append(f"""
 <section id="{ch['id']}">
   <h3>{html.escape(ch['title'])}</h3>

@@ -44,7 +44,7 @@ jobs:
         run: |
           cd src
           status=0
-          for s in fetch_esr fetch_fgis fetch_psd fetch_nass fetch_ers fetch_ers_econ fetch_eia fetch_mmn fetch_fred; do
+          for s in fetch_esr fetch_fgis fetch_psd fetch_wasde fetch_nass fetch_ers fetch_ers_econ fetch_eia fetch_mmn fetch_fred; do
             python "$s.py" || { echo "::warning::$s failed"; status=1; }
           done
           echo "FETCH_STATUS=$status" >> "$GITHUB_ENV"
