@@ -33,6 +33,20 @@ CITE = {
             "https://apps.fas.usda.gov/psdonline/"),
     "esr": ("U.S. Department of Agriculture, Foreign Agricultural Service. U.S. Export Sales Reporting (ESR) "
             "weekly data. https://apps.fas.usda.gov/export-sales/"),
+    "ers_feed": ("U.S. Department of Agriculture, Economic Research Service. Feed Grains Database: Yearbook Tables. "
+                 "https://www.ers.usda.gov/data-products/feed-grains-database/"),
+    "ers_car": ("U.S. Department of Agriculture, Economic Research Service. Commodity Costs and Returns, corn and "
+                "soybeans, and Cost-of-Production Forecasts for Major U.S. Field Crops. "
+                "https://www.ers.usda.gov/data-products/commodity-costs-and-returns"),
+    "ers_fiw": ("U.S. Department of Agriculture, Economic Research Service. Farm Income and Wealth Statistics. "
+                "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics"),
+    "eia": ("U.S. Energy Information Administration. Monthly Biofuels Capacity and Feedstocks Update; Weekly "
+            "Petroleum Status Report. https://www.eia.gov/biofuels/update/ and https://www.eia.gov/petroleum/supply/weekly/"),
+    "mmn": ("U.S. Department of Agriculture, Agricultural Marketing Service, Market News. Illinois Production Cost "
+            "Report (bi-weekly, report 3195) and Indiana Grain Bids (daily, report 3463). "
+            "https://mymarketnews.ams.usda.gov/"),
+    "fred": ("Board of Governors of the Federal Reserve System, H.15 Selected Interest Rates, Bank Prime Loan Rate "
+             "(MPRIME), retrieved from FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org/series/MPRIME"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
              "Export Grain Inspections, yearly certificate files. "
              "https://fgisonline.ams.usda.gov/ExportGrainReport/"),
@@ -50,6 +64,14 @@ LAYOUT = dict(
 def load(name, **kw):
     p = DATA / f"{name}.csv"
     return pd.read_csv(p, **kw) if p.exists() else None
+
+
+def load_psd():
+    """PSD with one row per crop, country, year and attribute (a refresh once appended duplicates)."""
+    p = load("psd_country_balance", dtype={"commodityCode": str})
+    if p is None:
+        return None
+    return p.drop_duplicates(["crop", "countryCode", "marketYear", "attribute"], keep="last")
 
 
 def psd_attr(psd, crop, attribute, country="US"):
@@ -164,32 +186,6 @@ def chart_export_pace(ctx):
     return fig, pd.concat(out)
 
 
-def chart_china_soy(ctx):
-    esr = ctx["esr"]
-    if esr is None:
-        return None
-    e = esr[(esr.crop == "SOYBEANS") & esr.country.astype(str).str.upper().str.startswith("CHINA")]
-    wk = e.groupby(["marketYear", "weekEndingDate"], as_index=False)[["accumulatedExports", "outstandingSales"]].sum()
-    wk["commit_mmt"] = (wk.accumulatedExports + wk.outstandingSales) / 1e6
-    wk["week"] = week_of_my(wk.weekEndingDate, wk.marketYear)
-    cur = wk.marketYear.max()
-    fig = go.Figure()
-    for my in range(cur - 4, cur + 1):
-        d = wk[wk.marketYear == my].sort_values("week")
-        if d.empty:
-            continue
-        label = f"{my}/{str(my + 1)[-2:]}"
-        fig.add_scatter(x=d.week, y=d.commit_mmt, name=label, showlegend=False,
-                        line=dict(color=COLOR["SOYBEANS"] if my == cur else GRAY, width=2.5 if my == cur else 1.2))
-        # Name each line at its end instead of a legend: the prior years share one gray.
-        fig.add_annotation(x=d.week.iloc[-1], y=d.commit_mmt.iloc[-1], text=label, showarrow=False,
-                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if my == cur else "#666666"))
-    fig.update_layout(**{**LAYOUT, "margin": dict(l=60, r=60, t=40, b=50)},
-                      yaxis_title="Million metric tons committed to China",
-                      xaxis_title="Week of marketing year (Sep 1 = week 1)")
-    return fig, wk
-
-
 def chart_use_shares(ctx):
     psd = ctx["psd"]
     if psd is None:
@@ -294,6 +290,522 @@ def chart_stu_price(ctx):
     fig.update_yaxes(title_text="Marketing-year average price ($/bu)", row=1, col=1)
     return fig, pd.concat(out)
 
+# ---------------------------------------------------------------- added Dec 2026: topics other outlooks cover
+BU_PER_1000T = {"CORN": 39.3679 / 1000, "SOYBEANS": 36.7437 / 1000}  # 1,000 t -> million bu
+BUAC_PER_TH = {"CORN": 15.9316, "SOYBEANS": 14.8698}                 # t/ha -> bu/acre
+ACRES_PER_1000HA = 2.471054 / 1000                                     # 1,000 ha -> million acres
+MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+EXPORTS_C, DOMPROC_C, FEED_C, OTHER_C = "#257de0", "#f47230", "#00b894", GRAY
+
+
+def my_label(y):
+    return f"{int(y)}/{str(int(y) + 1)[-2:]}"
+
+
+def chart_balance_sheet(ctx):
+    psd, mya = ctx["psd"], ctx["mya"]
+    if psd is None:
+        return None
+    years = sorted(psd[(psd.countryCode == "US") & (psd.crop == "CORN")].marketYear.unique())[-3:]
+    rows = []
+    for crop in ("CORN", "SOYBEANS"):
+        k = BU_PER_1000T[crop]
+        a = {attr: psd_attr(psd, crop, attr) for attr in
+             ("Area Harvested", "Yield", "Beginning Stocks", "Production", "Imports", "Total Supply",
+              "Feed Dom. Consumption", "FSI Consumption", "Crush", "Domestic Consumption", "Exports", "Ending Stocks")}
+        price = mya[mya.crop == crop].set_index("year")["mya_price_usd_bu"] if mya is not None else pd.Series(dtype=float)
+        for y in years:
+            g = lambda attr: a[attr].get(y, np.nan)
+            total_use = g("Domestic Consumption") + g("Exports")
+            if crop == "CORN":
+                uses = [("Feed and residual", g("Feed Dom. Consumption") * k),
+                        ("Food, seed and industrial (incl. ethanol)", g("FSI Consumption") * k)]
+            else:
+                uses = [("Crush", g("Crush") * k),
+                        ("Seed, feed and residual", (g("Domestic Consumption") - g("Crush")) * k)]
+            items = ([("Area harvested (million acres)", g("Area Harvested") * ACRES_PER_1000HA),
+                      ("Yield (bu/harvested acre)", g("Yield") * BUAC_PER_TH[crop]),
+                      ("Beginning stocks", g("Beginning Stocks") * k), ("Production", g("Production") * k),
+                      ("Imports", g("Imports") * k), ("Total supply", g("Total Supply") * k)] + uses +
+                     [("Exports", g("Exports") * k), ("Total use", total_use * k),
+                      ("Ending stocks", g("Ending Stocks") * k),
+                      ("Stocks-to-use (%)", 100 * g("Ending Stocks") / total_use),
+                      ("Season-average price, NASS ($/bu)", price.get(y, np.nan))])
+            for i, (item, v) in enumerate(items):
+                rows.append(dict(crop=LABEL[crop], order=i, item=item, marketYear=my_label(y), value=v))
+    df = pd.DataFrame(rows)
+    fig = make_subplots(rows=1, cols=2, specs=[[{"type": "table"}, {"type": "table"}]],
+                        subplot_titles=("Corn (million bushels unless noted)", "Soybeans (million bushels unless noted)"),
+                        horizontal_spacing=0.03)
+    for j, crop in enumerate(("Corn", "Soybeans"), start=1):
+        t = df[df.crop == crop].pivot_table(index=["order", "item"], columns="marketYear", values="value").sort_index()
+        fmt = lambda item, v: "" if pd.isna(v) else (f"{v:,.2f}" if "price" in item else
+                                                     f"{v:,.1f}" if ("%" in item or "Yield" in item or "acres" in item)
+                                                     else f"{v:,.0f}")
+        cells = [[it for _, it in t.index]] + [[fmt(it, v) for (_, it), v in t[c].items()] for c in t.columns]
+        fig.add_trace(go.Table(header=dict(values=["Item"] + list(t.columns), align=["left", "right"],
+                                           fill_color="#f0efec", font=dict(size=12)),
+                               cells=dict(values=cells, align=["left", "right"], height=24, font=dict(size=12),
+                                          fill_color="white"),
+                               columnwidth=[2.6, 1, 1, 1]), row=1, col=j)
+    fig.update_layout(**{**LAYOUT, "height": 480, "margin": dict(l=10, r=10, t=50, b=10)})
+    return fig, df.drop(columns="order")
+
+
+def chart_use_components(ctx):
+    psd, ers = ctx["psd"], ctx["ers_feed"]
+    if psd is None:
+        return None
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08)
+    out = []
+    # Corn: ERS Feed Grains yearbook (million bushels), which separates fuel ethanol from other FSI use.
+    if ers is not None:
+        e = ers[(ers.commodity == "Corn") & (ers.geography == "United States") & (ers.unit == "Million bushels")
+                & (ers.timeperiod.astype(str).str.startswith("Marketing year"))]
+        e = e.drop_duplicates(["attribute", "year"], keep="last").pivot(index="year", columns="attribute", values="amount")
+        e = e.loc[1990:]
+        corn = pd.DataFrame({
+            "Ethanol (alcohol for fuel)": e["Alcohol for fuel use"],
+            "Feed and residual": e["Feed and residual use"],
+            "Other food, seed and industrial": e["Food, alcohol, and industrial use"] + e["Seed use"] - e["Alcohol for fuel use"],
+            "Exports": e["Exports"]})
+    else:  # fall back to PSD, which has no ethanol split
+        k = BU_PER_1000T["CORN"]
+        corn = pd.DataFrame({"Feed and residual": psd_attr(psd, "CORN", "Feed Dom. Consumption") * k,
+                             "Other food, seed and industrial": psd_attr(psd, "CORN", "FSI Consumption") * k,
+                             "Exports": psd_attr(psd, "CORN", "Exports") * k}).loc[1990:]
+    k = BU_PER_1000T["SOYBEANS"]
+    soy = pd.DataFrame({"Crush": psd_attr(psd, "SOYBEANS", "Crush") * k,
+                        "Other food, seed and industrial": (psd_attr(psd, "SOYBEANS", "Domestic Consumption")
+                                                            - psd_attr(psd, "SOYBEANS", "Crush")) * k,
+                        "Exports": psd_attr(psd, "SOYBEANS", "Exports") * k}).loc[1990:]
+    colors = {"Ethanol (alcohol for fuel)": DOMPROC_C, "Crush": DOMPROC_C, "Feed and residual": FEED_C,
+              "Other food, seed and industrial": OTHER_C, "Exports": EXPORTS_C}
+    shown = set()
+    for j, (crop, d) in enumerate((("CORN", corn), ("SOYBEANS", soy)), start=1):
+        for c in d.columns:
+            name = {"Ethanol (alcohol for fuel)": "Ethanol (corn) or crush (soybeans)",
+                    "Crush": "Ethanol (corn) or crush (soybeans)",
+                    "Other food, seed and industrial": "Other domestic use"}.get(c, c)
+            fig.add_scatter(x=d.index, y=d[c], name=name, line=dict(color=colors[c], width=2),
+                            legendgroup=name, showlegend=name not in shown, row=1, col=j)
+            shown.add(name)
+        out.append(d.assign(crop=crop).reset_index(names="marketYear"))
+    fig.update_layout(**{**LAYOUT, "height": 460})
+    fig.update_yaxes(title_text="Million bushels", row=1, col=1)
+    fig.update_xaxes(title_text="Marketing year")
+    return fig, pd.concat(out)
+
+
+def car_item(car, crop, item):
+    d = car[(car.Commodity == crop) & (car.Item == item)]
+    return d.groupby("Year")["Value"].mean().sort_index()
+
+
+def chart_returns(ctx):
+    car = ctx["car"]
+    if car is None:
+        return None
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08, shared_yaxes=True)
+    out = []
+    for j, crop in enumerate(("Corn", "Soybeans"), start=1):
+        op = car_item(car, crop, "Value of production less operating costs")
+        tot = car_item(car, crop, "Value of production less total costs listed")
+        fig.add_scatter(x=op.index, y=op.values, name="Over operating costs", line=dict(color="#257de0", width=2),
+                        legendgroup="op", showlegend=j == 1, row=1, col=j)
+        fig.add_scatter(x=tot.index, y=tot.values, name="Over total costs (incl. land, labor, machinery, overhead)",
+                        line=dict(color="#f47230", width=2), legendgroup="tot", showlegend=j == 1, row=1, col=j)
+        fig.add_hline(y=0, line=dict(color="#b5b5b5", width=1), row=1, col=j)
+        out.append(pd.DataFrame({"over_operating": op, "over_total_costs": tot}).assign(crop=crop).reset_index(names="year"))
+    fig.update_layout(**{**LAYOUT, "height": 440})
+    fig.update_yaxes(title_text="$ per planted acre, nominal", row=1, col=1)
+    return fig, pd.concat(out)
+
+
+def chart_breakeven(ctx):
+    car, fc = ctx["car"], ctx["car_fc"]
+    if car is None:
+        return None
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08)
+    out = []
+    for j, crop in enumerate(("Corn", "Soybeans"), start=1):
+        yld = car_item(car, crop, "Yield")
+        price = car_item(car, crop, "Price")
+        tot = car_item(car, crop, "Total, costs listed") / yld
+        op = car_item(car, crop, "Total, operating costs") / yld
+        show = j == 1
+        fig.add_scatter(x=price.index, y=price.values, name="Harvest-time price received",
+                        line=dict(color="#191919", width=2.5), legendgroup="p", showlegend=show, row=1, col=j)
+        fig.add_scatter(x=tot.index, y=tot.values, name="Total costs per bushel (break-even)",
+                        line=dict(color="#f47230", width=2), legendgroup="t", showlegend=show, row=1, col=j)
+        fig.add_scatter(x=op.index, y=op.values, name="Operating costs per bushel",
+                        line=dict(color="#257de0", width=2), legendgroup="o", showlegend=show, row=1, col=j)
+        d = pd.DataFrame({"harvest_price": price, "total_cost_per_bu": tot, "operating_cost_per_bu": op,
+                          "yield_bu_per_planted_acre": yld}).assign(crop=crop)
+        if fc is not None:
+            # Forecast years carry no yield; divide by the 2021-latest average yield and say so.
+            f = fc[(fc.Commodity == crop)]
+            avg_y = yld.loc[yld.index.max() - 4:].mean()
+            for item, col, color in (("Total, costs listed", "t", "#f47230"), ("Total, operating costs", "o", "#257de0")):
+                v = f[f.Item == item].assign(y=lambda x: x.Year.astype(str).str[:4].astype(int))
+                if v.empty:
+                    continue
+                base = (tot if col == "t" else op)
+                xs = [base.index.max()] + list(v.y)
+                ys = [base.iloc[-1]] + list(v.Value / avg_y)
+                fig.add_scatter(x=xs, y=ys, mode="lines+markers", line=dict(color=color, width=2, dash="dot"),
+                                name="ERS forecast at recent average yield", legendgroup="fc",
+                                showlegend=show and col == "t", row=1, col=j)
+                d = pd.concat([d, pd.DataFrame({f"forecast_{'total' if col == 't' else 'operating'}_cost_per_bu":
+                                                 list(v.Value / avg_y)}, index=list(v.y)).assign(crop=crop)])
+        out.append(d.reset_index(names="year"))
+    fig.update_layout(**{**LAYOUT, "height": 460})
+    fig.update_yaxes(title_text="$ per bushel, nominal", row=1, col=1)
+    return fig, pd.concat(out)
+
+
+def chart_cost_components(ctx):
+    car, fc = ctx["car"], ctx["car_fc"]
+    if car is None:
+        return None
+    items = [("Fertilizer", "#f47230"), ("Seed", "#00b894"), ("Chemicals", "#6a4ce2"),
+             ("Total, operating costs", "#257de0")]
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08, shared_yaxes=True)
+    out = []
+    for j, crop in enumerate(("Corn", "Soybeans"), start=1):
+        for item, color in items:
+            h = car_item(car, crop, item)
+            x, y = list(h.index), list(h.values)
+            if fc is not None:
+                v = fc[(fc.Commodity == crop) & (fc.Item == item)]
+                fx = list(v.Year.astype(str).str[:4].astype(int))
+                fig.add_scatter(x=[x[-1]] + fx, y=[y[-1]] + list(v.Value), mode="lines+markers",
+                                line=dict(color=color, width=2, dash="dot"), showlegend=False,
+                                legendgroup=item, hovertemplate=f"{item}, ERS forecast: %{{y:$,.0f}}<extra></extra>",
+                                row=1, col=j)
+                out.append(pd.DataFrame({"year": fx, "usd_per_acre": list(v.Value)}).assign(crop=crop, item=item, forecast=True))
+            label = "Total operating costs" if item.startswith("Total") else item
+            fig.add_scatter(x=x, y=y, name=label, line=dict(color=color, width=2), legendgroup=item,
+                            showlegend=j == 1, row=1, col=j)
+            out.append(pd.DataFrame({"year": x, "usd_per_acre": y}).assign(crop=crop, item=item, forecast=False))
+    fig.update_layout(**{**LAYOUT, "height": 440})
+    fig.update_yaxes(title_text="$ per planted acre, nominal", row=1, col=1)
+    return fig, pd.concat(out)
+
+
+def monthly_index(df, value):
+    m = df.assign(m=df.month.map({k: i + 1 for i, k in enumerate(MONTHS)})).dropna(subset=["m"])
+    m["date"] = pd.to_datetime(dict(year=m.year.astype(int), month=m.m.astype(int), day=1))
+    return m.set_index("date")[value]
+
+
+def chart_price_ratio(ctx):
+    mon = ctx["mon"]
+    if mon is None:
+        return None
+    c = monthly_index(mon[mon.crop == "CORN"], "price_usd_bu")
+    s = monthly_index(mon[mon.crop == "SOYBEANS"], "price_usd_bu")
+    r = (s / c).dropna().sort_index()
+    avg = r.mean()
+    fig = go.Figure()
+    fig.add_scatter(x=r.index, y=r.values, name="Soybean price / corn price", line=dict(color="#6a4ce2", width=2),
+                    hovertemplate="%{x|%b %Y}: %{y:.2f}<extra></extra>")
+    fig.add_hline(y=avg, line=dict(color=GRAY, width=1.5, dash="dash"),
+                  annotation_text=f"Average since {r.index.min():%Y}: {avg:.2f}", annotation_position="top left")
+    fig.update_layout(**{**LAYOUT, "showlegend": False}, yaxis_title="Ratio of prices received ($/bu ÷ $/bu)")
+    return fig, pd.DataFrame({"corn": c, "soybeans": s, "soy_corn_ratio": r}).dropna().reset_index(names="month")
+
+
+# ---- MyMarketNews helpers: AMS report layouts are read defensively and logged by the fetcher.
+def _col(df, *names):
+    low = {c.lower().replace(" ", "_"): c for c in df.columns}
+    for n in names:
+        if n in low:
+            return low[n]
+    return None
+
+
+def _date_col(df):
+    return _col(df, "report_date", "report_begin_date", "published_date", "report_end_date")
+
+
+def _value(df, word):
+    """Mean of the avg column for `word` (price/basis), else the mean of its min and max columns."""
+    cols = [c for c in df.columns if word in c.lower()]
+    avg = [c for c in cols if "avg" in c.lower()]
+    use = avg or [c for c in cols if "min" in c.lower() or "max" in c.lower()] or cols
+    return df[use].apply(pd.to_numeric, errors="coerce").mean(axis=1)
+
+
+FERT_ORDER = [("anhydrous", "Anhydrous ammonia", "#257de0"), ("urea", "Urea", "#f47230"),
+              ("28", "UAN 28%", "#00b894"), ("32", "UAN 32%", "#f2a600"), ("dap", "DAP", "#ee7fac"),
+              ("map", "MAP", "#008a17"), ("potash", "Potash", "#6a4ce2")]
+
+
+def chart_fertilizer(ctx):
+    d = ctx["fert"]
+    if d is None or d.empty:
+        return None
+    dc = _date_col(d)
+    names = [c for c in ("commodity", "class", "variety", "product", "grade", "item", "description") if c in d.columns]
+    label = d[names].astype(str).agg(" ".join, axis=1).str.lower()
+    d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), price=_value(d, "price"), label=label)
+    fig, out = go.Figure(), []
+    for key, name, color in FERT_ORDER:
+        hit = d.label.str.contains(rf"\b{key}", regex=True)
+        if key in ("28", "32"):
+            hit = d.label.str.contains("uan") & d.label.str.contains(key)
+        s = d[hit].groupby("date")["price"].mean().dropna().sort_index()
+        if s.empty:
+            continue
+        fig.add_scatter(x=s.index, y=s.values, name=name, line=dict(color=color, width=2),
+                        hovertemplate=f"{name}: %{{y:$,.0f}}/ton<extra></extra>")
+        out.append(s.rename("usd_per_ton").reset_index().assign(product=name))
+    if not out:
+        return None
+    fig.update_layout(**LAYOUT, yaxis_title="$ per ton, Illinois retail average")
+    return fig, pd.concat(out)
+
+
+def chart_basis(ctx):
+    d = ctx["bids"]
+    if d is None or d.empty:
+        return None
+    dc = _date_col(d)
+    com = _col(d, "commodity", "class")
+    d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), basis=_value(d, "basis"))
+    deliv = _col(d, "delivery_point", "delivery_period", "delivery")
+    if deliv and d[deliv].notna().any():
+        d = d[d[deliv] == d[deliv].mode().iloc[0]]  # the nearby cash bid, the report's most common line
+    fig, out = go.Figure(), []
+    for crop, pat in (("CORN", "corn"), ("SOYBEANS", "soybean")):
+        s = d[d[com].astype(str).str.lower().str.contains(pat)].groupby("date")["basis"].mean().dropna().sort_index()
+        if s.empty:
+            continue
+        if s.abs().median() < 5:  # reported in dollars: show cents
+            s = s * 100
+        fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=1.8),
+                        hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢<extra></extra>")
+        out.append(s.rename("basis_cents").reset_index().assign(crop=crop))
+    if not out:
+        return None
+    fig.add_hline(y=0, line=dict(color="#b5b5b5", width=1))
+    fig.update_layout(**LAYOUT, yaxis_title="Basis, cents per bushel")
+    return fig, pd.concat(out)
+
+
+FEED_COLORS = {"Soybean oil": "#f47230", "Corn oil": "#257de0", "Canola oil": "#f2a600", "Tallow": "#6a4ce2",
+               "Yellow grease (incl. used cooking oil)": "#00b894"}
+
+
+def chart_feedstocks(ctx):
+    d = ctx["feed"]
+    if d is None:
+        return None
+    d = d.assign(date=pd.to_datetime(d.period))
+    fig = go.Figure()
+    for name, color in FEED_COLORS.items():
+        s = d[d.feedstock == name].sort_values("date")
+        fig.add_scatter(x=s.date, y=s.million_lb, name=name, line=dict(color=color, width=2.5 if name == "Soybean oil" else 1.8),
+                        hovertemplate=f"{name} %{{x|%b %Y}}: %{{y:,.0f}} million lb<extra></extra>")
+    fig.update_layout(**LAYOUT, yaxis_title="Million pounds per month")
+    return fig, d[d.feedstock.isin(FEED_COLORS)].drop(columns="date")
+
+
+def chart_ethanol(ctx):
+    e = ctx["eth"]
+    if e is None:
+        return None
+    e = e.assign(date=pd.to_datetime(e.week_ending))
+    e["year"], e["week"] = e.date.dt.year, e.date.dt.isocalendar().week.astype(int)
+    cur = e.year.max()
+    fig = go.Figure()
+    for y in range(cur - 4, cur + 1):
+        s = e[e.year == y].sort_values("week")
+        if s.empty:
+            continue
+        is_cur = y == cur
+        fig.add_scatter(x=s.week, y=s.thousand_bbl_per_day, showlegend=False,
+                        line=dict(color="#257de0" if is_cur else GRAY, width=2.5 if is_cur else 1.2),
+                        hovertemplate=f"{y} week %{{x}}: %{{y:,.0f}} thousand bbl/day<extra></extra>")
+        fig.add_annotation(x=s.week.iloc[-1], y=s.thousand_bbl_per_day.iloc[-1], text=str(y), showarrow=False,
+                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"))
+    fig.update_layout(**{**LAYOUT, "margin": dict(l=60, r=50, t=40, b=50)},
+                      yaxis_title="Fuel ethanol production, thousand barrels per day", xaxis_title="Week of year")
+    return fig, e.drop(columns="date")
+
+
+def chart_crush(ctx):
+    c = ctx["crush"]
+    if c is None:
+        return None
+    m = c.assign(mi=c.month.map({k: i + 1 for i, k in enumerate(MONTHS)})).dropna(subset=["mi"])
+    m["mi"] = m.mi.astype(int)
+    m["my"] = m.year.astype(int) - (m.mi < 9)
+    m["pos"] = (m.mi - 9) % 12  # Sep = 0
+    m["million_bu"] = m.tons * 2000 / 60 / 1e6  # short tons of 60-lb bushels
+    cur = m.my.max()
+    fig = go.Figure()
+    xt = [MONTHS[(8 + i) % 12].title() for i in range(12)]
+    for y in range(cur - 4, cur + 1):
+        s = m[m.my == y].sort_values("pos")
+        if s.empty:
+            continue
+        is_cur = y == cur
+        fig.add_scatter(x=[xt[p] for p in s.pos], y=s.million_bu, showlegend=False,
+                        line=dict(color=COLOR["SOYBEANS"] if is_cur else GRAY, width=2.5 if is_cur else 1.2),
+                        hovertemplate=f"{my_label(y)} %{{x}}: %{{y:.0f}} million bu<extra></extra>")
+        fig.add_annotation(x=xt[s.pos.iloc[-1]], y=s.million_bu.iloc[-1], text=my_label(y), showarrow=False,
+                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"))
+    fig.update_layout(**{**LAYOUT, "margin": dict(l=60, r=60, t=40, b=50)},
+                      yaxis_title="Soybeans crushed, million bushels per month",
+                      xaxis=dict(title="Month of marketing year", categoryorder="array", categoryarray=xt))
+    return fig, m[["my", "year", "month", "tons", "million_bu"]].rename(columns={"my": "marketYear"})
+
+
+def chart_sa_china(ctx):
+    psd = ctx["psd"]
+    if psd is None:
+        return None
+    lines = [("Brazil production", "Production", "BR", "#f47230", "solid"),
+             ("Brazil exports", "Exports", "BR", "#f47230", "dot"),
+             ("Argentina production", "Production", "AR", "#00b894", "solid"),
+             ("U.S. exports", "Exports", "US", "#257de0", "dot"),
+             ("China imports", "Imports", "CH", "#6a4ce2", "solid")]
+    fig, rows = go.Figure(), {}
+    for name, attr, cc, color, dash in lines:
+        s = (psd_attr(psd, "SOYBEANS", attr, cc) / 1000).loc[2000:]
+        rows[name] = s
+        fig.add_scatter(x=s.index, y=s.values, name=name, line=dict(color=color, width=2.5 if cc == "CH" else 2, dash=dash),
+                        hovertemplate=f"{name} %{{x}}: %{{y:.1f}} mmt<extra></extra>")
+    fig.update_layout(**LAYOUT, yaxis_title="Million metric tons", xaxis_title="Marketing year (PSD local year)")
+    return fig, pd.DataFrame(rows).reset_index(names="marketYear")
+
+
+CHINA_COMMITMENT_MMT = 25  # U.S.-China arrangement: 25 mmt of U.S. soybeans a year, calendar 2026-2028
+
+
+def chart_china_soy(ctx):
+    esr = ctx["esr"]
+    if esr is None:
+        return None
+    e = esr[(esr.crop == "SOYBEANS") & esr.country.astype(str).str.upper().str.startswith("CHINA")]
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.1,
+                        subplot_titles=("Marketing year: commitments by week", "Calendar year: net new sales against the commitment"))
+    # Left: marketing-year commitments (shipped + outstanding), current year against the four before.
+    wk = e.groupby(["marketYear", "weekEndingDate"], as_index=False)[["accumulatedExports", "outstandingSales"]].sum()
+    wk["commit_mmt"] = (wk.accumulatedExports + wk.outstandingSales) / 1e6
+    wk["week"] = week_of_my(wk.weekEndingDate, wk.marketYear)
+    cur = wk.marketYear.max()
+    for my in range(cur - 4, cur + 1):
+        d = wk[wk.marketYear == my].sort_values("week")
+        if d.empty:
+            continue
+        is_cur = my == cur
+        fig.add_scatter(x=d.week, y=d.commit_mmt, showlegend=False,
+                        line=dict(color=COLOR["SOYBEANS"] if is_cur else GRAY, width=2.5 if is_cur else 1.2),
+                        hovertemplate=f"{my_label(my)} week %{{x}}: %{{y:.1f}} mmt<extra></extra>", row=1, col=1)
+        fig.add_annotation(x=d.week.iloc[-1], y=d.commit_mmt.iloc[-1], text=my_label(my), showarrow=False,
+                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"),
+                           row=1, col=1)
+    # Right: weekly net sales for the current and next marketing year, summed by calendar year. A week
+    # reported under two ESR marketing years is taken from the earlier one, which already holds next-year sales.
+    n = e.sort_values("esrMarketYear").drop_duplicates(["weekEndingDate", "countryCode"], keep="first")
+    n = n.assign(date=pd.to_datetime(n.weekEndingDate),
+                 net=(n.currentMYNetSales.fillna(0) + n.nextMYNetSales.fillna(0)) / 1e6)
+    n = n.groupby("date", as_index=False)["net"].sum().sort_values("date")
+    n["year"] = n.date.dt.year
+    n["cum_mmt"] = n.groupby("year")["net"].cumsum()
+    n["doy"] = n.date.dt.dayofyear
+    cy = n.year.max()
+    for y in range(cy - 2, cy + 1):
+        d = n[n.year == y]
+        if d.empty:
+            continue
+        is_cur = y == cy
+        fig.add_scatter(x=d.date.dt.strftime("2000-%m-%d"), y=d.cum_mmt, showlegend=False,
+                        line=dict(color=COLOR["SOYBEANS"] if is_cur else GRAY, width=2.5 if is_cur else 1.2),
+                        hovertemplate=f"{y}, week ending %{{customdata}}: %{{y:.1f}} mmt<extra></extra>",
+                        customdata=d.date.dt.strftime("%b %d"), row=1, col=2)
+        fig.add_annotation(x=d.date.dt.strftime("2000-%m-%d").iloc[-1], y=d.cum_mmt.iloc[-1], text=str(y),
+                           showarrow=False, xanchor="left", xshift=4,
+                           font=dict(size=11, color="#191919" if is_cur else "#666666"), row=1, col=2)
+    fig.add_hline(y=CHINA_COMMITMENT_MMT, line=dict(color="#191919", width=1.2, dash="dash"),
+                  annotation_text=f"Commitment: {CHINA_COMMITMENT_MMT} mmt a year, 2026–2028",
+                  annotation_position="top left", row=1, col=2)
+    fig.update_layout(**{**LAYOUT, "height": 460, "margin": dict(l=60, r=50, t=50, b=50)})
+    fig.update_yaxes(title_text="Million metric tons", row=1, col=1)
+    fig.update_xaxes(title_text="Week of marketing year (Sep 1 = week 1)", row=1, col=1)
+    fig.update_xaxes(title_text="Week ending", tickformat="%b", dtick="M2", row=1, col=2)
+    data = pd.concat([wk.assign(view="marketing year commitments"),
+                      n.drop(columns="doy").assign(view="calendar-year net sales")])
+    return fig, data
+
+
+def chart_farm_income(ctx):
+    f = ctx["fiw"]
+    if f is None:
+        return None
+    colors = {"Net farm income": "#257de0", "Net cash farm income": "#00b894", "Direct government payments": "#f47230"}
+    fig, rows = go.Figure(), []
+    for v, color in colors.items():
+        s = f[(f.variable == v) & (f.year >= 2000)].set_index("year")["thousand_usd"].sort_index() / 1e6
+        if s.empty:
+            continue
+        fig.add_scatter(x=s.index, y=s.values, name=v, line=dict(color=color, width=2),
+                        hovertemplate=f"{v} %{{x}}: $%{{y:.1f}} billion<extra></extra>")
+        rows.append(s.rename("billion_usd").reset_index().assign(variable=v))
+    last = int(f.year.max())
+    fig.add_vrect(x0=last - 0.5, x1=last + 0.5, fillcolor="#f0efec", line_width=0,
+                  annotation_text="Forecast", annotation_position="top left")
+    fig.update_layout(**LAYOUT, yaxis_title="Billion dollars, nominal")
+    return fig, pd.concat(rows)
+
+
+def chart_land(ctx):
+    land = ctx["land"]
+    if land is None:
+        return None
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Cropland value", "Cropland cash rent"), horizontal_spacing=0.1)
+    for j, series in enumerate(("Cropland value", "Cropland cash rent"), start=1):
+        for geo, color in (("Indiana", "#6a4ce2"), ("United States", GRAY)):
+            s = land[(land.series == series) & (land.geography == geo)].sort_values("year")
+            fig.add_scatter(x=s.year, y=s.usd_per_acre, name=geo, line=dict(color=color, width=2),
+                            legendgroup=geo, showlegend=j == 1, row=1, col=j)
+    fig.update_layout(**{**LAYOUT, "height": 420})
+    fig.update_yaxes(title_text="$ per acre, nominal", row=1, col=1)
+    return fig, land
+
+
+def chart_prime(ctx):
+    r = ctx["prime"]
+    if r is None:
+        return None
+    r = r.assign(date=pd.to_datetime(r.date))
+    r = r[r.date >= "2000-01-01"]
+    fig = go.Figure()
+    fig.add_scatter(x=r.date, y=r.prime_rate_pct, line=dict(color="#257de0", width=2), showlegend=False,
+                    hovertemplate="%{x|%b %Y}: %{y:.2f}%<extra></extra>")
+    fig.update_layout(**LAYOUT, yaxis_title="Bank prime loan rate, percent")
+    return fig, r.drop(columns="date")
+
+
+def chart_paid_received(ctx):
+    ix = ctx["idx"]
+    if ix is None:
+        return None
+    fig = go.Figure()
+    for name, color in (("Prices received", "#257de0"), ("Prices paid", "#f47230")):
+        s = ix[(ix["index"] == name) & (ix.year >= 1990)].sort_values("year")
+        fig.add_scatter(x=s.year, y=s.value, name=name + (" (all farm commodities)" if "received" in name else
+                                                       " (all production items, interest, taxes and wages)"),
+                        line=dict(color=color, width=2))
+    fig.add_hline(y=100, line=dict(color="#b5b5b5", width=1))
+    fig.update_layout(**LAYOUT, yaxis_title="Index, 2011 = 100")
+    return fig, ix
+
+
+
 CHARTS = [
     dict(id="us-production-price", fn=chart_us_production_price, sources=["nass"],
          inputs=["nass_us_production", "nass_us_mya_price"],
@@ -330,10 +842,15 @@ CHARTS = [
                 "denominator: PSD U.S. Exports for the same marketing year.",
          cadence="Weekly, Thursdays 8:30 AM ET; denominator updates with WASDE."),
     dict(id="china-soybeans", fn=chart_china_soy, sources=["esr"], inputs=["esr_weekly_by_country"],
-         title="U.S. soybean export commitments to China",
-         text="Cumulative soybean commitments (shipments plus outstanding sales) to China by week of the marketing "
-              "year, current year against the four before it.",
-         series="ESR commodity 801, destination China.",
+         title="U.S. soybean sales to China",
+         text="Left: cumulative soybean commitments (shipments plus outstanding sales) to China by week of the "
+              "marketing year, current year against the four before it. Right: weekly net new sales to China for "
+              "the current and next marketing years, summed over each calendar year, against China's commitment to "
+              "buy 25 million metric tons of U.S. soybeans a year in 2026 to 2028. Net sales count cancellations, "
+              "and sales booked to unknown destinations that later go to China are not counted until reassigned. "
+              "Export Sales were not published for several weeks in fall 2025, so that stretch is missing.",
+         series="ESR commodity 801, destination China: accumulatedExports + outstandingSales (left); "
+                "currentMYNetSales + nextMYNetSales summed by calendar year (right).",
          cadence="Weekly, Thursdays 8:30 AM ET."),
     dict(id="use-shares", fn=chart_use_shares, sources=["psd"], inputs=["psd_country_balance"],
          title="Exports and main domestic use as a share of total U.S. use",
@@ -363,7 +880,142 @@ CHARTS = [
               "broken-stick fit puts the break anywhere from about 8% to 13% in bootstrap resamples.",
          series="PSD U.S. Ending Stocks / (Domestic Consumption + Exports); NASS marketing-year average price.",
          cadence="Monthly with WASDE; prices when NASS finalizes them."),
+    dict(id="balance-sheet", fn=chart_balance_sheet, sources=["psd", "nass"],
+         inputs=["psd_country_balance", "nass_us_mya_price"],
+         title="U.S. corn and soybean balance sheets, latest three marketing years",
+         text="USDA's supply and use for the last three marketing years; the latest is the current WASDE projection. "
+              "PSD reports metric units, converted here to bushels and acres (corn 39.368 bu/t, soybeans 36.744 bu/t, "
+              "2.471 acres/ha), so totals can differ from the WASDE bushel tables by rounding. The season-average "
+              "price is NASS's final figure and is blank for years NASS has not finished; WASDE's projected price "
+              "is not in the PSD data.",
+         series="PSD U.S. attributes Area Harvested, Yield, Beginning Stocks, Production, Imports, Total Supply, "
+                "Feed Dom. Consumption, FSI Consumption, Crush, Domestic Consumption, Exports, Ending Stocks; "
+                "NASS marketing-year average price.",
+         cadence="Monthly with WASDE (noon ET)."),
+    dict(id="use-components", fn=chart_use_components, sources=["ers_feed", "psd"],
+         inputs=["ers_feed_grains", "psd_country_balance"],
+         title="Where U.S. corn and soybeans go: ethanol, feed, crush and exports",
+         text="Corn use split into fuel ethanol, feed and residual, other food, seed and industrial use, and exports, "
+              "from ERS's Feed Grains Database. Soybean use split into crush, exports, and seed, feed and residual, "
+              "from PSD. Million bushels by marketing year; the latest year is USDA's projection.",
+         series="ERS Feed Grains Yearbook Table 4 and Table 31 (corn, million bushels); PSD U.S. Crush, "
+                "Domestic Consumption and Exports (soybeans, converted at 36.744 bu/t).",
+         cadence="ERS Feed Grains: monthly, 1 to 2 business days after WASDE. PSD: with WASDE."),
+    dict(id="returns", fn=chart_returns, sources=["ers_car"], inputs=["ers_costs_returns"],
+         title="Returns per acre: corn and soybeans, U.S. average",
+         text="Value of production minus operating costs (seed, fertilizer, chemicals, fuel, repairs, custom work, "
+              "interest) and minus total costs, which add hired and unpaid labor, machinery capital recovery, land "
+              "at its rental rate, taxes, insurance and overhead. U.S. averages from ERS's farm surveys, dollars "
+              "per planted acre, nominal. The gap between the crops is what drives next spring's acreage split.",
+         series="ERS Commodity Costs and Returns, Region 'U.S. total': 'Value of production less operating costs', "
+                "'Value of production less total costs listed'.",
+         cadence="Annual, in the fall for the prior crop year (next scheduled update May 3, 2027)."),
+    dict(id="breakeven", fn=chart_breakeven, sources=["ers_car"], inputs=["ers_costs_returns", "ers_cost_forecasts"],
+         title="Break-even prices: cost per bushel against the harvest price",
+         text="Total and operating costs per planted acre divided by yield per planted acre, against the harvest-time "
+              "price ERS uses to value the crop. Where the price line sits below the total-cost line, the average "
+              "farm did not cover its full costs, land included. Dotted lines extend costs with ERS's forecasts for "
+              "the current and next year, divided by the average yield of the last five survey years, since ERS "
+              "forecasts no yield; actual break-evens will move with the crop.",
+         series="ERS Commodity Costs and Returns, U.S. total: Total, costs listed; Total, operating costs; Yield; "
+                "Price. ERS Cost-of-Production Forecasts, U.S. total.",
+         cadence="History: annual (next May 3, 2027). Forecasts: next June 17, 2027."),
+    dict(id="input-costs", fn=chart_cost_components, sources=["ers_car"], inputs=["ers_costs_returns", "ers_cost_forecasts"],
+         title="Input costs per acre: fertilizer, seed and chemicals",
+         text="The largest operating costs per planted acre, U.S. average, with ERS's forecasts for the current and "
+              "next year dotted. Fertilizer is corn's biggest cash cost and the main reason corn's cost per acre "
+              "runs well above soybeans'.",
+         series="ERS Commodity Costs and Returns and Cost-of-Production Forecasts, U.S. total: Fertilizer, Seed, "
+                "Chemicals, Total operating costs.",
+         cadence="History: annual (next May 3, 2027). Forecasts: next June 17, 2027."),
+    dict(id="fertilizer", fn=chart_fertilizer, sources=["mmn"], inputs=["mmn_illinois_production_cost"],
+         title="Fertilizer prices, Illinois retail",
+         text="Average retail prices that Illinois dealers quote for the main nitrogen, phosphate and potash "
+              "products, in dollars per ton, from USDA Market News' bi-weekly survey.",
+         series="AMS Market News report 3195, Illinois Production Cost Report: average price by product.",
+         cadence="Every other Thursday."),
+    dict(id="price-ratio", fn=chart_price_ratio, sources=["nass"], inputs=["nass_us_monthly_price"],
+         title="Soybean to corn price ratio",
+         text="The U.S. average price farmers received for soybeans divided by the price for corn, monthly. A high "
+              "ratio favors soybean acres and a low one favors corn; planting decisions turn on the new-crop "
+              "futures ratio in winter, which this cash-price ratio tracks loosely. The dashed line is the average "
+              "since 2000.",
+         series="NASS monthly price received, soybeans and corn, $/bu.",
+         cadence="Monthly, Agricultural Prices (3 PM ET, end of month)."),
+    dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
+         title="Indiana cash basis: corn and soybeans",
+         text="The average basis, cash bid minus the nearby futures price, across the Indiana locations in USDA "
+              "Market News' daily Indiana Grain Bids report, in cents per bushel. A weaker (more negative) basis "
+              "means local buyers are paying less relative to futures.",
+         series="AMS Market News report 3463, Indiana Grain Bids: basis, averaged across reported locations each day.",
+         cadence="Daily, business days."),
+    dict(id="biofuel-feedstocks", fn=chart_feedstocks, sources=["eia"], inputs=["eia_biofuel_feedstocks"],
+         title="Fats and oils used to make biofuels",
+         text="Monthly use of soybean oil and the competing fats and oils at U.S. biodiesel and renewable diesel "
+              "plants. Soybean oil demand from these plants depends on federal Renewable Fuel Standard volumes, the "
+              "45Z clean fuel production credit and state low-carbon fuel programs, which favor lower-carbon "
+              "feedstocks such as tallow and used cooking oil.",
+         series="EIA series M_EPOOBDSO, M_EPOOBDCNO, M_EPOOBDCO, M_EPOOBDFSTL, M_EPOOBDFSYG (_YIFBP_NUS_MMLB): "
+                "feedstocks consumed for biofuel production, million pounds.",
+         cadence="Monthly, end of month, for the month two months earlier."),
+    dict(id="ethanol", fn=chart_ethanol, sources=["eia"], inputs=["eia_weekly_ethanol"],
+         title="U.S. fuel ethanol production, weekly",
+         text="Weekly fuel ethanol output, current year against the four before it. Ethanol takes roughly a third "
+              "of U.S. corn use, so the weekly pace is the most current read on corn grind.",
+         series="EIA series W_EPOOXE_YOP_NUS_MBBLD: fuel ethanol production, thousand barrels per day.",
+         cadence="Weekly, Wednesdays 10:30 AM ET."),
+    dict(id="crush", fn=chart_crush, sources=["nass"], inputs=["nass_soybean_crush"],
+         title="U.S. soybean crush, monthly",
+         text="Soybeans crushed each month, current marketing year against the four before it, in million bushels "
+              "(converted from short tons at 33.33 bushels per ton).",
+         series="NASS Fats and Oils: Oilseed Crushings, soybeans crushed (monthly, tons).",
+         cadence="Monthly, about the first business day of the month."),
+    dict(id="south-america-china", fn=chart_sa_china, sources=["psd"], inputs=["psd_country_balance"],
+         title="South American soybean production and China's imports",
+         text="Brazil and Argentina's soybean crops and Brazil's exports, against China's imports and U.S. exports. "
+              "Brazil's production has grown faster than China's imports, which is why Brazil now supplies most of "
+              "China's soybeans and U.S. sales to China depend on trade policy.",
+         series="PSD commodity 2222000: Production (BR, AR), Exports (BR, US), Imports (CH).",
+         cadence="Monthly with WASDE (noon ET)."),
+    dict(id="farm-income", fn=chart_farm_income, sources=["ers_fiw"], inputs=["ers_farm_income"],
+         title="U.S. net farm income and government payments",
+         text="ERS's estimates of net farm income, net cash farm income and direct government payments for the "
+              "whole U.S. farm sector, nominal dollars. The latest year is a forecast.",
+         series="ERS Farm Income and Wealth Statistics, U.S.: Net farm income; Net cash farm income; Direct "
+                "government payments.",
+         cadence="February, September and December (next February 4, 2027)."),
+    dict(id="land-values", fn=chart_land, sources=["nass"], inputs=["nass_land_values"],
+         title="Cropland values and cash rents: Indiana and United States",
+         text="Average cropland value and cash rent per acre from NASS's annual Land Values survey, nominal.",
+         series="NASS 'AG LAND, CROPLAND - ASSET VALUE, MEASURED IN $ / ACRE'; 'AG LAND, CROPLAND - RENT, CASH, "
+                "MEASURED IN $ / ACRE'; national and Indiana.",
+         cadence="Annual, early August."),
+    dict(id="interest-rates", fn=chart_prime, sources=["fred"], inputs=["fred_prime_rate"],
+         title="Interest rates: bank prime loan rate",
+         text="The prime rate that banks quote, monthly average. Most farm operating loans are priced off prime or "
+              "a similar benchmark, so it tracks the cost of carrying inventory and financing inputs.",
+         series="Federal Reserve H.15, Bank Prime Loan Rate (FRED series MPRIME), monthly.",
+         cadence="Monthly."),
+    dict(id="paid-received", fn=chart_paid_received, sources=["nass"], inputs=["nass_price_indexes"],
+         title="Prices farmers receive against prices they pay",
+         text="NASS's annual indexes of prices received for all farm commodities and prices paid for production "
+              "items, interest, taxes and wages, both 2011 = 100. When the paid line rises faster than the received "
+              "line, farm margins narrow.",
+         series="NASS Agricultural Prices: index for price received, commodity totals; index for price paid, all "
+                "items including interest, taxes and wage rates (2011 = 100).",
+         cadence="Annual series published with Agricultural Prices (3 PM ET, end of month)."),
 ]
+
+GROUPS = [
+    ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
+                               "stocks-to-use", "stocks-price"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "price-ratio", "basis"]),
+    ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
+    ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
+                               "china-soybeans"]),
+    ("Farm finances", ["farm-income", "land-values", "interest-rates", "paid-received"]),
+]
+
 
 
 def manifest():
@@ -373,34 +1025,58 @@ def manifest():
 def main():
     ctx = {
         "prod": load("nass_us_production"), "mya": load("nass_us_mya_price"),
-        "psd": load("psd_country_balance", dtype={"commodityCode": str}),
-        "esr": load("esr_weekly_by_country"),
+        "psd": load_psd(),
+        "esr": load("esr_weekly_by_country"), "mon": load("nass_us_monthly_price"),
+        "ers_feed": load("ers_feed_grains", low_memory=False), "car": load("ers_costs_returns"),
+        "car_fc": load("ers_cost_forecasts"), "fiw": load("ers_farm_income"),
+        "feed": load("eia_biofuel_feedstocks"), "eth": load("eia_weekly_ethanol"),
+        "fert": load("mmn_illinois_production_cost", low_memory=False),
+        "bids": load("mmn_indiana_grain_bids", low_memory=False),
+        "crush": load("nass_soybean_crush"), "land": load("nass_land_values"),
+        "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
     }
     man = manifest()
+    by_id = {c["id"]: c for c in CHARTS}
     sections, toc = [], []
     first = True
-    for ch in CHARTS:
-        try:
-            res = ch["fn"](ctx)
-        except Exception as e:  # keep the site up if one chart breaks
-            print(f"{ch['id']}: FAILED {e!r}")
-            res = None
-        updated = [man.get(i, {}).get("updated_utc", "not yet fetched")[:10] for i in ch["inputs"]]
-        cites = "".join(f"<li>{html.escape(CITE[s])}</li>" for s in ch["sources"])
-        toc.append(f'<li><a href="#{ch["id"]}">{html.escape(ch["title"])}</a></li>')
-        if res is None:
-            body = '<p class="missing">Data for this chart has not been fetched yet.</p>'
-        else:
-            fig, data = res
-            csv = f"data/{ch['id']}.csv"
-            data.to_csv(SITE / csv, index=False)
-            body = fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
-                               config={"displaylogo": False, "responsive": True})
-            body += f'<p class="dl"><a href="{csv}">Download the plotted data (CSV)</a></p>'
-            first = False
-        sections.append(f"""
+    for gname, ids in GROUPS:
+        gid = gname.lower().replace(",", "").replace(" ", "-")
+        toc.append(f'<li><a href="#{gid}">{html.escape(gname)}</a><ol>')
+        sections.append(f'<h2 class="group" id="{gid}">{html.escape(gname)}</h2>')
+        for i in ids:
+            first = render(by_id[i], ctx, man, sections, toc, first)
+        toc.append("</ol></li>")
+    built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    page = (ROOT / "site_template.html").read_text()
+    page = page.replace("{{TOC}}", "\n".join(toc)).replace("{{SECTIONS}}", "\n".join(sections)).replace("{{BUILT}}", built)
+    (SITE / "index.html").write_text(page)
+    print(f"site built {built}")
+
+
+def render(ch, ctx, man, sections, toc, first):
+    """Append one chart's section and table-of-contents entry; returns whether plotly.js is still unloaded."""
+    try:
+        res = ch["fn"](ctx)
+    except Exception as e:  # keep the site up if one chart breaks
+        print(f"{ch['id']}: FAILED {e!r}")
+        res = None
+    updated = [man.get(i, {}).get("updated_utc", "not yet fetched")[:10] for i in ch["inputs"]]
+    cites = "".join(f"<li>{html.escape(CITE[s])}</li>" for s in ch["sources"])
+    toc.append(f'<li><a href="#{ch["id"]}">{html.escape(ch["title"])}</a></li>')
+    if res is None:
+        body = ('<p class="missing">This chart appears after its data is first fetched. If it stays empty, '
+                'the workflow log names the missing key or the failed download.</p>')
+    else:
+        fig, data = res
+        csv = f"data/{ch['id']}.csv"
+        data.to_csv(SITE / csv, index=False)
+        body = fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
+                           config={"displaylogo": False, "responsive": True})
+        body += f'<p class="dl"><a href="{csv}">Download the plotted data (CSV)</a></p>'
+        first = False
+    sections.append(f"""
 <section id="{ch['id']}">
-  <h2>{html.escape(ch['title'])}</h2>
+  <h3>{html.escape(ch['title'])}</h3>
   <p>{html.escape(ch['text'])}</p>
   {body}
   <details><summary>Source and update schedule</summary>
@@ -409,11 +1085,7 @@ def main():
     <p><b>Updated:</b> {html.escape(ch['cadence'])} Data last changed: {', '.join(updated)}.</p>
   </details>
 </section>""")
-    built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    page = (ROOT / "site_template.html").read_text()
-    page = page.replace("{{TOC}}", "\n".join(toc)).replace("{{SECTIONS}}", "\n".join(sections)).replace("{{BUILT}}", built)
-    (SITE / "index.html").write_text(page)
-    print(f"site built {built}")
+    return first
 
 
 if __name__ == "__main__":

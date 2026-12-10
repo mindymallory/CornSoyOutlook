@@ -26,16 +26,17 @@ SERIES = {
 }
 
 
-def query(key: str, short_desc: str, extra: dict | None = None) -> pd.DataFrame:
+def query(key: str, short_desc: str | None, extra: dict | None = None) -> pd.DataFrame:
     """All national survey rows for one series. Frequency is filtered in pandas, because
     Quick Stats answers HTTP 400 (not an empty list) when a filter matches nothing."""
     params = {
         "key": key,
         "source_desc": "SURVEY",
         "agg_level_desc": "NATIONAL",
-        "short_desc": short_desc,
         "format": "JSON",
     }
+    if short_desc:
+        params["short_desc"] = short_desc
     params.update(extra or {})
     js = get(API, params=params).json()
     df = pd.DataFrame(js.get("data", []))
@@ -73,6 +74,75 @@ def main():
     monthly = pd.concat(mon_rows).rename(columns={"reference_period_desc": "month", "value": "price_usd_bu"})
     write_csv(monthly.sort_values(["crop", "year"]), "nass_us_monthly_price",
               "USDA NASS Quick Stats, Agricultural Prices, monthly price received")
+    if extras(key):
+        raise SystemExit(1)
+
+LAND = {
+    "Cropland value": "AG LAND, CROPLAND - ASSET VALUE, MEASURED IN $ / ACRE",
+    "Cropland cash rent": "AG LAND, CROPLAND - RENT, CASH, MEASURED IN $ / ACRE",
+}
+
+
+def land_values(key):
+    """Cropland value and cash rent per acre, U.S. and Indiana (Land Values report, August)."""
+    rows = []
+    for label, sd in LAND.items():
+        for geo, extra in (("United States", {}), ("Indiana", {"agg_level_desc": "STATE", "state_alpha": "IN"})):
+            d = query(key, sd, extra)
+            d = d[(d["freq_desc"] == "ANNUAL") & (d["reference_period_desc"] == "YEAR")]
+            rows.append(d.assign(series=label, geography=geo)[["series", "geography", "year", "value"]])
+    out = pd.concat(rows).rename(columns={"value": "usd_per_acre"})
+    write_csv(out.sort_values(["series", "geography", "year"]), "nass_land_values",
+              "USDA NASS Quick Stats, Land Values (cropland value and cash rent per acre)")
+
+
+def price_indexes(key):
+    """Index of prices received (all farm commodities) and prices paid (all items), annual."""
+    d = query(key, None, {"commodity_desc": "COMMODITY TOTALS", "statisticcat_desc__LIKE": "INDEX FOR PRICE"})
+    print("NASS index series found:", sorted(d["short_desc"].unique()) if not d.empty else "none")
+    d = d[(d["freq_desc"] == "ANNUAL") & (d["reference_period_desc"] == "YEAR")]
+    sd = d["short_desc"]
+    received = sd.str.match(r"COMMODITY TOTALS - INDEX FOR PRICE RECEIVED, 2011 = 100$")
+    paid = sd.str.contains("INDEX FOR PRICE PAID, 2011 = 100") & sd.str.contains("INTEREST")
+    paid_any = sd.str.contains("INDEX FOR PRICE PAID, 2011 = 100")
+    if not paid.any():
+        paid = paid_any
+    pick = d[received].assign(index="Prices received")
+    pp = d[paid]
+    if pp["short_desc"].nunique() > 1:  # keep the broadest "all items" series
+        pp = pp[pp["short_desc"] == min(pp["short_desc"].unique(), key=len)]
+    out = pd.concat([pick, pp.assign(index="Prices paid")])
+    if out.empty:
+        raise SystemExit("NASS price indexes: no matching series")
+    write_csv(out[["index", "short_desc", "year", "value"]].sort_values(["index", "year"]), "nass_price_indexes",
+              "USDA NASS Quick Stats, Agricultural Prices, indexes of prices received and paid (2011 = 100)")
+
+
+def soybean_crush(key):
+    """Monthly soybeans crushed (NASS Fats and Oils: Oilseed Crushings)."""
+    d = query(key, None, {"commodity_desc": "SOYBEANS", "year__GE": "2010"})
+    d = d[(d["freq_desc"] == "MONTHLY") & d["short_desc"].str.contains("CRUSH")]
+    print("NASS crush series found:", sorted(d["short_desc"].unique()))
+    d = d[d["short_desc"].str.contains("TONS")]
+    if d.empty:
+        raise SystemExit("NASS soybean crush: no monthly series in tons")
+    d = d[d["short_desc"] == d["short_desc"].value_counts().index[0]]
+    out = d[["short_desc", "year", "reference_period_desc", "value"]].rename(
+        columns={"reference_period_desc": "month", "value": "tons"})
+    write_csv(out.sort_values(["year"]), "nass_soybean_crush",
+              "USDA NASS Quick Stats, Fats and Oils: Oilseed Crushings, soybeans crushed (monthly)")
+
+
+def extras(key):
+    failed = False
+    for fn in (land_values, price_indexes, soybean_crush):
+        try:
+            fn(key)
+        except Exception as e:
+            print(f"::warning::NASS {fn.__name__} failed: {e}")
+            failed = True
+    return failed
+
 
 if __name__ == "__main__":
     main()
