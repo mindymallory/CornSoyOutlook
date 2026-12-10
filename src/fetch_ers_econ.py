@@ -26,7 +26,13 @@ BASE = "https://www.ers.usda.gov"
 CAR_PAGE = BASE + "/data-products/commodity-costs-and-returns"
 FIW_PAGE = BASE + "/data-products/farm-income-and-wealth-statistics/data-files-us-and-state-level-farm-income-and-wealth-statistics"
 
-FIW_VARIABLES = ["Net farm income", "Net cash farm income", "Direct government payments"]
+# Chart name -> ERS variable names it may appear under (lower case), first match wins.
+FIW_VARIABLES = {
+    "Net farm income": ["net farm income"],
+    "Net cash farm income": ["net cash farm income", "net cash income"],
+    "Direct government payments": ["direct government payments", "direct government farm program payments",
+                                   "government payments, total", "total direct government payments"],
+}
 
 
 def link(html: str, pattern: str, page: str) -> str:
@@ -78,11 +84,13 @@ def farm_income():
     year, amt = cols["year"], cols["amount"]
     d[var] = d[var].astype(str).str.strip()
     d = d[d[state].astype(str).str.strip() == "US"]
-    print("ERS farm income: U.S. variables with 'income' or 'payments':",
-          sorted(v for v in d[var].unique() if "income" in v.lower() or "payments" in v.lower())[:40])
-    d = d[d[var].str.lower().isin([v.lower() for v in FIW_VARIABLES])]
+    print("ERS farm income: U.S. variables:",
+          sorted(v for v in d[var].unique() if not v.lower().startswith(("average", "median"))
+                 and any(w in v.lower() for w in ("net farm", "net cash", "government"))))
+    low = d[var].str.lower()
+    d = d.assign(**{var: low.map({c: name for name, cands in FIW_VARIABLES.items() for c in cands})}).dropna(subset=[var])
     if d.empty:
-        raise RuntimeError(f"ERS farm income: none of {FIW_VARIABLES} found for US")
+        raise RuntimeError(f"ERS farm income: none of {list(FIW_VARIABLES)} found for US")
     out = d[[var, year, amt]].rename(columns={var: "variable", year: "year", amt: "thousand_usd"})
     write_csv(out.sort_values(["variable", "year"]), "ers_farm_income",
               "USDA ERS, Farm Income and Wealth Statistics, U.S. totals")

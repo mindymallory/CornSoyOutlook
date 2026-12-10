@@ -120,13 +120,13 @@ def land_values(key):
 
 def price_indexes(key):
     """Index of prices received (all farm commodities) and prices paid (all items), annual, 2011 = 100."""
-    rec = annual(safe_query(key, None, {"sector_desc": "ECONOMICS", "group_desc": "PRICES RECEIVED",
-                                        "commodity_desc": "COMMODITY TOTALS", "year__GE": "1990"}, "prices received"))
+    rec = annual(safe_query(key, None, {"commodity_desc": "COMMODITY TOTALS", "year__GE": "1990"}, "prices received"))
     paid = annual(safe_query(key, None, {"sector_desc": "ECONOMICS", "group_desc": "PRICES PAID",
                                          "year__GE": "1990", "freq_desc": "ANNUAL"}, "prices paid"))
     for name, d in (("received", rec), ("paid", paid)):
-        print(f"NASS index series ({name}):",
-              sorted(s for s in d["short_desc"].unique() if "INDEX" in s)[:40] if not d.empty else "none")
+        print(f"NASS index series ({name}):", "none" if d.empty else
+              sorted(s for s in d["short_desc"].unique() if "INDEX" in s and ", 2011" in s
+                     and any(w in s for w in ("TOTALS", "PRODUCTION", "ALL", "INTEREST"))))
     out = []
     if not rec.empty:
         r = rec[rec["short_desc"].str.contains("INDEX FOR PRICE RECEIVED, 2011")]
@@ -134,10 +134,16 @@ def price_indexes(key):
             out.append(r[r["short_desc"] == min(r["short_desc"].unique(), key=len)].assign(index="Prices received"))
     if not paid.empty:
         p = paid[paid["short_desc"].str.contains("INDEX FOR PRICE PAID, 2011")]
-        for pref in ("WAGE", "INTEREST", "PRODUCTION ITEMS"):
-            if p["short_desc"].str.contains(pref).any():
-                p = p[p["short_desc"].str.contains(pref)]
+        # The broadest index: all commodity totals including interest, taxes and wage rates, then
+        # commodity totals, then production items.
+        sd = p["short_desc"]
+        for m in (sd.str.startswith("COMMODITY TOTALS") & sd.str.contains("INTEREST"),
+                  sd.str.startswith("COMMODITY TOTALS"), sd.str.startswith("PRODUCTION ITEMS")):
+            if m.any():
+                p = p[m]
                 break
+        else:
+            p = p.iloc[0:0]
         if not p.empty:
             out.append(p[p["short_desc"] == min(p["short_desc"].unique(), key=len)].assign(index="Prices paid"))
     if not out:
