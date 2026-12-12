@@ -1,6 +1,6 @@
 {
   "ers_cost_forecasts": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -13,7 +13,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_costs_returns": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -26,7 +26,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_farm_income": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2026-12-02",
@@ -39,7 +39,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "ers_feed_grains": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_utc": "2026-12-12T06:52+00:00",
     "latest_key": "2026-12-11",
     "latest_obs": "through 2026",
@@ -51,7 +51,7 @@
     "updated_utc": "2026-12-12T06:52+00:00"
   },
   "ers_oil_crops": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-03-23",
@@ -64,7 +64,7 @@
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "esr_weekly_by_country": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_utc": "2026-12-10T18:49+00:00",
     "latest_key": "2026-12-03",
     "latest_obs": "week ending Thu Dec 3, 2026",
@@ -76,7 +76,7 @@
     "updated_utc": "2026-12-10T18:49+00:00"
   },
   "fgis_weekly_inspections": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:06+00:00",
     "latest_key": "2026-12-03",
@@ -89,7 +89,7 @@
     "updated_utc": "2026-12-10T00:06+00:00"
   },
   "fred_prime_rate": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11",
@@ -102,7 +102,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "nass_land_values": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026",
@@ -115,7 +115,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_price_indexes": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2025",
@@ -128,7 +128,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "nass_soybean_crush": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026-10",
@@ -141,7 +141,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_us_monthly_price": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2026-10",
@@ -154,7 +154,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_mya_price": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2025",
@@ -167,7 +167,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_production": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:31+00:00",
     "latest_key": "2026",
@@ -180,7 +180,7 @@
     "updated_utc": "2026-12-09T23:31+00:00"
   },
   "psd_country_balance": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_utc": "2026-12-10T18:49+00:00",
     "latest_key": "2026-12",
     "latest_obs": "December 2026 PSD update",
@@ -192,7 +192,7 @@
     "updated_utc": "2026-12-10T18:49+00:00"
   },
   "wasde_us_balance": {
-    "checked_utc": "2026-12-12T08:57+00:00",
+    "checked_utc": "2026-12-12T11:19+00:00",
     "first_seen_utc": "2026-12-10T18:49+00:00",
     "latest_key": "2026-12",
     "latest_obs": "December 2026 WASDE",
