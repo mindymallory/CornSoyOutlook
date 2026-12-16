@@ -764,24 +764,31 @@ def _value(df, word):
     return df[use].apply(pd.to_numeric, errors="coerce").mean(axis=1)
 
 
+# (match in the product name, legend name, color). MAP is the dry 11-52-0 product and potash the
+# red 0-0-60, the products the report quotes in every issue.
 FERT_ORDER = [("anhydrous", "Anhydrous ammonia", "#257de0"), ("urea", "Urea", "#f47230"),
-              ("28", "UAN 28%", "#00b894"), ("32", "UAN 32%", "#f2a600"), ("dap", "DAP", "#ee7fac"),
-              ("map", "MAP", "#008a17"), ("potash", "Potash", "#6a4ce2")]
+              ("28-0-0", "UAN 28%", "#00b894"), ("32-0-0", "UAN 32%", "#f2a600"),
+              ("18-46-0", "DAP", "#ee7fac"), ("11-52-0", "MAP", "#008a17"), ("0-0-60", "Potash", "#6a4ce2")]
 
 
 def chart_fertilizer(ctx):
     d = ctx["fert"]
     if d is None or d.empty:
         return None
+    sec = _col(d, "section")
+    if sec:  # drop the report header rows, which carry no product or price
+        d = d[d[sec].astype("string").str.contains("price", case=False, na=False)]
+    unit = _col(d, "price_unit")
+    if unit:
+        d = d[d[unit].astype("string").str.contains("ton", case=False, na=False)]
     dc = _date_col(d)
-    names = [c for c in ("commodity", "class", "variety", "product", "grade", "item", "description") if c in d.columns]
-    label = d[names].astype(str).agg(" ".join, axis=1).str.lower()
+    names = [c for c in ("commod", "commodity", "class", "variety", "product", "grade", "item", "description")
+             if c in d.columns]
+    label = d[names].astype("string").fillna("").agg(" ".join, axis=1).str.lower()
     d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), price=_value(d, "price"), label=label)
     fig, out = go.Figure(), []
     for key, name, color in FERT_ORDER:
-        hit = d.label.str.contains(rf"\b{key}", regex=True)
-        if key in ("28", "32"):
-            hit = d.label.str.contains("uan") & d.label.str.contains(key)
+        hit = d.label.str.contains(key, regex=False)
         s = d[hit].groupby("date")["price"].mean().dropna().sort_index()
         if s.empty:
             continue
@@ -800,7 +807,15 @@ def chart_basis(ctx):
         return None
     dc = _date_col(d)
     com = _col(d, "commodity", "class")
+    sec = _col(d, "section")
+    if sec:  # drop the report header rows
+        d = d[d[sec].astype("string").str.contains("detail", case=False, na=False)]
+    cur = _col(d, "current")
+    if cur and d[cur].notna().any():  # spot bids only; "No" rows are forward and new-crop bids
+        d = d[d[cur].astype("string").str.lower() == "yes"]
     d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), basis=_value(d, "basis"))
+    unit = _col(d, "basis_unit")
+    in_dollars = bool(unit) and d[unit].astype("string").str.contains("$", regex=False, na=False).any()
     deliv = _col(d, "delivery_point", "delivery_period", "delivery")
     if deliv and d[deliv].notna().any():
         d = d[d[deliv] == d[deliv].mode().iloc[0]]  # the nearby cash bid, the report's most common line
@@ -809,7 +824,7 @@ def chart_basis(ctx):
         s = d[d[com].astype(str).str.lower().str.contains(pat)].groupby("date")["basis"].mean().dropna().sort_index()
         if s.empty:
             continue
-        if s.abs().median() < 5:  # reported in dollars: show cents
+        if in_dollars:  # AMS reports basis in cents per bushel; convert if a file ever uses dollars
             s = s * 100
         fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=1.8),
                         hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢<extra></extra>")
