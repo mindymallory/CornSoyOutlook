@@ -2,3 +2,4 @@ pandas>=2.2
 requests>=2.32
 plotly>=5.24
 pyyaml>=6.0
+openpyxl>=3.1

@@ -76,8 +76,30 @@ def main():
     monthly = pd.concat(mon_rows).rename(columns={"reference_period_desc": "month", "value": "price_usd_bu"})
     write_csv(monthly.sort_values(["crop", "year"]), "nass_us_monthly_price",
               "USDA NASS Quick Stats, Agricultural Prices, monthly price received")
+    planted(key)
     if extras(key):
         raise SystemExit(1)
+
+
+def planted(key):
+    """U.S. planted acres, corn (all purposes) and soybeans: the latest estimate for each year."""
+    rows = []
+    for crop, sd in (("CORN", "CORN - ACRES PLANTED"), ("SOYBEANS", "SOYBEANS - ACRES PLANTED")):
+        d = safe_query(key, sd, {"year__GE": "1990"}, "planted acres")
+        if d.empty:
+            continue
+        d = d[(d["freq_desc"] == "ANNUAL") & d["reference_period_desc"].str.startswith("YEAR")]
+        # "YEAR" is the final estimate; before it, the newest forecast ("YEAR - NOV FORECAST" and so on).
+        d = d.assign(final=d["reference_period_desc"] == "YEAR",
+                     lt=pd.to_datetime(d["load_time"], errors="coerce"))
+        d = d.sort_values(["year", "final", "lt"]).groupby("year").tail(1)
+        rows.append(d.assign(crop=crop)[["crop", "year", "value", "reference_period_desc", "load_time"]])
+    if not rows:
+        print("::warning::NASS planted acres: no rows")
+        return
+    out = pd.concat(rows).rename(columns={"value": "planted_acres", "reference_period_desc": "estimate"})
+    write_csv(out.sort_values(["crop", "year"]), "nass_us_planted_acres",
+              "USDA NASS Quick Stats, planted acres (Acreage, Crop Production)")
 
 def safe_query(key, short_desc, extra, what):
     """query(), but a 400 (Quick Stats' answer to a filter that matches nothing) returns an empty frame."""

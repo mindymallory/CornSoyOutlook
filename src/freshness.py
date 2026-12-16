@@ -45,6 +45,10 @@ META = {
     "psd_country_balance": ("FAS PSD (world supply and use)", "wasde"),
     "wasde_us_balance": ("WASDE report tables", "wasde"),
     "nass_us_production": ("NASS production (annual)", "nass_crop_production_annual"),
+    "nass_us_planted_acres": ("NASS planted acres", "nass_crop_production_annual"),
+    "worldbank_fertilizer": ("World Bank Pink Sheet fertilizer prices", None),
+    "barchart_nearby": ("Barchart nearby futures (corn, soybeans)", None),
+    "barchart_newcrop_futures": ("Barchart new-crop futures (Nov soybeans, Dec corn)", None),
     "nass_us_mya_price": ("NASS marketing-year average price", "nass_agricultural_prices"),
     "nass_us_monthly_price": ("NASS monthly price received", "nass_agricultural_prices"),
     "nass_price_indexes": ("NASS prices paid and received indexes", "nass_agricultural_prices"),
@@ -163,6 +167,22 @@ def _latest(name: str, df: pd.DataFrame):
         k = pd.Series(k, index=df.index)
         m = max(k)
         return f"{date(m[0], m[1], 1):%B %Y}", f"{m[0]}-{m[1]:02d}", k == m
+    if name == "worldbank_fertilizer":
+        p = pd.to_datetime(df["month"])
+        m = p.max()
+        return f"{m:%B %Y}", f"{m:%Y-%m}", p == m
+    if name == "barchart_nearby":
+        d = pd.to_datetime(df["date"])
+        m = d.max()
+        return f"settle of {_fmt_day(m)}", m.date().isoformat(), d == m
+    if name == "barchart_newcrop_futures":
+        r = df.iloc[-1]
+        lab = (f"{int(r['year'])} planting year, latest close {r['through']}" if r["window"] == "latest close"
+               else f"{int(r['year'])} planting year, {r['window']} (through {r['through']})")
+        return lab, str(r["through"]), df.index == df.index[-1]
+    if name == "nass_us_planted_acres":
+        y = df["year"].astype(int)
+        return f"{y.max()} crop, {str(df.loc[y == y.max(), 'estimate'].iloc[0]).lower()}", str(y.max()), y == y.max()
     if name == "nass_us_production":
         y = df["year"].astype(int)
         return f"{y.max()} crop, latest NASS estimate", str(y.max()), y == y.max()
