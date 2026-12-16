@@ -34,8 +34,7 @@ site at https://mindymallory.com/CornSoyOutlook/.
      account (Register there if you have none), click your name, then "Show API key"
 
    Without an optional key, that fetcher logs a warning and skips, and its charts show "Not fetched yet".
-   As of December 16, 2026, `EIA_API_KEY` and `MMN_API_KEY` are not set, so the biofuel feedstock,
-   ethanol, fertilizer price and Indiana basis charts are empty.
+   Both keys have been set since December 16, 2026.
 2. Settings > Pages > Source: GitHub Actions.
 3. Actions > "Update data and publish charts" > Run workflow. The first run pulls full history
    (PSD from 1976, ESR from 2010, FGIS from 2010); later runs re-pull only recent years.
@@ -74,7 +73,6 @@ scheduled release (all U.S. Eastern). A summary table of every source sits at th
 
 ## Verification status
 
-Every fetcher except EIA and MyMarketNews has run against the live USDA and FRED endpoints since
-December 9, 2026. Still unchecked because their keys are not set: the EIA series IDs and the
-MyMarketNews report 3195 and 3463 field names (the fetcher prints them to the Actions log on its
-first run).
+Every fetcher has run against its live endpoint: USDA and FRED since December 9, 2026, EIA and
+MyMarketNews since December 16, 2026. MyMarketNews returns fertilizer prices (report 3195) only from
+April 2024 on; earlier reports in the API hold headers without prices.
