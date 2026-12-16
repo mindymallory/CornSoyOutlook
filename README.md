@@ -1,7 +1,8 @@
 # Corn and soybean outlook: live charts
 
 Charts from the PAER corn and soybean outlook (Mallory, PAER-2026-09), rebuilt on public USDA data
-and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serves the site.
+and refreshed by GitHub Actions on a schedule set to USDA's release times. GitHub Pages serves the
+site at https://mindymallory.com/CornSoyOutlook/.
 
 ## Layout
 
@@ -17,9 +18,10 @@ and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serve
 | `src/fetch_eia.py` | EIA: biofuel feedstock use and weekly fuel ethanol production (`EIA_API_KEY`, optional) |
 | `src/fetch_mmn.py` | AMS MyMarketNews: Illinois Production Cost Report (fertilizer) and Indiana Grain Bids (basis) (`MMN_API_KEY`, optional) |
 | `src/fetch_fred.py` | Federal Reserve bank prime loan rate via FRED (no key) |
+| `src/freshness.py` | Release time, first-seen and next-release logic behind each chart's freshness box |
 | `src/build_site.py` | Interactive charts, descriptions, citations and CSV downloads into `site/` |
-| `config/release_calendar.yml` | 2026-2027 release dates and times |
-| `.github/workflows/update-data.yml` | Scheduled fetch, commit of changed data, Pages deploy |
+| `config/release_calendar.yml` | 2026-2027 release dates and times (2027 dates for NASS soybean crush and land values not yet added) |
+| `.github/workflows/update-data.yml` | Scheduled fetch, commit of changed data, Pages deploy (retried once on a failed deploy) |
 | `.github/workflows/keepalive.yml` | Monthly check that every source was checked in the last 10 days |
 
 ## Setup
@@ -31,7 +33,9 @@ and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serve
    - `MMN_API_KEY` (optional): log in at https://mymarketnews.ams.usda.gov/user/login with a USDA eAuth
      account (Register there if you have none), click your name, then "Show API key"
 
-   Without an optional key, that fetcher logs a warning and skips, and its charts show a placeholder.
+   Without an optional key, that fetcher logs a warning and skips, and its charts show "Not fetched yet".
+   As of December 16, 2026, `EIA_API_KEY` and `MMN_API_KEY` are not set, so the biofuel feedstock,
+   ethanol, fertilizer price and Indiana basis charts are empty.
 2. Settings > Pages > Source: GitHub Actions.
 3. Actions > "Update data and publish charts" > Run workflow. The first run pulls full history
    (PSD from 1976, ESR from 2010, FGIS from 2010); later runs re-pull only recent years.
@@ -45,7 +49,13 @@ and refreshed by GitHub Actions on the USDA release schedule. GitHub Pages serve
 | WASDE, PSD, Crop Production, Grain Stocks, Acreage | noon | `40 17 * * 1-5` |
 | NASS Agricultural Prices; ERS files; EIA (Wednesdays); grain bids | 3 PM | `30 21 * * 1-5` |
 
-Each fetcher writes a CSV only when its content changed, so most runs commit nothing.
+GitHub starts scheduled runs late when its runners are busy. In December 2026 every slot ran, but
+11 to 26 hours after its cron time, so new USDA data usually reaches the site the morning after
+release. A push to `src/`, `config/`, `site_template.html`, `requirements.txt` or the workflow also
+starts a run, as does Actions > Run workflow.
+
+Each fetcher rewrites its CSV only when the content changed. Every run still commits
+`data/manifest.json`, because it records when each source was last checked.
 
 ## Data freshness
 
@@ -62,11 +72,9 @@ scheduled release (all U.S. Eastern). A summary table of every source sits at th
 - For weekly and monthly series, the box flags a release that USDA's schedule says came out
   before the last check but that the data does not show yet.
 
-## Not yet verified
+## Verification status
 
-The prototype was written where the USDA hosts were not reachable, so no fetcher has run against a live
-endpoint. Check on the first Actions run: ESR commodity codes (401 corn, 801 soybeans), PSD attribute
-names ("Exports", "Ending Stocks", "Domestic Consumption", "FSI Consumption", "Crush"), FGIS column names,
-and the ERS CSV links. For the newer sources: MyMarketNews report 3195 and 3463 field names (the
-fetcher prints them), the NASS price-index and crush `short_desc` values, and the column names in the ERS
-farm income ZIP. The site builder was tested on throwaway synthetic inputs only.
+Every fetcher except EIA and MyMarketNews has run against the live USDA and FRED endpoints since
+December 9, 2026. Still unchecked because their keys are not set: the EIA series IDs and the
+MyMarketNews report 3195 and 3463 field names (the fetcher prints them to the Actions log on its
+first run).
