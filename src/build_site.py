@@ -762,7 +762,7 @@ def _acre_scatter(pts, xtitle, hover_x, current=None):
                         name=f"Fit {pts.year.min()} to {latest}: slope {b:.2f}, R² {r2:.2f}", hoverinfo="skip")
     if current:
         fig.add_vline(x=current[0], line=dict(color="#f47230", width=1.5, dash="dot"),
-                      annotation_text=current[1], annotation_position="top right", annotation_font_size=11)
+                      annotation_text=current[1], annotation_position="bottom right", annotation_font_size=11)
     fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 480}, xaxis_title=xtitle,
                       yaxis_title="Soybean ÷ corn planted acres")
     return fig
