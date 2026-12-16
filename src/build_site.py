@@ -52,6 +52,10 @@ CITE = {
     "wasde": ("U.S. Department of Agriculture, Office of the Chief Economist, World Agricultural Outlook Board. "
               "World Agricultural Supply and Demand Estimates (WASDE), report data in CSV format. "
               "https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data"),
+    "worldbank": ("World Bank. Commodity Price Data (The Pink Sheet), monthly prices. "
+                  "https://www.worldbank.org/en/research/commodity-markets"),
+    "barchart": ("Barchart. OnDemand getHistory API, CBOT corn and soybean futures daily prices. "
+                 "https://www.barchart.com/ondemand/api/getHistory"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
              "Export Grain Inspections, yearly certificate files. "
              "https://fgisonline.ams.usda.gov/ExportGrainReport/"),
@@ -240,40 +244,27 @@ def chart_stocks_to_use(ctx):
 
 
 def fit_stu_price(stu: np.ndarray, price: np.ndarray):
-    """Fit ln(price) = a + b / STU by least squares.
+    """Fit price = a * STU^b (b < 0) by least squares on ln(price) = ln(a) + b ln(STU).
 
-    Chosen over a + b/STU, a*STU^b, a + b*ln(STU), a + b*exp(-c*STU), a shifted hyperbola and a
-    broken-stick line on corn, 2006-2025: it had the lowest leave-one-out prediction error, and the
-    three-parameter forms fit no better out of sample. Price falls without bound as stocks tighten
-    and levels off at exp(a) as stocks grow. Returns (a, b, r2 in price units, elbow), where elbow is
-    the STU of greatest curvature with both axes scaled to the plotted ranges.
+    The form has both axes as asymptotes: price rises without bound as stocks-to-use goes to zero
+    and falls toward zero, never below it, as stocks-to-use grows. Out of sample it matches the
+    forms used before (2006-2025, leave-one-out RMSE: corn $0.72 against $0.71 for
+    ln(price) = a + b/STU; soybeans $1.79 against $1.77 for a + b ln STU), and neither of those has
+    a zero floor. Returns (a, b, r2 in price units, elbow), where elbow is the STU of greatest
+    curvature with both axes scaled to the plotted ranges.
     """
-    X = np.c_[np.ones_like(stu), 1 / stu]
-    (a, b), *_ = np.linalg.lstsq(X, np.log(price), rcond=None)
-    fitted = np.exp(a + b / stu)
+    b, ln_a = np.polyfit(np.log(stu), np.log(price), 1)
+    a = float(np.exp(ln_a))
+    fitted = a * stu ** b
     r2 = 1 - ((price - fitted) ** 2).sum() / ((price - price.mean()) ** 2).sum()
     g = np.linspace(stu.min() - 1, stu.max() + 1, 2001)
-    f = np.exp(a + b / g)
+    g = g[g > 0]
+    f = a * g ** b
     gx, fy = g / (g.max() - g.min()), f / (price.max() - price.min())
     d1 = np.gradient(fy, gx)
     d2 = np.gradient(d1, gx)
     elbow = g[np.argmax(np.abs(d2) / (1 + d1 ** 2) ** 1.5)]
-    return a, b, r2, elbow
-
-
-def fit_stu_price_soy(stu: np.ndarray, price: np.ndarray):
-    """Fit price = a + b * ln(STU) by least squares (soybeans).
-
-    Chosen the same way as the corn curve: on soybeans, 2006-2025, it had the lowest leave-one-out
-    prediction error among a + b/STU, ln(price) = a + b/STU, a*STU^b, a + b*ln(STU), a straight line,
-    ln(price) linear in STU, a + b*exp(-c*STU), a shifted hyperbola and a broken-stick line. a*STU^b
-    and the shifted hyperbola came within about a cent per bushel of it. Returns (a, b, r2).
-    """
-    X = np.c_[np.ones_like(stu), np.log(stu)]
-    (a, b), *_ = np.linalg.lstsq(X, price, rcond=None)
-    fitted = a + b * np.log(stu)
-    r2 = 1 - ((price - fitted) ** 2).sum() / ((price - price.mean()) ** 2).sum()
-    return a, b, r2
+    return a, float(b), r2, elbow
 
 
 def wasde_current_point(ctx, crop):
@@ -331,20 +322,14 @@ def chart_stu_price(ctx):
         if len(df) >= 8:
             first, last = df.index.min(), df.index.max()
             span = f"{first}-{str(last)[-2:]}"
+            a, b, r2, elbow = fit_stu_price(x, y)
+            fit = lambda z, a=a, b=b: a * np.asarray(z, dtype=float) ** b
+            name = f"{LABEL[crop]} fit, {span}: price = {a:.2f} × STU^{b:.2f}"
             if crop == "CORN":
-                a, b, r2, elbow = fit_stu_price(x, y)
-                fit = lambda z, a=a, b=b: np.exp(a + b / z)
-                name = f"Corn fit, {span}: price = exp({a:.2f} + {b:.2f} / STU)"
-                note = f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}"
-                at = elbow
-                off = dict(ax=-50, ay=60)
+                note, at, off = f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}", elbow, dict(ax=-50, ay=60)
             else:
-                a, b, r2 = fit_stu_price_soy(x, y)
-                fit = lambda z, a=a, b=b: a + b * np.log(z)
-                name = f"Soybean fit, {span}: price = {a:.2f} {'-' if b < 0 else '+'} {abs(b):.2f} ln(STU)"
-                note = f"R² = {r2:.2f}"
                 at = float(np.quantile(x, 0.8))
-                off = dict(ax=60, ay=-50)
+                note, off = f"R² = {r2:.2f}", dict(ax=60, ay=-50)
             g = np.linspace(x.min() - 0.5, x.max() + 0.5, 200)
             fig.add_scatter(x=g, y=fit(g), mode="lines", line=dict(color=GRAY, width=2), name=name,
                             hovertemplate="Fitted: %{x:.1f}% → $%{y:.2f}/bu<extra></extra>", row=1, col=j)
@@ -743,6 +728,122 @@ def chart_price_ratio(ctx):
     return fig, pd.DataFrame({"corn": c, "soybeans": s, "soy_corn_ratio": r}).dropna().reset_index(names="month")
 
 
+# ---- Acreage response: soybean/corn planted-acre ratio against price ratios.
+def _acre_ratio(ctx):
+    a = ctx.get("acres")
+    if a is None or a.empty:
+        return None
+    w = a.pivot_table(index="year", columns="crop", values="planted_acres")
+    if not {"CORN", "SOYBEANS"} <= set(w.columns):
+        return None
+    return (w.SOYBEANS / w.CORN).dropna().rename("acre_ratio")
+
+
+def _acre_scatter(pts, xtitle, hover_x, current=None):
+    """pts: DataFrame with year (planting year), x and y. current: (x, label) for a vertical line."""
+    pts = pts[pts.year >= 2000].sort_values("year")
+    latest = pts.year.max()
+    old, new = pts[pts.year < latest], pts[pts.year == latest]
+    fig = go.Figure()
+    fig.add_scatter(x=old.x, y=old.y, mode="markers+text", text=old.year.astype(str), textposition="top center",
+                    textfont=dict(size=10, color="#555"), marker=dict(size=9, color="#6a4ce2", line=dict(color="white", width=1)),
+                    name="Planting year", customdata=old.year,
+                    hovertemplate=f"%{{customdata}}: {hover_x} %{{x:.2f}}, acre ratio %{{y:.2f}}<extra></extra>")
+    fig.add_scatter(x=new.x, y=new.y, mode="markers+text", text=new.year.astype(str), textposition="top center",
+                    textfont=dict(size=12, color="#222"),
+                    marker=dict(size=16, symbol="diamond", color="#f47230", line=dict(color="#222", width=1.5)),
+                    name=f"Latest year ({latest})", customdata=new.year,
+                    hovertemplate=f"%{{customdata}}: {hover_x} %{{x:.2f}}, acre ratio %{{y:.2f}}<extra></extra>")
+    if len(pts) >= 5:  # least-squares line, to read the slope; no forecast is drawn from it
+        b, a0 = np.polyfit(pts.x, pts.y, 1)
+        r2 = np.corrcoef(pts.x, pts.y)[0, 1] ** 2
+        xs = np.linspace(pts.x.min(), pts.x.max(), 20)
+        fig.add_scatter(x=xs, y=a0 + b * xs, mode="lines", line=dict(color=GRAY, width=1.5, dash="dash"),
+                        name=f"Fit {pts.year.min()} to {latest}: slope {b:.2f}, R² {r2:.2f}", hoverinfo="skip")
+    if current:
+        fig.add_vline(x=current[0], line=dict(color="#f47230", width=1.5, dash="dot"),
+                      annotation_text=current[1], annotation_position="top right", annotation_font_size=11)
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 480}, xaxis_title=xtitle,
+                      yaxis_title="Soybean ÷ corn planted acres")
+    return fig
+
+
+def chart_acres_mya(ctx):
+    ar, mya = _acre_ratio(ctx), ctx["mya"]
+    if ar is None or mya is None:
+        return None
+    m = mya.pivot_table(index="year", columns="crop", values="mya_price_usd_bu")
+    pr = (m.SOYBEANS / m.CORN).rename("price_ratio")
+    pr.index = pr.index + 1  # marketing year t/t+1 prices, set against acres planted in t+1
+    pts = pd.concat([ar, pr], axis=1).dropna().reset_index(names="year").rename(columns={"price_ratio": "x", "acre_ratio": "y"})
+    if pts.empty:
+        return None
+    cur = None
+    c, s = wasde_current_point(ctx, "CORN"), wasde_current_point(ctx, "SOYBEANS")
+    if c and s and c["label"] == s["label"]:
+        cur = (s["price"] / c["price"], f"{c['label']} WASDE projection ({c['report']}): {s['price'] / c['price']:.2f}")
+    fig = _acre_scatter(pts, "Soybean ÷ corn season-average price received, prior marketing year",
+                        "prior-year price ratio", cur)
+    data = pts.rename(columns={"year": "planting_year", "x": "prior_my_price_ratio", "y": "soy_corn_acre_ratio"})
+    return fig, data
+
+
+def chart_acres_futures(ctx):
+    ar, f = _acre_ratio(ctx), ctx.get("bcf")
+    if ar is None or f is None or f.empty:
+        return None
+    f = f.set_index("year")
+    pts = pd.concat([ar, f.soy_corn_ratio.rename("x")], axis=1).dropna().reset_index(names="year").rename(columns={"acre_ratio": "y"})
+    if pts.empty:
+        return None
+    cur = None
+    later = f[~f.index.isin(pts.year)]
+    if len(later):
+        y, r = later.index.max(), later.loc[later.index.max()]
+        what = f"close of {r.through}" if r.window == "latest close" else f"Jan 1 to {r.through} average"
+        cur = (r.soy_corn_ratio, f"{y} contracts, {what}: {r.soy_corn_ratio:.2f}")
+    fig = _acre_scatter(pts, "November soybean ÷ December corn futures, average Jan 1 to Mar 1 of the planting year",
+                        "new-crop futures ratio", cur)
+    data = pts.merge(f.reset_index(), on="year", how="left").rename(columns={"y": "soy_corn_acre_ratio", "x": "futures_ratio"})
+    return fig, data.drop(columns=["soy_corn_ratio"], errors="ignore")
+
+
+def chart_nearby(ctx):
+    d = ctx.get("near")
+    if d is None or d.empty:
+        return None
+    d = d.assign(date=pd.to_datetime(d.date))
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08)
+    for i, (crop, key) in enumerate((("Corn", "CORN"), ("Soybeans", "SOYBEANS")), start=1):
+        s = d[d.crop == crop].sort_values("date")
+        fig.add_scatter(x=s.date, y=s.close, name=crop, line=dict(color=COLOR[key], width=2), showlegend=False,
+                        hovertemplate=f"{crop} %{{x|%b %d, %Y}}: %{{y:,.2f}}<extra></extra>", row=1, col=i)
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest"})
+    fig.update_yaxes(title_text="Cents per bushel", row=1, col=1)
+    return fig, d.assign(date=d.date.dt.date)
+
+
+WB_COLORS = {"Urea": "#f47230", "DAP": "#ee7fac", "TSP": "#008a17", "Potassium chloride (potash)": "#6a4ce2"}
+
+
+def chart_world_fertilizer(ctx):
+    d = ctx.get("wbfert")
+    if d is None or d.empty:
+        return None
+    d = d.assign(date=pd.to_datetime(d.month)).query("date >= '2019-01-01'")
+    fig = go.Figure()
+    for name, color in WB_COLORS.items():
+        s = d[d["product"] == name].sort_values("date")
+        if not s.empty:
+            fig.add_scatter(x=s.date, y=s.usd_per_mt, name=name, line=dict(color=color, width=2),
+                            hovertemplate=f"{name} %{{x|%b %Y}}: $%{{y:,.0f}}/mt<extra></extra>")
+    fig.add_vline(x=pd.Timestamp("2022-02-24").timestamp() * 1000, line=dict(color=GRAY, width=1.5, dash="dash"),
+                  annotation_text="Russia invades Ukraine, Feb 24, 2022", annotation_position="top right",
+                  annotation_font_size=11)
+    fig.update_layout(**LAYOUT, yaxis_title="US$ per metric ton")
+    return fig, d.drop(columns="date")
+
+
 # ---- MyMarketNews helpers: AMS report layouts are read defensively and logged by the fetcher.
 def _col(df, *names):
     low = {c.lower().replace(" ", "_"): c for c in df.columns}
@@ -758,7 +859,10 @@ def _date_col(df):
 
 def _value(df, word):
     """Mean of the avg column for `word` (price/basis), else the mean of its min and max columns."""
-    cols = [c for c in df.columns if word in c.lower()]
+    # Only the level columns: AMS also ships "<word> Min Change", "... Futures Month" and
+    # "... Direction", and averaging a day-over-day change into the level halves it and adds spikes.
+    skip = ("change", "direction", "month", "year_ago", "unit")
+    cols = [c for c in df.columns if word in c.lower() and not any(k in c.lower() for k in skip)]
     avg = [c for c in cols if "avg" in c.lower()]
     use = avg or [c for c in cols if "min" in c.lower() or "max" in c.lower()] or cols
     return df[use].apply(pd.to_numeric, errors="coerce").mean(axis=1)
@@ -860,26 +964,30 @@ def chart_feedstocks(ctx):
     return fig, d[d.feedstock.isin(FEED_COLORS)].drop(columns="date")
 
 
+def _vs_avg(fig, x_cur, y_cur, x_avg, y_avg, cur_name, color, unit, fmt):
+    """Current year against the average of the five years before it, styled like the export-pace chart."""
+    fig.add_scatter(x=x_avg, y=y_avg, name="Prior 5-yr avg", line=dict(color=GRAY, width=2),
+                    hovertemplate=f"Prior 5-yr avg %{{x}}: %{{y:{fmt}}} {unit}<extra></extra>")
+    fig.add_scatter(x=x_cur, y=y_cur, name=cur_name, line=dict(color=color, width=2.5),
+                    hovertemplate=f"{cur_name} %{{x}}: %{{y:{fmt}}} {unit}<extra></extra>")
+
+
 def chart_ethanol(ctx):
     e = ctx["eth"]
     if e is None:
         return None
     e = e.assign(date=pd.to_datetime(e.week_ending))
-    e["year"], e["week"] = e.date.dt.year, e.date.dt.isocalendar().week.astype(int)
-    cur = e.year.max()
+    e["marketYear"] = e.date.dt.year - (e.date.dt.month < 9)  # corn marketing year, Sep 1 to Aug 31
+    e["week"] = week_of_my(e.date, e.marketYear)
+    e = e[e.week <= 52]
+    cur = e.marketYear.max()
+    avg = e[e.marketYear.between(cur - 5, cur - 1)].groupby("week", as_index=False).thousand_bbl_per_day.mean()
+    c = e[e.marketYear == cur].sort_values("week")
     fig = go.Figure()
-    for y in range(cur - 4, cur + 1):
-        s = e[e.year == y].sort_values("week")
-        if s.empty:
-            continue
-        is_cur = y == cur
-        fig.add_scatter(x=s.week, y=s.thousand_bbl_per_day, showlegend=False,
-                        line=dict(color="#257de0" if is_cur else GRAY, width=2.5 if is_cur else 1.2),
-                        hovertemplate=f"{y} week %{{x}}: %{{y:,.0f}} thousand bbl/day<extra></extra>")
-        fig.add_annotation(x=s.week.iloc[-1], y=s.thousand_bbl_per_day.iloc[-1], text=str(y), showarrow=False,
-                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"))
-    fig.update_layout(**{**LAYOUT, "margin": dict(l=60, r=50, t=40, b=50)},
-                      yaxis_title="Fuel ethanol production, thousand barrels per day", xaxis_title="Week of year")
+    _vs_avg(fig, c.week, c.thousand_bbl_per_day, avg.week, avg.thousand_bbl_per_day, my_label(cur),
+            "#257de0", "thousand bbl/day", ",.0f")
+    fig.update_layout(**LAYOUT, yaxis_title="Fuel ethanol production, thousand barrels per day",
+                      xaxis_title="Week of corn marketing year (Sep 1 = week 1)")
     return fig, e.drop(columns="date")
 
 
@@ -893,20 +1001,13 @@ def chart_crush(ctx):
     m["pos"] = (m.mi - 9) % 12  # Sep = 0
     m["million_bu"] = m.tons * 2000 / 60 / 1e6  # short tons of 60-lb bushels
     cur = m.my.max()
-    fig = go.Figure()
     xt = [MONTHS[(8 + i) % 12].title() for i in range(12)]
-    for y in range(cur - 4, cur + 1):
-        s = m[m.my == y].sort_values("pos")
-        if s.empty:
-            continue
-        is_cur = y == cur
-        fig.add_scatter(x=[xt[p] for p in s.pos], y=s.million_bu, showlegend=False,
-                        line=dict(color=COLOR["SOYBEANS"] if is_cur else GRAY, width=2.5 if is_cur else 1.2),
-                        hovertemplate=f"{my_label(y)} %{{x}}: %{{y:.0f}} million bu<extra></extra>")
-        fig.add_annotation(x=xt[s.pos.iloc[-1]], y=s.million_bu.iloc[-1], text=my_label(y), showarrow=False,
-                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"))
-    fig.update_layout(**{**LAYOUT, "margin": dict(l=60, r=60, t=40, b=50)},
-                      yaxis_title="Soybeans crushed, million bushels per month",
+    avg = m[m.my.between(cur - 5, cur - 1)].groupby("pos", as_index=False).million_bu.mean()
+    s = m[m.my == cur].sort_values("pos")
+    fig = go.Figure()
+    _vs_avg(fig, [xt[p] for p in s.pos], s.million_bu, [xt[p] for p in avg.pos], avg.million_bu, my_label(cur),
+            COLOR["SOYBEANS"], "million bu", ".0f")
+    fig.update_layout(**LAYOUT, yaxis_title="Soybeans crushed, million bushels per month",
                       xaxis=dict(title="Month of marketing year", categoryorder="array", categoryarray=xt))
     return fig, m[["my", "year", "month", "tons", "million_bu"]].rename(columns={"my": "marketYear"})
 
@@ -1123,16 +1224,15 @@ CHARTS = [
               "season-average farm price. It moves with every WASDE and is left out of the fits, which use finished "
               "years only. When NASS publishes the final price for that year, it joins the round points and the "
               "diamond moves to the next marketing year. "
-              "The gray curves are re-estimated every time the data update, and each form was picked by "
-              "leave-one-out prediction error among a + b/STU, ln(price) = a + b/STU, a*STU^b, a + b*ln STU, a "
-              "straight line, a + b*exp(-c*STU), a shifted hyperbola and a broken-stick line. For corn, "
-              "ln(price) = a + b / STU won, and the three-parameter forms did no better out of sample; the marked "
-              "bend is the point of greatest curvature on the chart's scales, and twenty observations do not pin it "
-              "down precisely (a broken-stick fit puts the break anywhere from about 8% to 13% in bootstrap "
-              "resamples). For soybeans, price = a + b*ln STU won narrowly over a*STU^b and the shifted hyperbola, "
-              "but the fit is loose: stocks-to-use explains roughly a third of the variation in the soybean price, "
-              "against about two thirds for corn, because export demand from China and soybean oil demand for "
-              "biofuel move the soybean price at a given level of stocks. Prices are nominal, so the early years "
+              "The gray curves are re-estimated every time the data update. Both use price = a × STU^b with b "
+              "negative, fit in logs, so price rises without bound as stocks-to-use goes to zero and falls toward "
+              "zero, never below it, as stocks grow. Out of sample it predicts about as well as the best of a + b/STU, "
+              "ln(price) = a + b/STU, a + b ln STU, a straight line and three-parameter forms (leave-one-out error "
+              "within 2 cents a bushel). The marked corn bend is the point of greatest curvature on the chart's "
+              "scales, and twenty observations do not pin it down precisely. The soybean fit is loose: "
+              "stocks-to-use explains roughly a third of the variation in the soybean price, against about two "
+              "thirds for corn, because export demand from China and soybean oil demand for biofuel move the "
+              "soybean price at a given level of stocks. Prices are nominal, so the early years "
               "sit low partly because the general price level was lower.",
          series="PSD U.S. Ending Stocks / (Domestic Consumption + Exports) and NASS marketing-year average price for "
                 "finished years; for the current year, WASDE projected Ending Stocks / Use, Total and Avg. Farm Price.",
@@ -1189,6 +1289,21 @@ CHARTS = [
               "products, in dollars per ton, from USDA Market News' bi-weekly survey.",
          series="AMS Market News report 3195, Illinois Production Cost Report: average price by product.",
          cadence="Every other Thursday."),
+    dict(id="world-fertilizer", fn=chart_world_fertilizer, sources=["worldbank"], inputs=["worldbank_fertilizer"],
+         title="World fertilizer prices since 2019",
+         text="Monthly world prices for urea, DAP, TSP and potash from the World Bank's Pink Sheet, in U.S. dollars "
+              "per metric ton. These are export prices at major ports, not Illinois retail, but they cover the 2021-22 "
+              "run-up that the Illinois retail series above cannot: AMS's API holds prices for that report only from "
+              "April 2024. The dashed line marks Russia's invasion of Ukraine on February 24, 2022.",
+         series="World Bank Commodity Price Data (Pink Sheet), monthly averages, nominal US$/mt.",
+         cadence="Monthly, in the first days of the following month."),
+    dict(id="futures-nearby", fn=chart_nearby, sources=["barchart"], inputs=["barchart_nearby"],
+         title="Nearby corn and soybean futures, last 200 trading days",
+         text="Daily closing price of the front-month CBOT corn and soybean futures contracts over the last 200 "
+              "trading days, in cents per bushel. The series follows Barchart's nearby contract, so it steps to "
+              "the next contract at each expiration.",
+         series="Barchart getHistory, CBOT corn (ZC*0) and soybean (ZS*0) nearby futures, daily close.",
+         cadence="Every scheduled run."),
     dict(id="price-ratio", fn=chart_price_ratio, sources=["nass"], inputs=["nass_us_monthly_price"],
          title="Soybean to corn price ratio",
          text="The U.S. average price farmers received for soybeans divided by the price for corn, monthly. A high "
@@ -1197,12 +1312,38 @@ CHARTS = [
               "since 2000.",
          series="NASS monthly price received, soybeans and corn, $/bu.",
          cadence="Monthly, Agricultural Prices (3 PM ET, end of month)."),
+    dict(id="acres-mya", fn=chart_acres_mya, sources=["nass", "wasde"],
+         inputs=["nass_us_planted_acres", "nass_us_mya_price", "wasde_us_balance"],
+         title="Soybean to corn planted acres against last season's price ratio",
+         text="Each point is a planting year since 2000: soybean planted acres divided by corn planted acres "
+              "(vertical), against the ratio of the two crops' season-average prices received in the marketing "
+              "year that ended as farmers planted (horizontal). The orange diamond is the latest year. The dotted "
+              "line is USDA's current WASDE price projection for the marketing year now under way, the ratio "
+              "that will sit behind next spring's acres. The dashed line is a least-squares fit.",
+         series="NASS planted acres (corn for all purposes, soybeans); NASS marketing-year average price received; "
+                "WASDE projected season-average farm price.",
+         cadence="Planted acres: Acreage (June 30) and Crop Production; final in January. Prices: Agricultural "
+                 "Prices (end of month)."),
+    dict(id="acres-futures", fn=chart_acres_futures, sources=["nass", "barchart"],
+         inputs=["nass_us_planted_acres", "barchart_newcrop_futures"],
+         title="Soybean to corn planted acres against the winter new-crop futures ratio",
+         text="Each point is a planting year since 2000: soybean planted acres divided by corn planted acres "
+              "(vertical), against November soybean futures divided by December corn futures for that year, "
+              "averaged over daily closes from January 1 to March 1 (horizontal), the weeks when most acreage "
+              "decisions are made. The orange diamond is the latest year. The dotted line is the next planting "
+              "year's contracts: their average so far once January starts, or their latest close before then.",
+         series="Barchart getHistory, CBOT November soybeans (ZSX) and December corn (ZCZ), daily close; NASS "
+                "planted acres.",
+         cadence="Futures: every scheduled run. Planted acres: Acreage (June 30) and Crop Production."),
     dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
          title="Indiana cash basis: corn and soybeans",
-         text="The average basis, cash bid minus the nearby futures price, across the Indiana locations in USDA "
-              "Market News' daily Indiana Grain Bids report, in cents per bushel. A weaker (more negative) basis "
-              "means local buyers are paying less relative to futures.",
-         series="AMS Market News report 3463, Indiana Grain Bids: basis, averaged across reported locations each day.",
+         text="The average spot basis, cash bid minus the futures contract each bid is quoted against, across "
+              "the Indiana country-elevator regions in USDA Market News' Indiana Grain Bids report, in cents per "
+              "bushel. A weaker (more negative) basis means local buyers are paying less relative to futures. "
+              "The report was weekly (Tuesdays) until 2022 and daily since. Around contract rolls, mostly in "
+              "summer, some regions quote against the next contract, so the average can jump when the reference "
+              "month changes; strong old-crop soybean basis in the summers of 2021 to 2023 was real.",
+         series="AMS Market News report 3463, Indiana Grain Bids: midpoint of basis Min and basis Max, spot (current) country-elevator bids, averaged across regions each day.",
          cadence="Daily, business days."),
     dict(id="biofuel-feedstocks", fn=chart_feedstocks, sources=["eia"], inputs=["eia_biofuel_feedstocks"],
          title="Fats and oils used to make biofuels",
@@ -1215,14 +1356,16 @@ CHARTS = [
          cadence="Monthly, end of month, for the month two months earlier."),
     dict(id="ethanol", fn=chart_ethanol, sources=["eia"], inputs=["eia_weekly_ethanol"],
          title="U.S. fuel ethanol production, weekly",
-         text="Weekly fuel ethanol output, current year against the four before it. Ethanol takes roughly a third "
-              "of U.S. corn use, so the weekly pace is the most current read on corn grind.",
+         text="Weekly fuel ethanol output by week of the corn marketing year (September to August), the current "
+              "year against the average of the five marketing years before it, as in the export-pace chart. "
+              "Ethanol takes roughly a third of U.S. corn use, so the weekly pace is the most current read on corn grind.",
          series="EIA series W_EPOOXE_YOP_NUS_MBBLD: fuel ethanol production, thousand barrels per day.",
          cadence="Weekly, Wednesdays 10:30 AM ET."),
     dict(id="crush", fn=chart_crush, sources=["nass"], inputs=["nass_soybean_crush"],
          title="U.S. soybean crush, monthly",
-         text="Soybeans crushed each month, current marketing year against the four before it, in million bushels "
-              "(converted from short tons at 33.33 bushels per ton).",
+         text="Soybeans crushed each month of the soybean marketing year (September to August), the current year "
+              "against the average of the five marketing years before it, as in the export-pace chart. Million "
+              "bushels, converted from short tons at 33.33 bushels per ton.",
          series="NASS Fats and Oils: Oilseed Crushings, soybeans crushed (monthly, tons).",
          cadence="Monthly, about the first business day of the month."),
     dict(id="south-america-china", fn=chart_sa_china, sources=["psd"], inputs=["psd_country_balance"],
@@ -1264,7 +1407,7 @@ CHARTS = [
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price"]),
-    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "price-ratio", "basis"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "futures-nearby", "price-ratio", "acres-mya", "acres-futures", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
@@ -1422,6 +1565,8 @@ def main():
         "crush": load("nass_soybean_crush"), "land": load("nass_land_values"),
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
         "wasde": load("wasde_us_balance"),
+        "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
+        "near": load("barchart_nearby"), "wbfert": load("worldbank_fertilizer"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
         if ctx[k] is not None:

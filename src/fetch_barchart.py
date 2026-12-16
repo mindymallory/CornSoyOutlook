@@ -1,0 +1,138 @@
+"""Barchart OnDemand getHistory: daily settles of new-crop soybean and corn futures.
+
+API docs: https://www.barchart.com/ondemand/api/getHistory
+Secret:   BARCHART_API_KEY (optional: without it this script skips and the other charts still build)
+Contracts: November soybeans (ZSX) and December corn (ZCZ) of each planting year, the contracts that
+           price the crop farmers are deciding to plant. Barchart symbols use a two-digit year
+           (ZSX26 = November 2026); a year is accepted only when the returned bars fall in the window
+           asked for, so a symbol that maps to another decade cannot slip in.
+Window:   January 1 to March 1 of the planting year (the weeks before Prospective Plantings).
+Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
+          return nothing), the last 200 trading days, written to barchart_nearby.csv.
+Output:   one row per planting year with the window's average daily close of each contract, plus a
+          row for the next planting year holding the latest close, if its window has not started.
+"""
+from __future__ import annotations
+
+import time
+from datetime import date, timedelta
+
+import pandas as pd
+
+from common import HTTPError, get, optional_env, write_csv
+
+HOSTS = ["https://ondemand.websol.barchart.com", "https://marketdata.websol.barchart.com"]
+FIRST_YEAR = 2000
+_host = None
+
+
+def history(key: str, symbol: str, start: date, end: date) -> pd.DataFrame:
+    """Daily bars for one contract between two dates; empty when Barchart has none."""
+    global _host
+    params = {"apikey": key, "symbol": symbol, "type": "daily",
+              "startDate": start.strftime("%Y%m%d"), "endDate": end.strftime("%Y%m%d")}
+    errors = []
+    for host in ([_host] if _host else HOSTS):
+        try:
+            js = get(f"{host}/getHistory.json", params=params, tries=2).json()
+        except HTTPError as e:
+            errors.append(f"{host}: {str(e).split(' for ')[0]}")
+            continue
+        status = js.get("status", {})
+        if status.get("code") not in (200, 204):
+            errors.append(f"{host}: {status.get('code')} {status.get('message')}")
+            continue
+        _host = host
+        d = pd.DataFrame(js.get("results") or [])
+        if d.empty:
+            return d
+        d["date"] = pd.to_datetime(d["tradingDay"])
+        d["close"] = pd.to_numeric(d["close"], errors="coerce")
+        return d[["date", "close"]].dropna()
+    raise RuntimeError("; ".join(errors) or "no host answered")
+
+
+def window_avg(key, symbol, start, end):
+    d = history(key, symbol, start, end)
+    if d.empty:
+        return None
+    d = d[(d.date >= pd.Timestamp(start)) & (d.date <= pd.Timestamp(end))]
+    return (d.close.mean(), len(d), d.date.max()) if len(d) else None
+
+
+def nearby(key, today):
+    """Last 200 trading days of the front-month corn and soybean contracts."""
+    parts = []
+    for crop, root in (("Corn", "ZC"), ("Soybeans", "ZS")):
+        for sym in (f"{root}*0", f"{root}*1"):
+            try:
+                d = history(key, sym, today - timedelta(days=330), today)
+            except Exception as e:
+                print(f"::warning::Barchart {sym}: {e}")
+                continue
+            if not d.empty:
+                parts.append(d.sort_values("date").tail(200).assign(crop=crop, symbol=sym))
+                break
+    if not parts:
+        print("::warning::Barchart nearby: no bars for ZC*0, ZC*1, ZS*0 or ZS*1")
+        return
+    df = pd.concat(parts)
+    print(f"Barchart nearby: {df.groupby('crop').date.agg(['min', 'max', 'count']).to_string()}")
+    write_csv(df.assign(date=df.date.dt.date.astype(str))[["crop", "symbol", "date", "close"]],
+              "barchart_nearby", "Barchart OnDemand getHistory (CBOT nearby corn and soybean futures)")
+
+
+def main():
+    key = optional_env("BARCHART_API_KEY", "the futures charts")
+    if not key:
+        return
+    today = date.today()
+    nearby(key, today)
+    today = date.today()
+    rows, missing = [], []
+    for y in range(FIRST_YEAR, today.year + 2):
+        start, end = date(y, 1, 1), date(y, 3, 1)
+        if start > today:  # window not started: record the latest close instead
+            rows_now = {}
+            for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ")):
+                sym = f"{root}{y % 100:02d}"
+                try:
+                    d = history(key, sym, today - timedelta(days=20), today)
+                except Exception as e:
+                    print(f"::warning::Barchart {sym}: {e}")
+                    d = pd.DataFrame()
+                if not d.empty:
+                    rows_now[crop] = (sym, d.iloc[-1])
+            if len(rows_now) == 2:
+                (ss, s), (cs, c) = rows_now["soybeans"], rows_now["corn"]
+                rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=s.close, corn_close=c.close,
+                                 days=1, through=min(s.date, c.date).date().isoformat(), window="latest close"))
+            continue
+        got = {}
+        for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ")):
+            sym = f"{root}{y % 100:02d}"
+            try:
+                got[crop] = (sym, window_avg(key, sym, start, min(end, today)))
+            except Exception as e:
+                print(f"::warning::Barchart {sym}: {e}")
+                got[crop] = (sym, None)
+            time.sleep(0.3)
+        (ss, s), (cs, c) = got["soybeans"], got["corn"]
+        if s is None or c is None:
+            missing.append(str(y))
+            continue
+        rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=round(s[0], 4), corn_close=round(c[0], 4),
+                         days=min(s[1], c[1]), through=min(s[2], c[2]).date().isoformat(),
+                         window="Jan 1 to Mar 1" if end <= today else "Jan 1 to date"))
+    if missing:
+        print("Barchart: no bars in the Jan 1 to Mar 1 window for planting years", ", ".join(missing))
+    if not rows:
+        raise SystemExit("Barchart: no rows; see the messages above (key entitlement, host, symbols)")
+    df = pd.DataFrame(rows)
+    df["soy_corn_ratio"] = (df.soy_close / df.corn_close).round(4)
+    print(f"Barchart host: {_host}; years {df.year.min()} to {df.year.max()}; sample:\n{df.tail(4).to_string()}")
+    write_csv(df, "barchart_newcrop_futures", "Barchart OnDemand getHistory (CBOT November soybeans, December corn)")
+
+
+if __name__ == "__main__":
+    main()
