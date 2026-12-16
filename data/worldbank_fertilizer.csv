@@ -1,0 +1,573 @@
+month,product,usd_per_mt
+2015-01,DAP,440.3
+2015-02,DAP,444.1
+2015-03,DAP,428.8
+2015-04,DAP,409.0
+2015-05,DAP,413.6
+2015-06,DAP,421.4
+2015-07,DAP,431.5
+2015-08,DAP,434.6
+2015-09,DAP,428.0
+2015-10,DAP,423.8
+2015-11,DAP,383.9
+2015-12,DAP,340.6
+2016-01,DAP,327.1
+2016-02,DAP,326.0
+2016-03,DAP,338.1
+2016-04,DAP,330.5
+2016-05,DAP,313.5
+2016-06,DAP,306.6
+2016-07,DAP,305.2
+2016-08,DAP,318.1
+2016-09,DAP,320.0
+2016-10,DAP,310.0
+2016-11,DAP,298.0
+2016-12,DAP,296.6
+2017-01,DAP,308.0
+2017-02,DAP,326.0
+2017-03,DAP,325.6
+2017-04,DAP,313.1
+2017-05,DAP,309.3
+2017-06,DAP,310.3
+2017-07,DAP,313.8
+2017-08,DAP,320.8
+2017-09,DAP,325.9
+2017-10,DAP,322.4
+2017-11,DAP,344.0
+2017-12,DAP,357.3
+2018-01,DAP,360.4
+2018-02,DAP,370.0
+2018-03,DAP,378.0
+2018-04,DAP,384.8
+2018-05,DAP,384.4
+2018-06,DAP,391.6
+2018-07,DAP,400.8
+2018-08,DAP,409.0
+2018-09,DAP,421.6
+2018-10,DAP,420.8
+2018-11,DAP,410.2
+2018-12,DAP,389.7
+2019-01,DAP,382.1
+2019-02,DAP,357.4
+2019-03,DAP,335.0
+2019-04,DAP,323.8
+2019-05,DAP,313.4
+2019-06,DAP,314.9
+2019-07,DAP,307.5
+2019-08,DAP,292.9
+2019-09,DAP,285.8
+2019-10,DAP,277.4
+2019-11,DAP,248.0
+2019-12,DAP,238.2
+2020-01,DAP,264.9
+2020-02,DAP,279.4
+2020-03,DAP,276.2
+2020-04,DAP,282.0
+2020-05,DAP,263.0
+2020-06,DAP,273.0
+2020-07,DAP,305.1
+2020-08,DAP,341.9
+2020-09,DAP,358.4
+2020-10,DAP,357.1
+2020-11,DAP,359.6
+2020-12,DAP,388.5
+2021-01,DAP,421.3
+2021-02,DAP,528.9
+2021-03,DAP,534.1
+2021-04,DAP,543.4
+2021-05,DAP,574.6
+2021-06,DAP,604.8
+2021-07,DAP,613.0
+2021-08,DAP,603.1
+2021-09,DAP,643.8
+2021-10,DAP,672.9
+2021-11,DAP,726.7
+2021-12,DAP,745.0
+2022-01,DAP,699.4
+2022-02,DAP,747.1
+2022-03,DAP,938.1
+2022-04,DAP,954.0
+2022-05,DAP,842.5
+2022-06,DAP,783.8
+2022-07,DAP,784.0
+2022-08,DAP,749.4
+2022-09,DAP,752.0
+2022-10,DAP,725.0
+2022-11,DAP,665.6
+2022-12,DAP,625.0
+2023-01,DAP,631.0
+2023-02,DAP,612.5
+2023-03,DAP,606.0
+2023-04,DAP,637.0
+2023-05,DAP,510.0
+2023-06,DAP,454.6
+2023-07,DAP,458.8
+2023-08,DAP,528.8
+2023-09,DAP,527.9
+2023-10,DAP,534.8
+2023-11,DAP,535.6
+2023-12,DAP,563.8
+2024-01,DAP,596.3
+2024-02,DAP,583.8
+2024-03,DAP,617.5
+2024-04,DAP,545.0
+2024-05,DAP,522.0
+2024-06,DAP,543.0
+2024-07,DAP,539.4
+2024-08,DAP,546.0
+2024-09,DAP,554.8
+2024-10,DAP,573.4
+2024-11,DAP,574.5
+2024-12,DAP,568.3
+2025-01,DAP,582.7
+2025-02,DAP,603.8
+2025-03,DAP,615.1
+2025-04,DAP,635.0
+2025-05,DAP,669.2
+2025-06,DAP,715.4
+2025-07,DAP,736.0
+2025-08,DAP,795.1
+2025-09,DAP,780.6
+2025-10,DAP,754.0
+2025-11,DAP,708.3
+2025-12,DAP,627.5
+2026-01,DAP,619.2
+2026-02,DAP,626.5
+2026-03,DAP,658.3
+2026-04,DAP,725.3
+2026-05,DAP,769.5
+2026-06,DAP,783.8
+2026-07,DAP,781.3
+2026-08,DAP,793.5
+2026-09,DAP,800.6
+2026-10,DAP,803.1
+2026-11,DAP,779.8
+2015-01,TSP,381.5
+2015-02,TSP,382.5
+2015-03,TSP,383.0
+2015-04,TSP,380.0
+2015-05,TSP,380.0
+2015-06,TSP,380.0
+2015-07,TSP,380.0
+2015-08,TSP,378.8
+2015-09,TSP,379.0
+2015-10,TSP,380.0
+2015-11,TSP,366.4
+2015-12,TSP,360.0
+2016-01,TSP,334.0
+2016-02,TSP,286.3
+2016-03,TSP,291.3
+2016-04,TSP,295.0
+2016-05,TSP,295.0
+2016-06,TSP,285.0
+2016-07,TSP,281.0
+2016-08,TSP,281.3
+2016-09,TSP,287.0
+2016-10,TSP,285.0
+2016-11,TSP,285.0
+2016-12,TSP,277.5
+2017-01,TSP,270.0
+2017-02,TSP,278.8
+2017-03,TSP,288.0
+2017-04,TSP,285.0
+2017-05,TSP,275.0
+2017-06,TSP,275.0
+2017-07,TSP,275.8
+2017-08,TSP,280.5
+2017-09,TSP,283.2
+2017-10,TSP,283.5
+2017-11,TSP,295.0
+2017-12,TSP,308.8
+2018-01,TSP,320.0
+2018-02,TSP,320.0
+2018-03,TSP,324.0
+2018-04,TSP,325.0
+2018-05,TSP,326.0
+2018-06,TSP,335.2
+2018-07,TSP,344.3
+2018-08,TSP,357.6
+2018-09,TSP,376.3
+2018-10,TSP,385.0
+2018-11,TSP,379.2
+2018-12,TSP,368.3
+2019-01,TSP,355.0
+2019-02,TSP,343.8
+2019-03,TSP,321.0
+2019-04,TSP,310.0
+2019-05,TSP,305.0
+2019-06,TSP,293.8
+2019-07,TSP,283.8
+2019-08,TSP,275.0
+2019-09,TSP,270.0
+2019-10,TSP,270.0
+2019-11,TSP,264.0
+2019-12,TSP,243.3
+2020-01,TSP,239.0
+2020-02,TSP,245.0
+2020-03,TSP,245.0
+2020-04,TSP,245.0
+2020-05,TSP,243.0
+2020-06,TSP,240.0
+2020-07,TSP,262.2
+2020-08,TSP,276.3
+2020-09,TSP,282.5
+2020-10,TSP,290.0
+2020-11,TSP,292.5
+2020-12,TSP,320.0
+2021-01,TSP,337.6
+2021-02,TSP,453.8
+2021-03,TSP,458.0
+2021-04,TSP,478.0
+2021-05,TSP,527.5
+2021-06,TSP,550.0
+2021-07,TSP,555.0
+2021-08,TSP,555.0
+2021-09,TSP,573.8
+2021-10,TSP,618.0
+2021-11,TSP,665.0
+2021-12,TSP,686.7
+2022-01,TSP,674.4
+2022-02,TSP,680.0
+2022-03,TSP,792.5
+2022-04,TSP,856.0
+2022-05,TSP,827.5
+2022-06,TSP,730.1
+2022-07,TSP,736.0
+2022-08,TSP,703.8
+2022-09,TSP,708.0
+2022-10,TSP,675.0
+2022-11,TSP,625.0
+2022-12,TSP,584.4
+2023-01,TSP,569.4
+2023-02,TSP,547.5
+2023-03,TSP,537.5
+2023-04,TSP,550.0
+2023-05,TSP,485.6
+2023-06,TSP,390.0
+2023-07,TSP,392.3
+2023-08,TSP,450.6
+2023-09,TSP,461.5
+2023-10,TSP,468.1
+2023-11,TSP,462.6
+2023-12,TSP,447.5
+2024-01,TSP,450.6
+2024-02,TSP,454.4
+2024-03,TSP,449.0
+2024-04,TSP,442.5
+2024-05,TSP,434.9
+2024-06,TSP,473.8
+2024-07,TSP,505.8
+2024-08,TSP,507.2
+2024-09,TSP,504.4
+2024-10,TSP,503.8
+2024-11,TSP,491.0
+2024-12,TSP,477.5
+2025-01,TSP,478.0
+2025-02,TSP,480.6
+2025-03,TSP,478.5
+2025-04,TSP,496.0
+2025-05,TSP,541.5
+2025-06,TSP,641.3
+2025-07,TSP,655.0
+2025-08,TSP,662.9
+2025-09,TSP,664.4
+2025-10,TSP,658.5
+2025-11,TSP,636.3
+2025-12,TSP,538.5
+2026-01,TSP,529.2
+2026-02,TSP,536.3
+2026-03,TSP,558.1
+2026-04,TSP,658.1
+2026-05,TSP,713.5
+2026-06,TSP,735.6
+2026-07,TSP,719.5
+2026-08,TSP,704.4
+2026-09,TSP,690.0
+2026-10,TSP,692.0
+2026-11,TSP,675.6
+2015-01,Urea,305.0
+2015-02,Urea,305.0
+2015-03,Urea,295.5
+2015-04,Urea,260.0
+2015-05,Urea,265.0
+2015-06,Urea,288.8
+2015-07,Urea,283.8
+2015-08,Urea,274.6
+2015-09,Urea,279.4
+2015-10,Urea,250.6
+2015-11,Urea,263.6
+2015-12,Urea,264.0
+2016-01,Urea,233.9
+2016-02,Urea,191.9
+2016-03,Urea,201.8
+2016-04,Urea,196.3
+2016-05,Urea,198.4
+2016-06,Urea,142.6
+2016-07,Urea,181.0
+2016-08,Urea,186.3
+2016-09,Urea,187.3
+2016-10,Urea,187.5
+2016-11,Urea,205.0
+2016-12,Urea,217.8
+2017-01,Urea,233.8
+2017-02,Urea,191.9
+2017-03,Urea,223.5
+2017-04,Urea,207.9
+2017-05,Urea,178.8
+2017-06,Urea,191.0
+2017-07,Urea,181.0
+2017-08,Urea,192.6
+2017-09,Urea,219.0
+2017-10,Urea,252.5
+2017-11,Urea,280.0
+2017-12,Urea,214.6
+2018-01,Urea,219.6
+2018-02,Urea,232.5
+2018-03,Urea,232.5
+2018-04,Urea,230.6
+2018-05,Urea,221.9
+2018-06,Urea,224.0
+2018-07,Urea,252.5
+2018-08,Urea,260.0
+2018-09,Urea,267.5
+2018-10,Urea,270.0
+2018-11,Urea,305.6
+2018-12,Urea,276.7
+2019-01,Urea,260.0
+2019-02,Urea,250.6
+2019-03,Urea,247.5
+2019-04,Urea,247.5
+2019-05,Urea,247.5
+2019-06,Urea,247.5
+2019-07,Urea,263.5
+2019-08,Urea,262.5
+2019-09,Urea,237.8
+2019-10,Urea,237.0
+2019-11,Urea,224.5
+2019-12,Urea,217.5
+2020-01,Urea,215.4
+2020-02,Urea,214.4
+2020-03,Urea,231.1
+2020-04,Urea,235.0
+2020-05,Urea,201.9
+2020-06,Urea,202.0
+2020-07,Urea,214.4
+2020-08,Urea,249.5
+2020-09,Urea,250.5
+2020-10,Urea,245.0
+2020-11,Urea,245.0
+2020-12,Urea,245.0
+2021-01,Urea,265.0
+2021-02,Urea,335.0
+2021-03,Urea,352.9
+2021-04,Urea,328.1
+2021-05,Urea,331.6
+2021-06,Urea,393.3
+2021-07,Urea,441.5
+2021-08,Urea,446.9
+2021-09,Urea,418.8
+2021-10,Urea,695.0
+2021-11,Urea,900.5
+2021-12,Urea,890.0
+2022-01,Urea,846.4
+2022-02,Urea,744.2
+2022-03,Urea,872.5
+2022-04,Urea,925.0
+2022-05,Urea,707.5
+2022-06,Urea,690.0
+2022-07,Urea,601.0
+2022-08,Urea,591.3
+2022-09,Urea,678.0
+2022-10,Urea,636.3
+2022-11,Urea,588.8
+2022-12,Urea,519.4
+2023-01,Urea,443.8
+2023-02,Urea,357.5
+2023-03,Urea,313.5
+2023-04,Urea,313.4
+2023-05,Urea,329.3
+2023-06,Urea,287.5
+2023-07,Urea,334.6
+2023-08,Urea,385.6
+2023-09,Urea,380.0
+2023-10,Urea,411.4
+2023-11,Urea,385.5
+2023-12,Urea,354.0
+2024-01,Urea,335.4
+2024-02,Urea,351.3
+2024-03,Urea,330.0
+2024-04,Urea,320.0
+2024-05,Urea,284.8
+2024-06,Urea,336.3
+2024-07,Urea,342.5
+2024-08,Urea,342.5
+2024-09,Urea,337.5
+2024-10,Urea,374.8
+2024-11,Urea,352.3
+2024-12,Urea,352.0
+2025-01,Urea,380.5
+2025-02,Urea,436.5
+2025-03,Urea,394.5
+2025-04,Urea,386.9
+2025-05,Urea,392.0
+2025-06,Urea,420.5
+2025-07,Urea,496.0
+2025-08,Urea,507.7
+2025-09,Urea,461.1
+2025-10,Urea,394.4
+2025-11,Urea,409.3
+2025-12,Urea,392.5
+2026-01,Urea,415.4
+2026-02,Urea,472.0
+2026-03,Urea,725.6
+2026-04,Urea,856.9
+2026-05,Urea,770.5
+2026-06,Urea,453.1
+2026-07,Urea,400.0
+2026-08,Urea,390.0
+2026-09,Urea,407.5
+2026-10,Urea,420.0
+2026-11,Urea,414.4
+2015-01,Potassium chloride (potash),279.5
+2015-02,Potassium chloride (potash),279.5
+2015-03,Potassium chloride (potash),283.4
+2015-04,Potassium chloride (potash),299.0
+2015-05,Potassium chloride (potash),300.9
+2015-06,Potassium chloride (potash),301.5
+2015-07,Potassium chloride (potash),301.5
+2015-08,Potassium chloride (potash),301.5
+2015-09,Potassium chloride (potash),301.5
+2015-10,Potassium chloride (potash),301.5
+2015-11,Potassium chloride (potash),301.5
+2015-12,Potassium chloride (potash),301.5
+2016-01,Potassium chloride (potash),301.5
+2016-02,Potassium chloride (potash),301.5
+2016-03,Potassium chloride (potash),301.5
+2016-04,Potassium chloride (potash),301.5
+2016-05,Potassium chloride (potash),301.5
+2016-06,Potassium chloride (potash),301.5
+2016-07,Potassium chloride (potash),282.5
+2016-08,Potassium chloride (potash),206.5
+2016-09,Potassium chloride (potash),206.5
+2016-10,Potassium chloride (potash),206.5
+2016-11,Potassium chloride (potash),206.5
+2016-12,Potassium chloride (potash),206.5
+2017-01,Potassium chloride (potash),206.5
+2017-02,Potassium chloride (potash),301.5
+2017-03,Potassium chloride (potash),206.5
+2017-04,Potassium chloride (potash),206.5
+2017-05,Potassium chloride (potash),206.5
+2017-06,Potassium chloride (potash),206.5
+2017-07,Potassium chloride (potash),207.3
+2017-08,Potassium chloride (potash),215.5
+2017-09,Potassium chloride (potash),215.5
+2017-10,Potassium chloride (potash),215.5
+2017-11,Potassium chloride (potash),215.5
+2017-12,Potassium chloride (potash),215.5
+2018-01,Potassium chloride (potash),215.5
+2018-02,Potassium chloride (potash),215.5
+2018-03,Potassium chloride (potash),215.5
+2018-04,Potassium chloride (potash),215.5
+2018-05,Potassium chloride (potash),215.5
+2018-06,Potassium chloride (potash),215.5
+2018-07,Potassium chloride (potash),215.5
+2018-08,Potassium chloride (potash),215.5
+2018-09,Potassium chloride (potash),215.5
+2018-10,Potassium chloride (potash),215.5
+2018-11,Potassium chloride (potash),215.5
+2018-12,Potassium chloride (potash),215.5
+2019-01,Potassium chloride (potash),215.5
+2019-02,Potassium chloride (potash),215.5
+2019-03,Potassium chloride (potash),245.5
+2019-04,Potassium chloride (potash),265.5
+2019-05,Potassium chloride (potash),265.5
+2019-06,Potassium chloride (potash),265.5
+2019-07,Potassium chloride (potash),265.5
+2019-08,Potassium chloride (potash),265.5
+2019-09,Potassium chloride (potash),265.5
+2019-10,Potassium chloride (potash),265.5
+2019-11,Potassium chloride (potash),265.5
+2019-12,Potassium chloride (potash),265.5
+2020-01,Potassium chloride (potash),268.7
+2020-02,Potassium chloride (potash),243.4
+2020-03,Potassium chloride (potash),235.0
+2020-04,Potassium chloride (potash),220.4
+2020-05,Potassium chloride (potash),222.2
+2020-06,Potassium chloride (potash),226.3
+2020-07,Potassium chloride (potash),237.5
+2020-08,Potassium chloride (potash),240.4
+2020-09,Potassium chloride (potash),247.8
+2020-10,Potassium chloride (potash),255.0
+2020-11,Potassium chloride (potash),250.0
+2020-12,Potassium chloride (potash),246.3
+2021-01,Potassium chloride (potash),255.5
+2021-02,Potassium chloride (potash),290.6
+2021-03,Potassium chloride (potash),320.9
+2021-04,Potassium chloride (potash),345.5
+2021-05,Potassium chloride (potash),378.1
+2021-06,Potassium chloride (potash),462.5
+2021-07,Potassium chloride (potash),633.0
+2021-08,Potassium chloride (potash),695.0
+2021-09,Potassium chloride (potash),736.3
+2021-10,Potassium chloride (potash),782.0
+2021-11,Potassium chloride (potash),806.9
+2021-12,Potassium chloride (potash),807.5
+2022-01,Potassium chloride (potash),785.6
+2022-02,Potassium chloride (potash),791.9
+2022-03,Potassium chloride (potash),977.5
+2022-04,Potassium chloride (potash),1202.0
+2022-05,Potassium chloride (potash),1170.0
+2022-06,Potassium chloride (potash),1101.9
+2022-07,Potassium chloride (potash),1013.0
+2022-08,Potassium chloride (potash),888.8
+2022-09,Potassium chloride (potash),731.0
+2022-10,Potassium chloride (potash),622.5
+2022-11,Potassium chloride (potash),563.1
+2022-12,Potassium chloride (potash),513.8
+2023-01,Potassium chloride (potash),508.8
+2023-02,Potassium chloride (potash),496.9
+2023-03,Potassium chloride (potash),453.0
+2023-04,Potassium chloride (potash),407.5
+2023-05,Potassium chloride (potash),372.5
+2023-06,Potassium chloride (potash),328.0
+2023-07,Potassium chloride (potash),341.3
+2023-08,Potassium chloride (potash),353.1
+2023-09,Potassium chloride (potash),352.0
+2023-10,Potassium chloride (potash),341.9
+2023-11,Potassium chloride (potash),331.9
+2023-12,Potassium chloride (potash),311.9
+2024-01,Potassium chloride (potash),296.3
+2024-02,Potassium chloride (potash),289.4
+2024-03,Potassium chloride (potash),300.5
+2024-04,Potassium chloride (potash),305.0
+2024-05,Potassium chloride (potash),307.0
+2024-06,Potassium chloride (potash),310.0
+2024-07,Potassium chloride (potash),300.6
+2024-08,Potassium chloride (potash),294.0
+2024-09,Potassium chloride (potash),286.9
+2024-10,Potassium chloride (potash),278.1
+2024-11,Potassium chloride (potash),281.0
+2024-12,Potassium chloride (potash),292.5
+2025-01,Potassium chloride (potash),302.0
+2025-02,Potassium chloride (potash),318.8
+2025-03,Potassium chloride (potash),336.3
+2025-04,Potassium chloride (potash),351.9
+2025-05,Potassium chloride (potash),362.5
+2025-06,Potassium chloride (potash),363.1
+2025-07,Potassium chloride (potash),362.5
+2025-08,Potassium chloride (potash),356.5
+2025-09,Potassium chloride (potash),352.5
+2025-10,Potassium chloride (potash),352.0
+2025-11,Potassium chloride (potash),353.8
+2025-12,Potassium chloride (potash),358.3
+2026-01,Potassium chloride (potash),366.0
+2026-02,Potassium chloride (potash),372.5
+2026-03,Potassium chloride (potash),380.6
+2026-04,Potassium chloride (potash),401.3
+2026-05,Potassium chloride (potash),405.0
+2026-06,Potassium chloride (potash),402.5
+2026-07,Potassium chloride (potash),396.5
+2026-08,Potassium chloride (potash),386.9
+2026-09,Potassium chloride (potash),367.5
+2026-10,Potassium chloride (potash),357.5
+2026-11,Potassium chloride (potash),354.3
