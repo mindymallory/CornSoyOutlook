@@ -1348,7 +1348,7 @@ def freshness(name, man, now):
             out["note"] = "A scheduled release does not always add a new period here, so no check for a missed one."
         elif checked and due["when"] <= checked:
             out["status"], out["badge"] = "late", "Newer release not found"
-            out["note"] = (f"USDA's schedule had a newer release on {et(due['when'], due.get('timed', True))}; "
+            out["note"] = (f"The release schedule had a newer release on {et(due['when'], due.get('timed', True))}; "
                            f"the last check, {et(checked)}, still found the data above.")
         elif due["when"] <= now:
             out["status"], out["badge"] = "pending", "Newer release out, not checked yet"
