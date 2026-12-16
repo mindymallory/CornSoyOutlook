@@ -8,7 +8,7 @@ from __future__ import annotations
 import html
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -845,6 +845,12 @@ def chart_feedstocks(ctx):
     if d is None:
         return None
     d = d.assign(date=pd.to_datetime(d.period))
+    # EIA's monthly series carry a few stray 2019 months, then nothing until 2021.
+    # Start the chart where the unbroken monthly run begins, so no line spans the gap.
+    months = pd.Series(sorted(d.date.unique()))
+    gaps = months[months.diff() > pd.Timedelta(days=45)]
+    if len(gaps):
+        d = d[d.date >= gaps.iloc[-1]]
     fig = go.Figure()
     for name, color in FEED_COLORS.items():
         s = d[d.feedstock == name].sort_values("date")
@@ -1292,6 +1298,9 @@ def et(t, timed=True) -> str:
     return f"{d}, {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'} ET"
 
 
+WEEKLY_NO_RELEASE_TIME = {"eia_weekly_ethanol"}
+
+
 def freshness(name, man, now):
     """Everything the page says about one dataset's vintage, as plain strings."""
     label, cal = fr.META.get(name, (name, None))
@@ -1324,6 +1333,12 @@ def freshness(name, man, now):
     # Was a newer release due? Count from the vintage's release (or, failing that, when we first saw it).
     out["status"], out["badge"], out["note"] = "info", "Schedule not dated", ""
     base = rel or first
+    if not rel and cal and name in WEEKLY_NO_RELEASE_TIME and e.get("latest_key"):
+        # EIA states no release time, and "first seen" can be days after the release (the
+        # first run after a key was added, say). Use the scheduled release that follows the
+        # latest week instead, so a missed newer release still shows.
+        wk = datetime.fromisoformat(e["latest_key"]).replace(tzinfo=fr.ET) + timedelta(days=1)
+        base = fr.next_release(cal, wk)["when"] or base
     if cal and base:
         due = fr.next_release(cal, base)
         if due["when"] is None:
