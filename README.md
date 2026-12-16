@@ -17,6 +17,8 @@ site at https://mindymallory.com/CornSoyOutlook/.
 | `src/fetch_ers_econ.py` | ERS Commodity Costs and Returns (history and forecasts) and Farm Income and Wealth Statistics (no key) |
 | `src/fetch_eia.py` | EIA: biofuel feedstock use and weekly fuel ethanol production (`EIA_API_KEY`, optional) |
 | `src/fetch_mmn.py` | AMS MyMarketNews: Illinois Production Cost Report (fertilizer) and Indiana Grain Bids (basis) (`MMN_API_KEY`, optional) |
+| `src/fetch_barchart.py` | Barchart OnDemand getHistory: nearby corn and soybean futures (200 trading days) and November soybean / December corn closes for the acreage scatter (`BARCHART_API_KEY`, optional) |
+| `src/fetch_worldbank.py` | World Bank Pink Sheet monthly world fertilizer prices since 2015 (no key) |
 | `src/fetch_fred.py` | Federal Reserve bank prime loan rate via FRED (no key) |
 | `src/freshness.py` | Release time, first-seen and next-release logic behind each chart's freshness box |
 | `src/build_site.py` | Interactive charts, descriptions, citations and CSV downloads into `site/` |
@@ -32,9 +34,10 @@ site at https://mindymallory.com/CornSoyOutlook/.
    - `EIA_API_KEY` (optional): free key from https://www.eia.gov/opendata/register.php, emailed to you
    - `MMN_API_KEY` (optional): log in at https://mymarketnews.ams.usda.gov/user/login with a USDA eAuth
      account (Register there if you have none), click your name, then "Show API key"
+   - `BARCHART_API_KEY` (optional): Barchart OnDemand key
 
    Without an optional key, that fetcher logs a warning and skips, and its charts show "Not fetched yet".
-   Both keys have been set since December 16, 2026.
+   All three optional keys have been set since December 16, 2026.
 2. Settings > Pages > Source: GitHub Actions.
 3. Actions > "Update data and publish charts" > Run workflow. The first run pulls full history
    (PSD from 1976, ESR from 2010, FGIS from 2010); later runs re-pull only recent years.
