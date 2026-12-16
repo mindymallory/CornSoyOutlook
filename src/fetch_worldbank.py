@@ -39,7 +39,7 @@ def main():
     url = xlsx_url()
     raw = pd.read_excel(io.BytesIO(get(url).content), sheet_name="Monthly Prices", header=None)
     hdr = next(i for i in range(min(15, len(raw))) if raw.iloc[i].astype(str).str.contains("Urea", case=False).any())
-    names = raw.iloc[hdr].astype(str).str.strip()
+    names = [str(n).strip() if pd.notna(n) else "" for n in raw.iloc[hdr]]
     body = raw.iloc[hdr + 1:]
     body = body[body.iloc[:, 0].astype(str).str.match(r"^\d{4}M\d{2}$")]
     print("World Bank columns:", [n for n in names if n and n != "nan"])
