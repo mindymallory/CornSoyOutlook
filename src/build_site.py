@@ -330,7 +330,8 @@ def chart_stu_price(ctx):
             else:
                 at = float(np.quantile(x, 0.8))
                 note, off = f"R² = {r2:.2f}", dict(ax=60, ay=-50)
-            g = np.linspace(x.min() - 0.5, x.max() + 0.5, 200)
+            # Draw the curve from near zero so the price-axis asymptote is visible; the y range is capped below.
+            g = np.geomspace(0.3, x.max() + 0.5, 400)
             fig.add_scatter(x=g, y=fit(g), mode="lines", line=dict(color=GRAY, width=2), name=name,
                             hovertemplate="Fitted: %{x:.1f}% → $%{y:.2f}/bu<extra></extra>", row=1, col=j)
             fig.add_annotation(x=at, y=float(fit(np.array([at]))[0]), text=note, showarrow=True, arrowhead=0,
@@ -355,6 +356,9 @@ def chart_stu_price(ctx):
             if fit is not None:
                 row["fitted_price"] = fit(row.stocks_to_use_pct)
             df = pd.concat([df, row])
+        top = max(float(np.nanmax(df.mya_price_usd_bu)), float(cur["price"]) if cur else 0.0)
+        fig.update_yaxes(range=[0, top * 1.35], row=1, col=j)
+        fig.update_xaxes(range=[0, float(np.nanmax(df.stocks_to_use_pct)) + 1], row=1, col=j)
         out.append(df.assign(crop=crop).reset_index(names="marketYear"))
     fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 500})
     fig.update_xaxes(title_text="U.S. ending stocks, % of total use")
