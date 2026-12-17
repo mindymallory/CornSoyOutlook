@@ -62,6 +62,21 @@ def costs_and_returns():
     f = f[f["Commodity"].isin(["Corn", "Soybeans"]) & (f["Region"] == "U.S. total")]
     write_csv(f, "ers_cost_forecasts", "USDA ERS, Cost-of-production forecasts for major U.S. field crops",
               release=file_or_page([header_time(resp)], html))
+    # Wheat, in its own file so the corn and soybean charts are unchanged: operating costs for the
+    # acreage model's expected-returns version.
+    try:
+        allf = pd.read_csv(io.BytesIO(resp.content), encoding_errors="replace")
+        wf = allf[allf["Commodity"].astype(str).str.strip().str.lower().eq("wheat") & (allf["Region"] == "U.S. total")]
+        wurl = link(html, r'href="([^"]*/media/\d+/wheat\.csv[^"]*)"', CAR_PAGE)
+        wresp = get(wurl)
+        wh = pd.read_csv(io.BytesIO(wresp.content), encoding_errors="replace")
+        wh = wh[wh["Region"] == "U.S. total"]
+        print(f"ERS wheat: history years {wh['Year'].min()} to {wh['Year'].max()}, forecast rows {len(wf)}")
+        write_csv(pd.concat([wh.assign(source="history"), wf.assign(source="forecast")]), "ers_wheat_costs",
+                  "USDA ERS, Commodity Costs and Returns and cost forecasts, wheat, U.S. total",
+                  release=file_or_page([header_time(wresp)], html))
+    except Exception as e:
+        print(f"::warning::ERS wheat costs: {e}")
 
 
 def file_or_page(stamps, html):

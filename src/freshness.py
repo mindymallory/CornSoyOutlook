@@ -46,6 +46,8 @@ META = {
     "wasde_us_balance": ("WASDE report tables", "wasde"),
     "nass_us_production": ("NASS production (annual)", "nass_crop_production_annual"),
     "nass_us_planted_acres": ("NASS planted acres", "nass_crop_production_annual"),
+    "nass_acreage_detail": ("NASS planted acres by estimate, wheat classes, yields", "nass_crop_production_annual"),
+    "ers_wheat_costs": ("ERS wheat costs and returns", "ers_costs_returns"),
     "worldbank_fertilizer": ("World Bank Pink Sheet fertilizer prices", None),
     "barchart_nearby": ("Barchart nearby futures (corn, soybeans)", None),
     "barchart_newcrop_futures": ("Barchart new-crop futures (Nov soybeans, Dec corn)", None),
