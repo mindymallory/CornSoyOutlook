@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+import plotly.io as pio
 from plotly.subplots import make_subplots
 
 from common import DATA, MANIFEST, ROOT
@@ -22,10 +23,30 @@ import freshness as fr
 SITE = ROOT / "site"
 (SITE / "data").mkdir(parents=True, exist_ok=True)
 
-# Two series (corn, soybeans) -> categorical slots 1 and 2 of the validated reference palette.
-COLOR = {"CORN": "#257de0", "SOYBEANS": "#f47230"}
-GRAY = "#8a8a8a"
+# ---- Site theme. One set of rules for every chart (the table CSS in site_template.html matches):
+#  * Color means the same thing everywhere. Crops own blue, orange and aqua (slots 1-3 of the validated
+#    reference palette, which pass every color-blindness check as a set).
+#  * Anything that is not a crop (costs, income, countries, indexes) draws from SERIES, which leaves out
+#    the crop hues so a blue line always means corn. One such series alone is violet.
+#  * Comparisons (averages, earlier years, fits, the world total) are gray; reference lines lighter gray.
+#  * A projection is the series' own color, dotted; the latest value a filled diamond with a dark
+#    outline; a projected point an open diamond.
+#  * Fertilizer products need eight colors, so they use the full reference order in fixed slots.
+INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+COLOR = {"CORN": "#257de0", "SOYBEANS": "#f47230", "WHEAT": "#00b894"}
+VIOLET, GREEN, MAGENTA, YELLOW, RED = "#6a4ce2", "#008a17", "#ee7fac", "#f2a600", "#ec4647"
+SERIES = [VIOLET, GREEN, MAGENTA, YELLOW]            # non-crop categories, in this order
+ACCENT = VIOLET                                      # a single non-crop series
+GRAY, LIGHT = "#8a8a8a", "#b5b5b5"                   # comparison series; reference lines
+COUNTRY = {"US": VIOLET, "BR": GREEN, "AR": MAGENTA, "UP": YELLOW}
 LABEL = {"CORN": "Corn", "SOYBEANS": "Soybeans"}
+DIAMOND = dict(symbol="diamond", size=14, line=dict(color=INK, width=1.5))
+
+
+def tint(hexcolor, alpha):
+    """A hex color at the given opacity (area fills use the series hue, lightened)."""
+    h = hexcolor.lstrip("#")
+    return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
 CITE = {
     "nass": ("U.S. Department of Agriculture, National Agricultural Statistics Service. Quick Stats database: "
@@ -61,8 +82,22 @@ CITE = {
              "https://fgisonline.ams.usda.gov/ExportGrainReport/"),
 }
 
+_ax = dict(showline=True, linecolor=AXIS, linewidth=1, ticks="outside", tickcolor=AXIS, ticklen=4,
+           tickfont=dict(color=INK2, size=12), title=dict(font=dict(color=INK2, size=13)), zeroline=False,
+           automargin=True)
+pio.templates["outlook"] = go.layout.Template(
+    layout=dict(
+        font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif", size=13, color=INK),
+        paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", colorway=SERIES,
+        xaxis=dict(**_ax, showgrid=False), yaxis=dict(**_ax, showgrid=True, gridcolor=GRID, gridwidth=1),
+        legend=dict(font=dict(color=INK2, size=12), bgcolor="rgba(255,255,255,0)"),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor=AXIS, font=dict(color=INK, size=12)),
+        annotationdefaults=dict(font=dict(color=INK2, size=12)),
+    ),
+    data=dict(scatter=[go.Scatter(line=dict(width=2), marker=dict(size=8))]),
+)
 LAYOUT = dict(
-    template="simple_white", hovermode="x unified", height=420,
+    template="outlook", hovermode="x unified", height=420,
     # Legend below the plot: above it, a horizontal legend covers the panel titles ("Corn", "Soybeans").
     margin=dict(l=60, r=20, t=50, b=50),
     legend=dict(orientation="h", x=0, xanchor="left", y=-0.2, yanchor="top"),
@@ -128,7 +163,7 @@ def chart_brazil(ctx):
         y, v = s.index[-1], s.values[-1]
         fig.add_scatter(x=[y], y=[v], mode="markers+text", text=[f"{my_label(y)} proj. {v:.0f}"],
                         textposition="middle right", showlegend=False, hoverinfo="skip",
-                        marker=dict(size=14, symbol="diamond", color=COLOR[crop], line=dict(color="#1f1f1f", width=1.5)))
+                        marker=dict(**DIAMOND, color=COLOR[crop]))
         rows.append(s.rename(crop))
     fig.update_layout(**LAYOUT, yaxis_title="Million metric tons",
                       xaxis_title="Marketing year starting (2026 = 2026/27, harvested in Brazil in early 2027)")
@@ -143,20 +178,19 @@ def chart_exporters(ctx):
     fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn exports", "Soybean exports"), horizontal_spacing=0.08)
     # Color follows the country in both panels (reference palette slots in fixed order), so a
     # country keeps its color whatever its rank. Exporters outside this list fall into "Rest of world".
-    country_color = {"US": "#257de0", "BR": "#f47230", "AR": "#00b894", "UP": "#f2a600", "RS": "#ee7fac",
-                     "PA": "#008a17", "CA": "#6a4ce2"}
+    country_color = COUNTRY
     out, shown = [], set()
     for j, crop in enumerate(("CORN", "SOYBEANS"), start=1):
         d = psd[(psd.crop == crop) & (psd.attribute == "Exports") & (psd.marketYear >= 1990)]
         latest = d.marketYear.max()
-        top = [c for c in d[d.marketYear == latest].nlargest(5, "value").countryCode if c in country_color]
+        top = [c for c in d[d.marketYear == latest].nlargest(6, "value").countryCode if c in country_color]
         top = sorted(top, key=list(country_color).index)  # same stacking order in both panels, U.S. at the bottom
         piv = d.pivot_table(index="marketYear", columns="countryCode", values="value", aggfunc="sum").fillna(0) / 1000
         piv["Rest of world"] = piv.drop(columns=top).sum(axis=1)
         names = dict(zip(d.countryCode, d.country))
         for c in top + ["Rest of world"]:
             fig.add_scatter(x=piv.index, y=piv[c], stackgroup=crop, name=names.get(c, c),
-                            line=dict(width=0.5, color=country_color.get(c, GRAY)),
+                            line=dict(width=1, color="#ffffff"), fillcolor=tint(country_color.get(c, GRAY), 0.75),
                             legendgroup=c, showlegend=c not in shown, row=1, col=j)
             shown.add(c)
         out.append(piv[top + ["Rest of world"]].rename(columns=names).assign(crop=crop).reset_index())
@@ -217,11 +251,11 @@ def chart_use_shares(ctx):
         second = ("FSI Consumption", "Food, seed and industrial (incl. ethanol)") if crop == "CORN" else ("Crush", "Crush")
         s2 = psd_attr(psd, crop, second[0])
         df = pd.DataFrame({"exports_share": 100 * exp / total, "domestic_share": 100 * s2 / total}).dropna()
-        fig.add_scatter(x=df.index, y=df.exports_share, name="Exports", line=dict(color="#257de0", width=2),
+        fig.add_scatter(x=df.index, y=df.exports_share, name="Exports", line=dict(color=VIOLET, width=2),
                         legendgroup="x", showlegend=j == 1, row=1, col=j)
         fig.add_scatter(x=df.index, y=df.domestic_share,
                         name="Domestic processing (corn: food, seed and industrial, incl. ethanol; soybeans: crush)",
-                        line=dict(color="#f47230", width=2), legendgroup="d", showlegend=j == 1, row=1, col=j)
+                        line=dict(color=GREEN, width=2), legendgroup="d", showlegend=j == 1, row=1, col=j)
         out.append(df.assign(crop=crop).reset_index())
     fig.update_layout(**{**LAYOUT, "height": 440})
     fig.update_yaxes(title_text="% of total use", row=1, col=1)
@@ -236,8 +270,8 @@ def chart_stocks_to_use(ctx):
     out = []
     for j, crop in enumerate(("CORN", "SOYBEANS"), start=1):
         rows = {}
-        for key, label, color in (("WORLD", "World", GRAY), ("WORLD_EX_CN", "World excluding China", "#257de0"),
-                                  ("US", "United States", "#00b894")):
+        for key, label, color in (("WORLD", "World", GRAY), ("WORLD_EX_CN", "World excluding China", GREEN),
+                                  ("US", "United States", COUNTRY["US"])):
             es = psd_attr(psd, crop, "Ending Stocks", key)
             use = psd_attr(psd, crop, "Domestic Consumption", key)
             if key == "US":
@@ -347,8 +381,7 @@ def chart_stu_price(ctx):
         if cur and cur["year"] not in df.index:
             mm = cur["report"].split()[0]
             fig.add_scatter(x=[cur["stu"]], y=[cur["price"]], mode="markers",
-                            marker=dict(size=16, symbol="diamond", color=COLOR[crop],
-                                        line=dict(color="#1f1f1f", width=2)),
+                            marker=dict(**{**DIAMOND, "size": 16}, color=COLOR[crop]),
                             name="Current marketing year, latest WASDE projection",
                             hovertemplate=(f"{cur['label']} projected ({cur['report']} WASDE): "
                                            "%{x:.1f}% stocks-to-use, $%{y:.2f}/bu<extra></extra>"),
@@ -376,7 +409,7 @@ BU_PER_1000T = {"CORN": 39.3679 / 1000, "SOYBEANS": 36.7437 / 1000}  # 1,000 t -
 BUAC_PER_TH = {"CORN": 15.9316, "SOYBEANS": 14.8698}                 # t/ha -> bu/acre
 ACRES_PER_1000HA = 2.471054 / 1000                                     # 1,000 ha -> million acres
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-EXPORTS_C, DOMPROC_C, FEED_C, OTHER_C = "#257de0", "#f47230", "#00b894", GRAY
+EXPORTS_C, DOMPROC_C, FEED_C, OTHER_C = VIOLET, GREEN, YELLOW, GRAY
 
 
 def my_label(y):
@@ -425,9 +458,9 @@ def chart_balance_sheet(ctx):
                                                      else f"{v:,.0f}")
         cells = [[it for _, it in t.index]] + [[fmt(it, v) for (_, it), v in t[c].items()] for c in t.columns]
         fig.add_trace(go.Table(header=dict(values=["Item"] + list(t.columns), align=["left", "right"],
-                                           fill_color="#f0efec", font=dict(size=12)),
-                               cells=dict(values=cells, align=["left", "right"], height=24, font=dict(size=12),
-                                          fill_color="white"),
+                                           fill_color="#f4f4f4", font=dict(size=12, color=INK)),
+                               cells=dict(values=cells, align=["left", "right"], height=24, font=dict(size=12, color=INK),
+                                          fill_color="white", line_color=GRID), 
                                columnwidth=[2.6, 1, 1, 1]), row=1, col=j)
     fig.update_layout(**{**LAYOUT, "height": 480, "margin": dict(l=10, r=10, t=50, b=10)})
     return fig, df.drop(columns="order")
@@ -633,11 +666,11 @@ def chart_returns(ctx):
     for j, crop in enumerate(("Corn", "Soybeans"), start=1):
         op = car_item(car, crop, "Value of production less operating costs")
         tot = car_item(car, crop, "Value of production less total costs listed")
-        fig.add_scatter(x=op.index, y=op.values, name="Over operating costs", line=dict(color="#257de0", width=2),
+        fig.add_scatter(x=op.index, y=op.values, name="Over operating costs", line=dict(color=VIOLET, width=2),
                         legendgroup="op", showlegend=j == 1, row=1, col=j)
         fig.add_scatter(x=tot.index, y=tot.values, name="Over total costs (incl. land, labor, machinery, overhead)",
-                        line=dict(color="#f47230", width=2), legendgroup="tot", showlegend=j == 1, row=1, col=j)
-        fig.add_hline(y=0, line=dict(color="#b5b5b5", width=1), row=1, col=j)
+                        line=dict(color=GREEN, width=2), legendgroup="tot", showlegend=j == 1, row=1, col=j)
+        fig.add_hline(y=0, line=dict(color=LIGHT, width=1), row=1, col=j)
         out.append(pd.DataFrame({"over_operating": op, "over_total_costs": tot}).assign(crop=crop).reset_index(names="year"))
     fig.update_layout(**{**LAYOUT, "height": 440})
     fig.update_yaxes(title_text="$ per planted acre, nominal", row=1, col=1)
@@ -657,18 +690,18 @@ def chart_breakeven(ctx):
         op = car_item(car, crop, "Total, operating costs") / yld
         show = j == 1
         fig.add_scatter(x=price.index, y=price.values, name="Harvest-time price received",
-                        line=dict(color="#191919", width=2.5), legendgroup="p", showlegend=show, row=1, col=j)
+                        line=dict(color=INK, width=2.5), legendgroup="p", showlegend=show, row=1, col=j)
         fig.add_scatter(x=tot.index, y=tot.values, name="Total costs per bushel (break-even)",
-                        line=dict(color="#f47230", width=2), legendgroup="t", showlegend=show, row=1, col=j)
+                        line=dict(color=GREEN, width=2), legendgroup="t", showlegend=show, row=1, col=j)
         fig.add_scatter(x=op.index, y=op.values, name="Operating costs per bushel",
-                        line=dict(color="#257de0", width=2), legendgroup="o", showlegend=show, row=1, col=j)
+                        line=dict(color=VIOLET, width=2), legendgroup="o", showlegend=show, row=1, col=j)
         d = pd.DataFrame({"harvest_price": price, "total_cost_per_bu": tot, "operating_cost_per_bu": op,
                           "yield_bu_per_planted_acre": yld}).assign(crop=crop)
         if fc is not None:
             # Forecast years carry no yield; divide by the 2021-latest average yield and say so.
             f = fc[(fc.Commodity == crop)]
             avg_y = yld.loc[yld.index.max() - 4:].mean()
-            for item, col, color in (("Total, costs listed", "t", "#f47230"), ("Total, operating costs", "o", "#257de0")):
+            for item, col, color in (("Total, costs listed", "t", GREEN), ("Total, operating costs", "o", VIOLET)):
                 v = f[f.Item == item].assign(y=lambda x: x.Year.astype(str).str[:4].astype(int))
                 if v.empty:
                     continue
@@ -690,8 +723,8 @@ def chart_cost_components(ctx):
     car, fc = ctx["car"], ctx["car_fc"]
     if car is None:
         return None
-    items = [("Fertilizer", "#f47230"), ("Seed", "#00b894"), ("Chemicals", "#6a4ce2"),
-             ("Total, operating costs", "#257de0")]
+    items = [("Fertilizer", VIOLET), ("Seed", GREEN), ("Chemicals", MAGENTA),
+             ("Total, operating costs", INK)]
     fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08, shared_yaxes=True)
     out = []
     for j, crop in enumerate(("Corn", "Soybeans"), start=1):
@@ -730,7 +763,7 @@ def chart_price_ratio(ctx):
     r = (s / c).dropna().sort_index()
     avg = r.mean()
     fig = go.Figure()
-    fig.add_scatter(x=r.index, y=r.values, name="Soybean price / corn price", line=dict(color="#6a4ce2", width=2),
+    fig.add_scatter(x=r.index, y=r.values, name="Soybean price / corn price", line=dict(color=ACCENT, width=2),
                     hovertemplate="%{x|%b %Y}: %{y:.2f}<extra></extra>")
     fig.add_hline(y=avg, line=dict(color=GRAY, width=1.5, dash="dash"),
                   annotation_text=f"Average since {r.index.min():%Y}: {avg:.2f}", annotation_position="top left")
@@ -756,12 +789,12 @@ def _acre_scatter(pts, xtitle, hover_x, current=None):
     old, new = pts[pts.year < latest], pts[pts.year == latest]
     fig = go.Figure()
     fig.add_scatter(x=old.x, y=old.y, mode="markers+text", text=old.year.astype(str), textposition="top center",
-                    textfont=dict(size=10, color="#555"), marker=dict(size=9, color="#6a4ce2", line=dict(color="white", width=1)),
+                    textfont=dict(size=10, color=INK2), marker=dict(size=9, color=ACCENT, line=dict(color="white", width=1)),
                     name="Planting year", customdata=old.year,
                     hovertemplate=f"%{{customdata}}: {hover_x} %{{x:.2f}}, acre ratio %{{y:.2f}}<extra></extra>")
     fig.add_scatter(x=new.x, y=new.y, mode="markers+text", text=new.year.astype(str), textposition="top center",
                     textfont=dict(size=12, color="#222"),
-                    marker=dict(size=16, symbol="diamond", color="#f47230", line=dict(color="#222", width=1.5)),
+                    marker=dict(**{**DIAMOND, "size": 16}, color=ACCENT),
                     name=f"Latest year ({latest})", customdata=new.year,
                     hovertemplate=f"%{{customdata}}: {hover_x} %{{x:.2f}}, acre ratio %{{y:.2f}}<extra></extra>")
     if len(pts) >= 5:  # least-squares line, to read the slope; no forecast is drawn from it
@@ -773,10 +806,10 @@ def _acre_scatter(pts, xtitle, hover_x, current=None):
     if current and len(current) > 2 and current[2] is not None:  # projected point: x and the acreage forecast
         fig.add_scatter(x=[current[0]], y=[current[2]], mode="markers+text", text=[current[3]],
                         textposition="bottom center", textfont=dict(size=12, color="#222"),
-                        marker=dict(size=16, symbol="diamond-open", color="#257de0", line=dict(width=3)),
+                        marker=dict(size=16, symbol="diamond-open", color=ACCENT, line=dict(width=3)),
                         name=current[1], hovertemplate=f"{current[1]}<br>acre ratio %{{y:.2f}}<extra></extra>")
     elif current:
-        fig.add_vline(x=current[0], line=dict(color="#f47230", width=1.5, dash="dot"),
+        fig.add_vline(x=current[0], line=dict(color=GRAY, width=1.5, dash="dot"),
                       annotation_text=current[1], annotation_position="bottom right", annotation_font_size=11)
     fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 480}, xaxis_title=xtitle,
                       yaxis_title="Soybean ÷ corn planted acres")
@@ -1049,13 +1082,16 @@ def chart_heating_oil(ctx):
         return None
     d = d.assign(date=pd.to_datetime(d.date)).sort_values("date")
     fig = go.Figure()
-    fig.add_scatter(x=d.date, y=d.close, name="Heating oil", line=dict(color="#6a4ce2", width=2), showlegend=False,
+    fig.add_scatter(x=d.date, y=d.close, name="Heating oil", line=dict(color=ACCENT, width=2), showlegend=False,
                     hovertemplate="Heating oil %{x|%b %d, %Y}: $%{y:,.3f}/gal<extra></extra>")
     fig.update_layout(**{**LAYOUT, "hovermode": "closest"}, yaxis_title="Dollars per gallon")
     return fig, d.assign(date=d.date.dt.date)
 
 
-WB_COLORS = {"Urea": "#f47230", "DAP": "#ee7fac", "TSP": "#008a17", "Potassium chloride (potash)": "#6a4ce2"}
+FERT_COLOR = {"Anhydrous ammonia": "#257de0", "Urea": "#f47230", "UAN 28%": "#00b894", "UAN 32%": "#f2a600",
+              "DAP": "#ee7fac", "MAP": "#008a17", "Potash": "#6a4ce2", "TSP": "#ec4647"}
+WB_COLORS = {"Urea": FERT_COLOR["Urea"], "DAP": FERT_COLOR["DAP"], "TSP": FERT_COLOR["TSP"],
+             "Potassium chloride (potash)": FERT_COLOR["Potash"]}
 
 
 def chart_world_fertilizer(ctx):
@@ -1164,13 +1200,13 @@ def chart_basis(ctx):
         out.append(s.rename("basis_cents").reset_index().assign(crop=crop))
     if not out:
         return None
-    fig.add_hline(y=0, line=dict(color="#b5b5b5", width=1))
+    fig.add_hline(y=0, line=dict(color=LIGHT, width=1))
     fig.update_layout(**LAYOUT, yaxis_title="Basis, cents per bushel")
     return fig, pd.concat(out)
 
 
-FEED_COLORS = {"Soybean oil": "#f47230", "Corn oil": "#257de0", "Canola oil": "#f2a600", "Tallow": "#6a4ce2",
-               "Yellow grease (incl. used cooking oil)": "#00b894"}
+FEED_COLORS = {"Soybean oil": COLOR["SOYBEANS"], "Corn oil": COLOR["CORN"], "Canola oil": YELLOW, "Tallow": VIOLET,
+               "Yellow grease (incl. used cooking oil)": GREEN}  # oils from a crop wear that crop's color
 
 
 def chart_feedstocks(ctx):
@@ -1214,7 +1250,7 @@ def chart_ethanol(ctx):
     c = e[e.marketYear == cur].sort_values("week")
     fig = go.Figure()
     _vs_avg(fig, c.week, c.thousand_bbl_per_day, avg.week, avg.thousand_bbl_per_day, my_label(cur),
-            "#257de0", "thousand bbl/day", ",.0f")
+            COLOR["CORN"], "thousand bbl/day", ",.0f")
     fig.update_layout(**LAYOUT, yaxis_title="Fuel ethanol production, thousand barrels per day",
                       xaxis_title="Week of corn marketing year (Sep 1 = week 1)")
     return fig, e.drop(columns="date")
@@ -1245,11 +1281,11 @@ def chart_sa_china(ctx):
     psd = ctx["psd"]
     if psd is None:
         return None
-    lines = [("Brazil production", "Production", "BR", "#f47230", "solid"),
-             ("Brazil exports", "Exports", "BR", "#f47230", "dot"),
-             ("Argentina production", "Production", "AR", "#00b894", "solid"),
-             ("U.S. exports", "Exports", "US", "#257de0", "dot"),
-             ("China imports", "Imports", "CH", "#6a4ce2", "solid")]
+    lines = [("Brazil production", "Production", "BR", COUNTRY["BR"], "solid"),
+             ("Brazil exports", "Exports", "BR", COUNTRY["BR"], "dot"),
+             ("Argentina production", "Production", "AR", COUNTRY["AR"], "solid"),
+             ("U.S. exports", "Exports", "US", COUNTRY["US"], "dot"),
+             ("China imports", "Imports", "CH", INK, "solid")]
     fig, rows = go.Figure(), {}
     for name, attr, cc, color, dash in lines:
         s = (psd_attr(psd, "SOYBEANS", attr, cc) / 1000).loc[2000:]
@@ -1284,7 +1320,7 @@ def chart_china_soy(ctx):
                         line=dict(color=COLOR["SOYBEANS"] if is_cur else GRAY, width=2.5 if is_cur else 1.2),
                         hovertemplate=f"{my_label(my)} week %{{x}}: %{{y:.1f}} mmt<extra></extra>", row=1, col=1)
         fig.add_annotation(x=d.week.iloc[-1], y=d.commit_mmt.iloc[-1], text=my_label(my), showarrow=False,
-                           xanchor="left", xshift=4, font=dict(size=11, color="#191919" if is_cur else "#666666"),
+                           xanchor="left", xshift=4, font=dict(size=11, color=INK if is_cur else INK2),
                            row=1, col=1)
     # Right: weekly net sales for the current and next marketing year, summed by calendar year. A week
     # reported under two ESR marketing years is taken from the earlier one, which already holds next-year sales.
@@ -1307,8 +1343,8 @@ def chart_china_soy(ctx):
                         customdata=d.date.dt.strftime("%b %d"), row=1, col=2)
         fig.add_annotation(x=d.date.dt.strftime("2000-%m-%d").iloc[-1], y=d.cum_mmt.iloc[-1], text=str(y),
                            showarrow=False, xanchor="left", xshift=4,
-                           font=dict(size=11, color="#191919" if is_cur else "#666666"), row=1, col=2)
-    fig.add_hline(y=CHINA_COMMITMENT_MMT, line=dict(color="#191919", width=1.2, dash="dash"),
+                           font=dict(size=11, color=INK if is_cur else INK2), row=1, col=2)
+    fig.add_hline(y=CHINA_COMMITMENT_MMT, line=dict(color=GRAY, width=1.2, dash="dash"),
                   annotation_text=f"Commitment: {CHINA_COMMITMENT_MMT} mmt a year, 2026–2028",
                   annotation_position="top left", row=1, col=2)
     fig.update_layout(**{**LAYOUT, "height": 460, "margin": dict(l=60, r=50, t=50, b=50)})
@@ -1324,7 +1360,7 @@ def chart_farm_income(ctx):
     f = ctx["fiw"]
     if f is None:
         return None
-    colors = {"Net farm income": "#257de0", "Net cash farm income": "#00b894", "Government payments": "#f47230"}
+    colors = {"Net farm income": VIOLET, "Net cash farm income": GREEN, "Government payments": MAGENTA}
     fig, rows = go.Figure(), []
     for v, color in colors.items():
         s = f[(f.variable == v) & (f.year >= 2000)].set_index("year")["thousand_usd"].sort_index() / 1e6
@@ -1334,7 +1370,7 @@ def chart_farm_income(ctx):
                         hovertemplate=f"{v} %{{x}}: $%{{y:.1f}} billion<extra></extra>")
         rows.append(s.rename("billion_usd").reset_index().assign(variable=v))
     last = int(f.year.max())
-    fig.add_vrect(x0=last - 0.5, x1=last + 0.5, fillcolor="#f0efec", line_width=0,
+    fig.add_vrect(x0=last - 0.5, x1=last + 0.5, fillcolor="#f4f4f4", line_width=0,
                   annotation_text="Forecast", annotation_position="top left")
     fig.update_layout(**LAYOUT, yaxis_title="Billion dollars, nominal")
     return fig, pd.concat(rows)
@@ -1346,7 +1382,7 @@ def chart_land(ctx):
         return None
     fig = make_subplots(rows=1, cols=2, subplot_titles=("Cropland value", "Cropland cash rent"), horizontal_spacing=0.1)
     for j, series in enumerate(("Cropland value", "Cropland cash rent"), start=1):
-        for geo, color in (("Indiana", "#6a4ce2"), ("United States", GRAY)):
+        for geo, color in (("Indiana", ACCENT), ("United States", GRAY)):
             s = land[(land.series == series) & (land.geography == geo)].sort_values("year")
             fig.add_scatter(x=s.year, y=s.usd_per_acre, name=geo, line=dict(color=color, width=2),
                             legendgroup=geo, showlegend=j == 1, row=1, col=j)
@@ -1362,7 +1398,7 @@ def chart_prime(ctx):
     r = r.assign(date=pd.to_datetime(r.date))
     r = r[r.date >= "2000-01-01"]
     fig = go.Figure()
-    fig.add_scatter(x=r.date, y=r.prime_rate_pct, line=dict(color="#257de0", width=2), showlegend=False,
+    fig.add_scatter(x=r.date, y=r.prime_rate_pct, line=dict(color=ACCENT, width=2), showlegend=False,
                     hovertemplate="%{x|%b %Y}: %{y:.2f}%<extra></extra>")
     fig.update_layout(**LAYOUT, yaxis_title="Bank prime loan rate, percent")
     return fig, r.drop(columns="date")
@@ -1373,12 +1409,12 @@ def chart_paid_received(ctx):
     if ix is None:
         return None
     fig = go.Figure()
-    for name, color in (("Prices received", "#257de0"), ("Prices paid", "#f47230")):
+    for name, color in (("Prices received", VIOLET), ("Prices paid", GREEN)):
         s = ix[(ix["index"] == name) & (ix.year >= 1990)].sort_values("year")
         fig.add_scatter(x=s.year, y=s.value, name=name + (" (all farm commodities)" if "received" in name else
                                                        " (commodities, services, interest, taxes and wages)"),
                         line=dict(color=color, width=2))
-    fig.add_hline(y=100, line=dict(color="#b5b5b5", width=1))
+    fig.add_hline(y=100, line=dict(color=LIGHT, width=1))
     fig.update_layout(**LAYOUT, yaxis_title="Index, 2011 = 100")
     return fig, ix
 
@@ -1868,6 +1904,17 @@ def main():
     print(f"site built {built}")
 
 
+def style_figure(fig):
+    """Theme touches the template cannot reach: panel titles from make_subplots (16px annotations) in
+    primary ink, and every subplot axis styled like the first."""
+    for a in fig.layout.annotations or ():
+        if a.font is not None and a.font.size == 16:
+            a.font = dict(size=14, color=INK)
+    fig.update_xaxes(showline=True, linecolor=AXIS, ticks="outside", tickcolor=AXIS, showgrid=False)
+    fig.update_yaxes(showline=True, linecolor=AXIS, ticks="outside", tickcolor=AXIS, gridcolor=GRID)
+    return fig
+
+
 def render(ch, ctx, man, sections, toc, first):
     """Append one chart's section and table-of-contents entry; returns whether plotly.js is still unloaded."""
     try:
@@ -1889,6 +1936,7 @@ def render(ch, ctx, man, sections, toc, first):
         if isinstance(fig, str):  # an HTML table, not a plotly figure
             body = fig + f'<p class="dl"><a href="{csv}">Download the table (CSV)</a></p>'
         else:
+            style_figure(fig)
             body = fig.to_html(full_html=False, include_plotlyjs="cdn" if first else False,
                                config={"displaylogo": False, "responsive": True})
             body += f'<p class="dl"><a href="{csv}">Download the plotted data (CSV)</a></p>'
