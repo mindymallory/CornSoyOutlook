@@ -50,6 +50,7 @@ META = {
     "ers_wheat_costs": ("ERS wheat costs and returns", "ers_costs_returns"),
     "worldbank_fertilizer": ("World Bank Pink Sheet fertilizer prices", None),
     "barchart_nearby": ("Barchart nearby futures (corn, soybeans)", None),
+    "barchart_heating_oil": ("Barchart nearby heating oil futures", None),
     "barchart_newcrop_futures": ("Barchart new-crop futures (Nov soybeans, Dec corn)", None),
     "nass_us_mya_price": ("NASS marketing-year average price", "nass_agricultural_prices"),
     "nass_us_monthly_price": ("NASS monthly price received", "nass_agricultural_prices"),
@@ -173,7 +174,7 @@ def _latest(name: str, df: pd.DataFrame):
         p = pd.to_datetime(df["month"])
         m = p.max()
         return f"{m:%B %Y}", f"{m:%Y-%m}", p == m
-    if name == "barchart_nearby":
+    if name in ("barchart_nearby", "barchart_heating_oil"):
         d = pd.to_datetime(df["date"])
         m = d.max()
         return f"settle of {_fmt_day(m)}", m.date().isoformat(), d == m

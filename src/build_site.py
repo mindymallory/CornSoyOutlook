@@ -54,7 +54,7 @@ CITE = {
               "https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data"),
     "worldbank": ("World Bank. Commodity Price Data (The Pink Sheet), monthly prices. "
                   "https://www.worldbank.org/en/research/commodity-markets"),
-    "barchart": ("Barchart. OnDemand getHistory API, CBOT corn and soybean futures daily prices. "
+    "barchart": ("Barchart. OnDemand getHistory API, CBOT corn, soybean and wheat and NYMEX heating oil futures daily prices. "
                  "https://www.barchart.com/ondemand/api/getHistory"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
              "Export Grain Inspections, yearly certificate files. "
@@ -1043,6 +1043,18 @@ def chart_nearby(ctx):
     return fig, d.assign(date=d.date.dt.date)
 
 
+def chart_heating_oil(ctx):
+    d = ctx.get("hoil")
+    if d is None or d.empty:
+        return None
+    d = d.assign(date=pd.to_datetime(d.date)).sort_values("date")
+    fig = go.Figure()
+    fig.add_scatter(x=d.date, y=d.close, name="Heating oil", line=dict(color="#6a4ce2", width=2), showlegend=False,
+                    hovertemplate="Heating oil %{x|%b %d, %Y}: $%{y:,.3f}/gal<extra></extra>")
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest"}, yaxis_title="Dollars per gallon")
+    return fig, d.assign(date=d.date.dt.date)
+
+
 WB_COLORS = {"Urea": "#f47230", "DAP": "#ee7fac", "TSP": "#008a17", "Potassium chloride (potash)": "#6a4ce2"}
 
 
@@ -1522,6 +1534,14 @@ CHARTS = [
               "the next contract at each expiration.",
          series="Barchart getHistory, CBOT corn (ZC*0) and soybean (ZS*0) nearby futures, daily close.",
          cadence="Every scheduled run."),
+    dict(id="heating-oil", fn=chart_heating_oil, sources=["barchart"], inputs=["barchart_heating_oil"],
+         title="Nearby heating oil futures, last 200 trading days",
+         text="Daily closing price of the front-month NYMEX NY Harbor ultra-low sulfur diesel futures contract "
+              "(still quoted as heating oil, symbol HO) over the last 200 trading days, in dollars per gallon. "
+              "It is the benchmark for the diesel farms buy for fieldwork, drying and hauling. The series follows "
+              "Barchart's nearby contract, so it steps to the next month at each expiration.",
+         series="Barchart getHistory, NYMEX NY Harbor ULSD (HO*0) nearby futures, daily close.",
+         cadence="Every scheduled run."),
     dict(id="price-ratio", fn=chart_price_ratio, sources=["nass"], inputs=["nass_us_monthly_price"],
          title="Soybean to corn price ratio",
          text="The U.S. average price farmers received for soybeans divided by the price for corn, monthly. A high "
@@ -1661,7 +1681,7 @@ GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price", "futures-nearby",
                                "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
-    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "basis"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "heating-oil", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
@@ -1820,7 +1840,7 @@ def main():
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
-        "near": load("barchart_nearby"), "wbfert": load("worldbank_fertilizer"),
+        "near": load("barchart_nearby"), "hoil": load("barchart_heating_oil"), "wbfert": load("worldbank_fertilizer"),
         "acdet": load("nass_acreage_detail"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
