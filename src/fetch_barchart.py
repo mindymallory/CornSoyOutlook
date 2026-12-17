@@ -2,8 +2,9 @@
 
 API docs: https://www.barchart.com/ondemand/api/getHistory
 Secret:   BARCHART_API_KEY (optional: without it this script skips and the other charts still build)
-Contracts: November soybeans (ZSX) and December corn (ZCZ) of each planting year, the contracts that
-           price the crop farmers are deciding to plant. Barchart symbols use a two-digit year
+Contracts: November soybeans (ZSX), December corn (ZCZ) and July Chicago wheat (ZWN) of each planting
+           year, the contracts that price the crop farmers are deciding to plant. Wheat is optional: a
+           year keeps its corn and soybean row when no wheat bars come back. Barchart symbols use a two-digit year
            (ZSX26 = November 2026); a year is accepted only when the returned bars fall in the window
            asked for, so a symbol that maps to another decade cannot slip in.
 Window:   January 1 to March 1 of the planting year (the weeks before Prospective Plantings).
@@ -94,7 +95,7 @@ def main():
         start, end = date(y, 1, 1), date(y, 3, 1)
         if start > today:  # window not started: record the latest close instead
             rows_now = {}
-            for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ")):
+            for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ"), ("wheat", "ZWN")):
                 sym = f"{root}{y % 100:02d}"
                 try:
                     d = history(key, sym, today - timedelta(days=20), today)
@@ -103,13 +104,15 @@ def main():
                     d = pd.DataFrame()
                 if not d.empty:
                     rows_now[crop] = (sym, d.iloc[-1])
-            if len(rows_now) == 2:
+            if "soybeans" in rows_now and "corn" in rows_now:
                 (ss, s), (cs, c) = rows_now["soybeans"], rows_now["corn"]
+                ws, w = rows_now.get("wheat", (None, None))
                 rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=s.close, corn_close=c.close,
+                                 wheat_symbol=ws, wheat_close=None if w is None else w.close,
                                  days=1, through=min(s.date, c.date).date().isoformat(), window="latest close"))
             continue
         got = {}
-        for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ")):
+        for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ"), ("wheat", "ZWN")):
             sym = f"{root}{y % 100:02d}"
             try:
                 got[crop] = (sym, window_avg(key, sym, start, min(end, today)))
@@ -117,11 +120,12 @@ def main():
                 print(f"::warning::Barchart {sym}: {e}")
                 got[crop] = (sym, None)
             time.sleep(0.3)
-        (ss, s), (cs, c) = got["soybeans"], got["corn"]
+        (ss, s), (cs, c), (ws, w) = got["soybeans"], got["corn"], got["wheat"]
         if s is None or c is None:
             missing.append(str(y))
             continue
         rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=round(s[0], 4), corn_close=round(c[0], 4),
+                         wheat_symbol=ws, wheat_close=None if w is None else round(w[0], 4),
                          days=min(s[1], c[1]), through=min(s[2], c[2]).date().isoformat(),
                          window="Jan 1 to Mar 1" if end <= today else "Jan 1 to date"))
     if missing:
@@ -130,8 +134,11 @@ def main():
         raise SystemExit("Barchart: no rows; see the messages above (key entitlement, host, symbols)")
     df = pd.DataFrame(rows)
     df["soy_corn_ratio"] = (df.soy_close / df.corn_close).round(4)
+    df["wheat_corn_ratio"] = (pd.to_numeric(df.wheat_close) / df.corn_close).round(4)
+    if df.wheat_close.isna().all():
+        print("::warning::Barchart: no July wheat (ZWN) bars; the acreage model needs them")
     print(f"Barchart host: {_host}; years {df.year.min()} to {df.year.max()}; sample:\n{df.tail(4).to_string()}")
-    write_csv(df, "barchart_newcrop_futures", "Barchart OnDemand getHistory (CBOT November soybeans, December corn)")
+    write_csv(df, "barchart_newcrop_futures", "Barchart OnDemand getHistory (CBOT November soybeans, December corn, July wheat)")
 
 
 if __name__ == "__main__":

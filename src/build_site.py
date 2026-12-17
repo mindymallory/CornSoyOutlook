@@ -325,11 +325,8 @@ def chart_stu_price(ctx):
             a, b, r2, elbow = fit_stu_price(x, y)
             fit = lambda z, a=a, b=b: a * np.asarray(z, dtype=float) ** b
             name = f"{LABEL[crop]} fit, {span}: price = {a:.2f} × STU^{b:.2f}"
-            if crop == "CORN":
-                note, at, off = f"Bend near {elbow:.1f}%<br>R² = {r2:.2f}", elbow, dict(ax=-50, ay=60)
-            else:
-                at = float(np.quantile(x, 0.8))
-                note, off = f"R² = {r2:.2f}", dict(ax=60, ay=-50)
+            at = float(np.quantile(x, 0.8))
+            note, off = f"R² = {r2:.2f}", (dict(ax=-40, ay=60) if crop == "CORN" else dict(ax=40, ay=60))
             # Draw the curve from near zero so the price-axis asymptote is visible; the y range is capped below.
             g = np.geomspace(0.3, x.max() + 0.5, 400)
             fig.add_scatter(x=g, y=fit(g), mode="lines", line=dict(color=GRAY, width=2), name=name,
@@ -764,12 +761,31 @@ def _acre_scatter(pts, xtitle, hover_x, current=None):
         xs = np.linspace(pts.x.min(), pts.x.max(), 20)
         fig.add_scatter(x=xs, y=a0 + b * xs, mode="lines", line=dict(color=GRAY, width=1.5, dash="dash"),
                         name=f"Fit {pts.year.min()} to {latest}: slope {b:.2f}, R² {r2:.2f}", hoverinfo="skip")
-    if current:
+    if current and len(current) > 2 and current[2] is not None:  # projected point: x and the acreage forecast
+        fig.add_scatter(x=[current[0]], y=[current[2]], mode="markers+text", text=[current[3]],
+                        textposition="bottom center", textfont=dict(size=12, color="#222"),
+                        marker=dict(size=16, symbol="diamond-open", color="#257de0", line=dict(width=3)),
+                        name=current[1], hovertemplate=f"{current[1]}<br>acre ratio %{{y:.2f}}<extra></extra>")
+    elif current:
         fig.add_vline(x=current[0], line=dict(color="#f47230", width=1.5, dash="dot"),
                       annotation_text=current[1], annotation_position="bottom right", annotation_font_size=11)
     fig.update_layout(**{**LAYOUT, "hovermode": "closest", "height": 480}, xaxis_title=xtitle,
                       yaxis_title="Soybean ÷ corn planted acres")
     return fig
+
+
+def _projected_acre_ratio(ctx, year):
+    """Soybean ÷ corn acre ratio for a planting year not yet on the chart: NASS acres if published
+    (Prospective Plantings onward), else the acreage system's forecast. Returns (ratio, source) or None."""
+    a = ctx.get("acres")
+    if a is not None and not a.empty:
+        w = a.pivot_table(index="year", columns="crop", values="planted_acres")
+        if year in w.index and {"CORN", "SOYBEANS"} <= set(w.columns) and w.loc[year, ["CORN", "SOYBEANS"]].notna().all():
+            return float(w.loc[year, "SOYBEANS"] / w.loc[year, "CORN"]), "NASS acres"
+    m = acreage_system(ctx)
+    if m and m["T"] == year:
+        return m["res"]["SOYBEANS"]["fc"] / m["res"]["CORN"]["fc"], "acreage-system forecast"
+    return None
 
 
 def chart_acres_mya(ctx):
@@ -785,7 +801,14 @@ def chart_acres_mya(ctx):
     cur = None
     c, s = wasde_current_point(ctx, "CORN"), wasde_current_point(ctx, "SOYBEANS")
     if c and s and c["label"] == s["label"]:
-        cur = (s["price"] / c["price"], f"{c['label']} WASDE projection ({c['report']}): {s['price'] / c['price']:.2f}")
+        x = s["price"] / c["price"]
+        py = c["year"] + 1
+        proj = _projected_acre_ratio(ctx, py)
+        if proj:
+            cur = (x, f"{py} projected: {c['label']} WASDE price ratio ({c['report']}) {x:.2f}, acre ratio "
+                      f"{proj[0]:.2f} from the {proj[1]}", proj[0], f"{py} proj.")
+        else:
+            cur = (x, f"{c['label']} WASDE projection ({c['report']}): {x:.2f}")
     fig = _acre_scatter(pts, "Soybean ÷ corn season-average price received, prior marketing year",
                         "prior-year price ratio", cur)
     data = pts.rename(columns={"year": "planting_year", "x": "prior_my_price_ratio", "y": "soy_corn_acre_ratio"})
@@ -805,11 +828,124 @@ def chart_acres_futures(ctx):
     if len(later):
         y, r = later.index.max(), later.loc[later.index.max()]
         what = f"close of {r.through}" if r.window == "latest close" else f"Jan 1 to {r.through} average"
-        cur = (r.soy_corn_ratio, f"{y} contracts, {what}: {r.soy_corn_ratio:.2f}")
+        proj = _projected_acre_ratio(ctx, int(y))
+        if proj:
+            cur = (r.soy_corn_ratio, f"{y} projected: {y} contracts, {what}, ratio {r.soy_corn_ratio:.2f}; acre "
+                                     f"ratio {proj[0]:.2f} from the {proj[1]}", proj[0], f"{y} proj.")
+        else:
+            cur = (r.soy_corn_ratio, f"{y} contracts, {what}: {r.soy_corn_ratio:.2f}")
     fig = _acre_scatter(pts, "November soybean ÷ December corn futures, average Jan 1 to Mar 1 of the planting year",
                         "new-crop futures ratio", cur)
     data = pts.merge(f.reset_index(), on="year", how="left").rename(columns={"y": "soy_corn_acre_ratio", "x": "futures_ratio"})
     return fig, data.drop(columns=["soy_corn_ratio"], errors="ignore")
+
+
+# ---- Acreage system: corn, soybean and wheat planted acres on last year's acres and pre-planting futures.
+ACRE_CROPS = [("CORN", "Corn"), ("SOYBEANS", "Soybeans"), ("WHEAT", "Wheat")]
+ACRE_REGS = [("const", "Constant"), ("corn_lag", "Corn acres, previous year"),
+             ("soy_lag", "Soybean acres, previous year"), ("wheat_lag", "Wheat acres, previous year"),
+             ("p_corn", "December corn futures ($/bu)"), ("p_soy", "November soybean futures ($/bu)"),
+             ("p_wheat", "July wheat futures ($/bu)"), ("r_soy_corn", "Soybean ÷ corn futures ratio"),
+             ("r_wheat_corn", "Wheat ÷ corn futures ratio")]
+
+
+def acreage_system(ctx):
+    """Fit the three acreage equations and forecast the next planting year; cached in ctx.
+
+    Every equation has the same regressors, so seemingly unrelated regression gives the same
+    coefficients as equation-by-equation OLS; the cross-equation residual correlation is reported.
+    The forecast year is the latest futures year with no NASS corn acres yet, so the table moves to
+    the next crop year on its own once USDA publishes acres."""
+    if "acre_sys" in ctx:
+        return ctx["acre_sys"]
+    ctx["acre_sys"] = None
+    a, f = ctx.get("acres"), ctx.get("bcf")
+    if a is None or f is None or f.empty or "wheat_close" not in f:
+        return None
+    w = a.pivot_table(index="year", columns="crop", values="planted_acres") / 1e6
+    if not {c for c, _ in ACRE_CROPS} <= set(w.columns):
+        return None
+    f = f.set_index("year")
+    X = pd.DataFrame({"corn_lag": w.CORN.rename(lambda y: y + 1),
+                      "soy_lag": w.SOYBEANS.rename(lambda y: y + 1),
+                      "wheat_lag": w.WHEAT.rename(lambda y: y + 1)})
+    P = pd.DataFrame({"p_corn": f.corn_close / 100, "p_soy": f.soy_close / 100,
+                      "p_wheat": pd.to_numeric(f.wheat_close, errors="coerce") / 100})
+    P["r_soy_corn"], P["r_wheat_corn"] = P.p_soy / P.p_corn, P.p_wheat / P.p_corn
+    X = X.join(P, how="inner")
+    X.insert(0, "const", 1.0)
+    Y = w[[c for c, _ in ACRE_CROPS]]
+    est = X.join(Y, how="inner").dropna()
+    est = est[est.index >= 2000]
+    k = len(ACRE_REGS)
+    if len(est) < k + 5:
+        return None
+    future = [y for y in X.dropna().index if y not in Y.CORN.dropna().index and y > est.index.max()]
+    if not future:
+        return None
+    T = max(future)
+    x0 = X.loc[T, [r for r, _ in ACRE_REGS]].to_numpy(dtype=float)
+    Xm = est[[r for r, _ in ACRE_REGS]].to_numpy(dtype=float)
+    XtXi = np.linalg.pinv(Xm.T @ Xm)
+    n = len(est)
+    res, resid = {}, {}
+    for crop, _ in ACRE_CROPS:
+        y = est[crop].to_numpy(dtype=float)
+        b = XtXi @ Xm.T @ y
+        e = y - Xm @ b
+        s2 = e @ e / (n - k)
+        se = np.sqrt(np.diag(XtXi) * s2)
+        r2 = 1 - (e @ e) / ((y - y.mean()) @ (y - y.mean()))
+        yhat = float(x0 @ b)
+        sef = float(np.sqrt(s2 * (1 + x0 @ XtXi @ x0)))
+        res[crop] = dict(b=b, se=se, r2=r2, s=np.sqrt(s2), fc=yhat, sef=sef, last=float(w.loc[T - 1, crop]))
+        resid[crop] = e
+    corr = np.corrcoef(np.vstack([resid[c] for c, _ in ACRE_CROPS]))
+    row = f.loc[T]
+    ctx["acre_sys"] = dict(res=res, n=n, k=k, first=int(est.index.min()), last=int(est.index.max()), T=int(T),
+                           x0=dict(zip([r for r, _ in ACRE_REGS], x0)), corr=corr,
+                           window=str(row.window), through=str(row.through))
+    return ctx["acre_sys"]
+
+
+def chart_acreage_model(ctx):
+    m = acreage_system(ctx)
+    if m is None:
+        return None
+    T, res = m["T"], m["res"]
+    head = "".join(f"<th>{lab}</th>" for _, lab in ACRE_CROPS)
+    body, rows = [], []
+    for i, (r, lab) in enumerate(ACRE_REGS):
+        cells = "".join(f"<td>{res[c]['b'][i]:,.2f}<br><span class=note>({res[c]['se'][i]:,.2f})</span></td>"
+                        for c, _ in ACRE_CROPS)
+        body.append(f"<tr><th scope=row>{html.escape(lab)}</th>{cells}</tr>")
+        rows += [dict(term=lab, crop=cl, coef=res[c]["b"][i], se=res[c]["se"][i]) for c, cl in ACRE_CROPS]
+    stat = lambda lab, fn: f"<tr class=computed><th scope=row>{lab}</th>" + "".join(
+        f"<td>{fn(res[c])}</td>" for c, _ in ACRE_CROPS) + "</tr>"
+    body.append(stat("R²", lambda r: f"{r['r2']:.2f}"))
+    body.append(stat("Residual standard error (million acres)", lambda r: f"{r['s']:.2f}"))
+    body.append(stat(f"{T - 1} planted acres (million)", lambda r: f"{r['last']:.1f}"))
+    body.append(f"<tr class=fc><th scope=row>{T} forecast (million acres)</th>" + "".join(
+        f"<td>{res[c]['fc']:.1f}<br><span class=note>{res[c]['fc'] - 1.96 * res[c]['sef']:.1f} to "
+        f"{res[c]['fc'] + 1.96 * res[c]['sef']:.1f}</span></td>" for c, _ in ACRE_CROPS) + "</tr>")
+    body.append(f"<tr class=fc><th scope=row>Change from {T - 1} (million acres)</th>" + "".join(
+        f"<td>{res[c]['fc'] - res[c]['last']:+.1f}</td>" for c, _ in ACRE_CROPS) + "</tr>")
+    x0 = m["x0"]
+    when = (f"latest close on {m['through']}" if m["window"] == "latest close"
+            else f"average of daily closes, Jan 1 to {m['through']}")
+    c = m["corr"]
+    note = (f"<p class=bsnote>Estimated on planting years {m['first']} to {m['last']} (n = {m['n']}, "
+            f"{m['k']} coefficients per equation). Standard errors in parentheses. The {T} forecast uses {T - 1} "
+            f"acres and {T} contracts ({when}): December corn ${x0['p_corn']:.2f}, November soybeans "
+            f"${x0['p_soy']:.2f}, July wheat ${x0['p_wheat']:.2f}, ratios {x0['r_soy_corn']:.2f} and "
+            f"{x0['r_wheat_corn']:.2f}. The range under each forecast is a 95% prediction interval. "
+            f"Residual correlations: corn and soybeans {c[0, 1]:.2f}, corn and wheat {c[0, 2]:.2f}, "
+            f"soybeans and wheat {c[1, 2]:.2f}.</p>")
+    rows += [dict(term=f"{T} forecast", crop=cl, coef=res[c_]["fc"], se=res[c_]["sef"]) for c_, cl in ACRE_CROPS]
+    table = (f'<div class="bs"><table class="bs"><caption>Planted acres, million: {T} forecast from the '
+             f'three-equation system</caption><thead><tr><th></th>{head}</tr></thead><tbody>'
+             + "".join(body) + "</tbody></table></div>" + note)
+    return table, pd.DataFrame(rows)
 
 
 def chart_nearby(ctx):
@@ -1232,8 +1368,7 @@ CHARTS = [
               "negative, fit in logs, so price rises without bound as stocks-to-use goes to zero and falls toward "
               "zero, never below it, as stocks grow. Out of sample it predicts about as well as the best of a + b/STU, "
               "ln(price) = a + b/STU, a + b ln STU, a straight line and three-parameter forms (leave-one-out error "
-              "within 2 cents a bushel). The marked corn bend is the point of greatest curvature on the chart's "
-              "scales, and twenty observations do not pin it down precisely. The soybean fit is loose: "
+              "within 2 cents a bushel). The soybean fit is loose: "
               "stocks-to-use explains roughly a third of the variation in the soybean price, against about two "
               "thirds for corn, because export demand from China and soybean oil demand for biofuel move the "
               "soybean price at a given level of stocks. Prices are nominal, so the early years "
@@ -1321,9 +1456,10 @@ CHARTS = [
          title="Soybean to corn planted acres against last season's price ratio",
          text="Each point is a planting year since 2000: soybean planted acres divided by corn planted acres "
               "(vertical), against the ratio of the two crops' season-average prices received in the marketing "
-              "year that ended as farmers planted (horizontal). The orange diamond is the latest year. The dotted "
-              "line is USDA's current WASDE price projection for the marketing year now under way, the ratio "
-              "that will sit behind next spring's acres. The dashed line is a least-squares fit.",
+              "year that ended as farmers planted (horizontal). The orange diamond is the latest year. The open blue "
+              "diamond is next spring's planting year: USDA's current WASDE price projection for the marketing "
+              "year now under way, against NASS acres once published and, before that, the acreage-system "
+              "forecast below. The dashed line is a least-squares fit.",
          series="NASS planted acres (corn for all purposes, soybeans); NASS marketing-year average price received; "
                 "WASDE projected season-average farm price.",
          cadence="Planted acres: Acreage (June 30) and Crop Production; final in January. Prices: Agricultural "
@@ -1334,11 +1470,30 @@ CHARTS = [
          text="Each point is a planting year since 2000: soybean planted acres divided by corn planted acres "
               "(vertical), against November soybean futures divided by December corn futures for that year, "
               "averaged over daily closes from January 1 to March 1 (horizontal), the weeks when most acreage "
-              "decisions are made. The orange diamond is the latest year. The dotted line is the next planting "
-              "year's contracts: their average so far once January starts, or their latest close before then.",
+              "decisions are made. The orange diamond is the latest year. The open blue diamond is the next planting "
+              "year: its contracts' average so far once January starts, or their latest close before then, "
+              "against NASS acres once published and, before that, the acreage-system forecast below.",
          series="Barchart getHistory, CBOT November soybeans (ZSX) and December corn (ZCZ), daily close; NASS "
                 "planted acres.",
          cadence="Futures: every scheduled run. Planted acres: Acreage (June 30) and Crop Production."),
+    dict(id="acreage-model", fn=chart_acreage_model, sources=["nass", "barchart"],
+         inputs=["nass_us_planted_acres", "barchart_newcrop_futures"],
+         title="Acreage forecast: corn, soybeans and wheat",
+         text="Three equations, one each for corn, soybean and all-wheat planted acres, each regressed on the "
+              "previous year's planted acres of all three crops, the pre-planting prices of December corn, "
+              "November soybean and July Chicago wheat futures (average of daily closes, January 1 to March 1 of "
+              "the planting year), and two price ratios, soybeans to corn and wheat to corn. Every equation has "
+              "the same regressors, so the system (seemingly unrelated regression) gives the same coefficients as "
+              "fitting each equation by least squares. The highlighted rows are the forecast for the next planting "
+              "year. Before January the forecast uses the latest close of that year's contracts; from January 1 "
+              "it uses the average so far. Once NASS publishes acres for that year, the model is re-estimated "
+              "with it and the table moves to the following year. Prices and ratios enter together and are "
+              "strongly correlated, so individual price coefficients are imprecise even where the forecast is "
+              "stable. Most wheat is winter wheat sown the previous fall, before this price window.",
+         series="NASS planted acres (corn for all purposes, soybeans, all wheat); Barchart getHistory, CBOT "
+                "December corn (ZCZ), November soybeans (ZSX) and July wheat (ZWN), daily close.",
+         cadence="Re-estimated every scheduled run. Futures: every run. Planted acres: Prospective Plantings "
+                 "(March 31), Acreage (June 30) and Crop Production."),
     dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
          title="Indiana cash basis: corn and soybeans",
          text="The average spot basis, cash bid minus the futures contract each bid is quoted against, across "
@@ -1411,7 +1566,7 @@ CHARTS = [
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price", "futures-nearby"]),
-    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "acres-mya", "acres-futures", "basis"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "acres-mya", "acres-futures", "acreage-model", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
