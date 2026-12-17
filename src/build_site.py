@@ -121,9 +121,18 @@ def chart_brazil(ctx):
     rows = []
     for crop in ("CORN", "SOYBEANS"):
         s = psd_attr(psd, crop, "Production", "BR") / 1000
-        fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=2))
+        lab = [my_label(y) for y in s.index]
+        fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=2),
+                        customdata=lab, hovertemplate=f"{LABEL[crop]} %{{customdata}}: %{{y:.1f}} mmt<extra></extra>")
+        # The newest year is USDA's current projection for the crop Brazil harvests early next calendar year.
+        y, v = s.index[-1], s.values[-1]
+        fig.add_scatter(x=[y], y=[v], mode="markers+text", text=[f"{my_label(y)} proj. {v:.0f}"],
+                        textposition="middle right", showlegend=False, hoverinfo="skip",
+                        marker=dict(size=14, symbol="diamond", color=COLOR[crop], line=dict(color="#1f1f1f", width=1.5)))
         rows.append(s.rename(crop))
-    fig.update_layout(**LAYOUT, yaxis_title="Million metric tons", xaxis_title="Marketing year (PSD local year)")
+    fig.update_layout(**LAYOUT, yaxis_title="Million metric tons",
+                      xaxis_title="Marketing year starting (2026 = 2026/27, harvested in Brazil in early 2027)")
+    fig.update_xaxes(range=[min(r.index.min() for r in rows) - 1, max(r.index.max() for r in rows) + 9])
     return fig, pd.concat(rows, axis=1).reset_index()
 
 
@@ -977,9 +986,6 @@ def chart_world_fertilizer(ctx):
         if not s.empty:
             fig.add_scatter(x=s.date, y=s.usd_per_mt, name=name, line=dict(color=color, width=2),
                             hovertemplate=f"{name} %{{x|%b %Y}}: $%{{y:,.0f}}/mt<extra></extra>")
-    fig.add_vline(x=pd.Timestamp("2022-02-24").timestamp() * 1000, line=dict(color=GRAY, width=1.5, dash="dash"),
-                  annotation_text="Russia invades Ukraine, Feb 24, 2022", annotation_position="top right",
-                  annotation_font_size=11)
     fig.update_layout(**LAYOUT, yaxis_title="US$ per metric ton")
     return fig, d.drop(columns="date")
 
@@ -1310,6 +1316,8 @@ CHARTS = [
          title="Brazil corn and soybean production",
          text="USDA's estimates of Brazil's corn and soybean crops by marketing year, in million metric tons. "
               "Brazil's corn total includes the second-crop (safrinha) corn planted after soybeans. "
+              "The diamond is USDA's current projection for the newest marketing year, the crop Brazil harvests "
+              "early in the next calendar year. "
               "Conab, Brazil's national supply company, publishes its own monthly estimates, which can differ from USDA's.",
          series="PSD commodity 0440000 (corn), 2222000 (soybeans); country BR; attribute Production.",
          cadence="Monthly with WASDE (noon ET)."),
@@ -1433,7 +1441,7 @@ CHARTS = [
          text="Monthly world prices for urea, DAP, TSP and potash from the World Bank's Pink Sheet, in U.S. dollars "
               "per metric ton. These are export prices at major ports, not Illinois retail, but they cover the 2021-22 "
               "run-up that the Illinois retail series above cannot: AMS's API holds prices for that report only from "
-              "April 2024. The dashed line marks Russia's invasion of Ukraine on February 24, 2022.",
+              "April 2024.",
          series="World Bank Commodity Price Data (Pink Sheet), monthly averages, nominal US$/mt.",
          cadence="Monthly, in the first days of the following month."),
     dict(id="futures-nearby", fn=chart_nearby, sources=["barchart"], inputs=["barchart_nearby"],
