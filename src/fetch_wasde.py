@@ -81,9 +81,14 @@ def parse(xml_bytes: bytes) -> pd.DataFrame:
         d[c] = d[c].fillna("").map(clean)
     titles = sorted(t for t in d["sub_report_title"].unique() if t.lower().startswith("u.s."))
     print("WASDE U.S. tables in the report:", titles)
+    # The wheat page's title differs between reports; log every wheat table to find planted area.
+    print("WASDE wheat tables:", sorted(t for t in d["sub_report_title"].unique() if "wheat" in t.lower()))
     keep = []
     for start, crop in TABLES.items():
         t = d[d["sub_report_title"].str.lower().str.startswith(start)]
+        if t.empty and crop == "wheat":  # e.g. "Wheat Supply and Use" without the "U.S." prefix
+            t = d[d["sub_report_title"].str.lower().str.contains("wheat supply and use")
+                  & ~d["sub_report_title"].str.lower().str.contains("class|world", regex=True)]
         if t.empty:
             print(f"::warning::WASDE: no table titled '{start}'")
             continue
