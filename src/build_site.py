@@ -917,6 +917,36 @@ def acreage_system(ctx):
     return ctx["acre_sys"]
 
 
+def wasde_planted(ctx, year):
+    """Planted area (million acres) in the newest WASDE for the marketing year that starts in `year`
+    (2027 -> 2027/28, the crop planted in 2027): {crop: (value, report month)}, empty where absent."""
+    w = ctx.get("wasde")
+    out = {}
+    if w is None or w.empty or "Report_Month" not in w:
+        return out
+    w = w.assign(rm=pd.to_datetime(w.Report_Month, format="%B %Y", errors="coerce"))
+    my = f"{year}/{(year + 1) % 100:02d}"
+    for crop, name in (("CORN", "Corn"), ("SOYBEANS", "Soybeans"), ("WHEAT", "Wheat")):
+        for rm in sorted(w.rm.dropna().unique(), reverse=True):
+            t = w[(w.rm == rm) & (w.crop == name)]
+            if t.empty:
+                continue
+            t = _wasde_block(t, name)
+            v = t[(t.MarketYear == my) & t.attribute.str.startswith("Area Planted")].sort_values("order")
+            if not v.empty:
+                out[crop] = (float(v.value.iloc[-1]), pd.Timestamp(rm).strftime("%B %Y"))
+            break  # only the newest report that carries this crop
+    return out
+
+
+def _stars(b, se, df):
+    from scipy import stats
+    if not se or not np.isfinite(se):
+        return ""
+    p = 2 * stats.t.sf(abs(b / se), df)
+    return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.10 else ""
+
+
 def chart_acreage_model(ctx):
     m = acreage_system(ctx)
     if m is None:
@@ -925,8 +955,9 @@ def chart_acreage_model(ctx):
     head = "".join(f"<th>{lab}</th>" for _, lab in ACRE_CROPS)
     body, rows = [], []
     for i, (r, lab) in enumerate(ACRE_REGS):
-        cells = "".join(f"<td>{res[c]['b'][i]:,.2f}<br><span class=note>({res[c]['se'][i]:,.2f})</span></td>"
-                        for c, _ in ACRE_CROPS)
+        dof = m["n"] - m["k"]
+        cells = "".join(f"<td>{res[c]['b'][i]:,.2f}{_stars(res[c]['b'][i], res[c]['se'][i], dof)}"
+                        f"<br><span class=note>({res[c]['se'][i]:,.2f})</span></td>" for c, _ in ACRE_CROPS)
         body.append(f"<tr><th scope=row>{html.escape(lab)}</th>{cells}</tr>")
         rows += [dict(term=lab, crop=cl, coef=res[c]["b"][i], se=res[c]["se"][i]) for c, cl in ACRE_CROPS]
     stat = lambda lab, fn: f"<tr class=computed><th scope=row>{lab}</th>" + "".join(
@@ -939,18 +970,27 @@ def chart_acreage_model(ctx):
         f"{res[c]['fc'] + 1.96 * res[c]['sef']:.1f}</span></td>" for c, _ in ACRE_CROPS) + "</tr>")
     body.append(f"<tr class=fc><th scope=row>Change from {T - 1} (million acres)</th>" + "".join(
         f"<td>{res[c]['fc'] - res[c]['last']:+.1f}</td>" for c, _ in ACRE_CROPS) + "</tr>")
+    wp = wasde_planted(ctx, T)
+    my = f"{T}/{(T + 1) % 100:02d}"
+    body.append(f"<tr class=fc><th scope=row>USDA WASDE, {my} planted (million acres)</th>" + "".join(
+        (f"<td>{wp[c][0]:.1f}<br><span class=note>{wp[c][1]}</span></td>" if c in wp
+         else f"<td><span class=note>Not until the May {T} WASDE</span></td>")
+        for c, _ in ACRE_CROPS) + "</tr>")
     x0 = m["x0"]
     when = (f"latest close on {m['through']}" if m["window"] == "latest close"
             else f"average of daily closes, Jan 1 to {m['through']}")
     c = m["corr"]
     note = (f"<p class=bsnote>Estimated on planting years {m['first']} to {m['last']} (n = {m['n']}, "
-            f"{m['k']} coefficients per equation). Standard errors in parentheses. The {T} forecast uses {T - 1} "
+            f"{m['k']} coefficients per equation). Standard errors in parentheses; *, ** and *** mark significance at the "
+            f"10%, 5% and 1% levels (two-sided t test, {m['n'] - m['k']} degrees of freedom). The {T} forecast uses {T - 1} "
             f"acres and {T} contracts ({when}): December corn ${x0['p_corn']:.2f}, November soybeans "
             f"${x0['p_soy']:.2f}, July wheat ${x0['p_wheat']:.2f}, ratios {x0['r_soy_corn']:.2f} and "
             f"{x0['r_wheat_corn']:.2f}. The range under each forecast is a 95% prediction interval. "
             f"Residual correlations: corn and soybeans {c[0, 1]:.2f}, corn and wheat {c[0, 2]:.2f}, "
             f"soybeans and wheat {c[1, 2]:.2f}.</p>")
     rows += [dict(term=f"{T} forecast", crop=cl, coef=res[c_]["fc"], se=res[c_]["sef"]) for c_, cl in ACRE_CROPS]
+    rows += [dict(term=f"USDA WASDE {my} planted", crop=cl, coef=wp[c_][0], se=np.nan)
+             for c_, cl in ACRE_CROPS if c_ in wp]
     table = (f'<div class="bs"><table class="bs"><caption>Planted acres, million: {T} forecast from the '
              f'three-equation system</caption><thead><tr><th></th>{head}</tr></thead><tbody>'
              + "".join(body) + "</tbody></table></div>" + note)
