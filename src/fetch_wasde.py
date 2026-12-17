@@ -25,6 +25,7 @@ PAGE = "https://esmis.nal.usda.gov/publication/world-agricultural-supply-and-dem
 TABLES = {  # sub_report_title starts with -> commodity kept from that table
     "u.s. feed grain": "corn",  # "U.S. Feed Grain and Corn Supply and Use"
     "u.s. soybeans and products": "soybeans",
+    "u.s. wheat supply and use": "wheat",  # planted area for the acreage-forecast table
 }
 
 
