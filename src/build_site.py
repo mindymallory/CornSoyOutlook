@@ -64,7 +64,8 @@ CITE = {
     "ers_fiw": ("U.S. Department of Agriculture, Economic Research Service. Farm Income and Wealth Statistics. "
                 "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics"),
     "eia": ("U.S. Energy Information Administration. Monthly Biofuels Capacity and Feedstocks Update; Weekly "
-            "Petroleum Status Report. https://www.eia.gov/biofuels/update/ and https://www.eia.gov/petroleum/supply/weekly/"),
+            "Petroleum Status Report; Gasoline and Diesel Fuel Update. https://www.eia.gov/biofuels/update/, "
+            "https://www.eia.gov/petroleum/supply/weekly/ and https://www.eia.gov/petroleum/gasdiesel/"),
     "mmn": ("U.S. Department of Agriculture, Agricultural Marketing Service, Market News. Illinois Production Cost "
             "Report (bi-weekly, report 3195) and Indiana Grain Bids (daily, report 3463). "
             "https://mymarketnews.ams.usda.gov/"),
@@ -78,7 +79,7 @@ CITE = {
     "baseline": ("U.S. Department of Agriculture, Interagency Agricultural Projections Committee. USDA Agricultural "
                  "Baseline Projections (early-release and full-release tables), via the ERS Agricultural Baseline "
                  "Database. https://www.ers.usda.gov/data-products/agricultural-baseline-database"),
-    "barchart": ("Barchart. OnDemand getHistory API, CBOT corn, soybean and wheat and NYMEX heating oil futures daily prices. "
+    "barchart": ("Barchart. OnDemand getHistory API, CBOT corn, soybean and wheat futures daily prices. "
                  "https://www.barchart.com/ondemand/api/getHistory"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
              "Export Grain Inspections, yearly certificate files. "
@@ -1093,16 +1094,21 @@ def chart_nearby(ctx):
     return fig, d.assign(date=d.date.dt.date)
 
 
-def chart_heating_oil(ctx):
-    d = ctx.get("hoil")
+def chart_diesel(ctx):
+    d = ctx.get("diesel")
     if d is None or d.empty:
         return None
-    d = d.assign(date=pd.to_datetime(d.date)).sort_values("date")
+    d = d.assign(week_of=pd.to_datetime(d.week_of)).sort_values("week_of")
+    d = d[d.week_of >= d.week_of.max() - pd.DateOffset(years=5)]
     fig = go.Figure()
-    fig.add_scatter(x=d.date, y=d.close, name="Heating oil", line=dict(color=ACCENT, width=2), showlegend=False,
-                    hovertemplate="Heating oil %{x|%b %d, %Y}: $%{y:,.3f}/gal<extra></extra>")
+    fig.add_scatter(x=d.week_of, y=d.usd_per_gal, name="Retail diesel", line=dict(color=ACCENT, width=2),
+                    showlegend=False, hovertemplate="Week of %{x|%b %d, %Y}: $%{y:,.3f}/gal<extra></extra>")
+    last = d.iloc[-1]
+    fig.add_scatter(x=[last.week_of], y=[last.usd_per_gal], mode="markers", marker=dict(color=ACCENT, **DIAMOND),
+                    name="Latest", showlegend=False,
+                    hovertemplate="Latest, week of %{x|%b %d, %Y}: $%{y:,.3f}/gal<extra></extra>")
     fig.update_layout(**{**LAYOUT, "hovermode": "closest"}, yaxis_title="Dollars per gallon")
-    return fig, d.assign(date=d.date.dt.date)
+    return fig, d.assign(week_of=d.week_of.dt.date)
 
 
 FERT_COLOR = {"Anhydrous ammonia": "#3D6BB3", "Urea": RUST, "UAN 28%": TEAL, "UAN 32%": VIOLET,
@@ -1586,14 +1592,14 @@ CHARTS = [
               "the next contract at each expiration.",
          series="Barchart getHistory, CBOT corn (ZC*0) and soybean (ZS*0) nearby futures, daily close.",
          cadence="Every scheduled run."),
-    dict(id="heating-oil", fn=chart_heating_oil, sources=["barchart"], inputs=["barchart_heating_oil"],
-         title="Nearby heating oil futures, last 200 trading days",
-         text="Daily closing price of the front-month NYMEX NY Harbor ultra-low sulfur diesel futures contract "
-              "(still quoted as heating oil, symbol HO) over the last 200 trading days, in dollars per gallon. "
-              "It is the benchmark for the diesel farms buy for fieldwork, drying and hauling. The series follows "
-              "Barchart's nearby contract, so it steps to the next month at each expiration.",
-         series="Barchart getHistory, NYMEX NY Harbor ULSD (HO*0) nearby futures, daily close.",
-         cadence="Every scheduled run."),
+    dict(id="diesel", fn=chart_diesel, sources=["eia"], inputs=["eia_weekly_diesel"],
+         title="U.S. retail diesel price, weekly, last five years",
+         text="The U.S. average retail price of on-highway No. 2 diesel, taxes included, in dollars per gallon, "
+              "as EIA surveys it each Monday. It is the price closest to what farms pay for fieldwork, drying "
+              "and hauling; farm off-road diesel is untaxed, so it runs below this by the federal and state road "
+              "taxes. The diamond is the latest week.",
+         series="EIA Gasoline and Diesel Fuel Update, U.S. No. 2 diesel retail price (EMD_EPD2D_PTE_NUS_DPG), weekly.",
+         cadence="Weekly, Monday afternoon (Tuesday after a Monday holiday)."),
     dict(id="price-ratio", fn=chart_price_ratio, sources=["nass"], inputs=["nass_us_monthly_price"],
          title="Soybean to corn price ratio",
          text="The U.S. average price farmers received for soybeans divided by the price for corn, monthly. A high "
@@ -1734,7 +1740,7 @@ GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price", "futures-nearby",
                                "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
-    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "heating-oil", "price-ratio", "basis"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "diesel", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
@@ -1906,7 +1912,7 @@ def main():
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
-        "near": load("barchart_nearby"), "hoil": load("barchart_heating_oil"), "wbfert": load("worldbank_fertilizer"),
+        "near": load("barchart_nearby"), "diesel": load("eia_weekly_diesel"), "wbfert": load("worldbank_fertilizer"),
         "acdet": load("nass_acreage_detail"), "baseline": load("usda_baseline_planted"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
