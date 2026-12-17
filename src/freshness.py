@@ -328,3 +328,79 @@ def header_time(resp) -> datetime | None:
         return parsedate_to_datetime(v) if v else None
     except Exception:
         return None
+
+
+# --- Expected newest period ------------------------------------------------------------------
+# For series with no dated USDA calendar entry, or whose releases do not always add a period, the
+# check is the newest period that should be in the file by a given day, from each source's usual
+# lag. These rules need no yearly upkeep, unlike the dated calendar. Keys compare as text
+# (YYYY, YYYY-MM, YYYY-MM-DD), matching the manifest's latest_key.
+
+def _ym(d: date, back: int) -> str:
+    m = d.year * 12 + d.month - 1 - back
+    return f"{m // 12}-{m % 12 + 1:02d}"
+
+
+def _yr(d: date, md: tuple[int, int], lag: int) -> str:
+    return str(d.year - lag + (0 if (d.month, d.day) >= md else -1))
+
+
+def _last_dated(key: str, before: date) -> str | None:
+    t = [x.date() for x in _cal_times(key) if x.date() <= before]
+    return t[-1].isoformat() if t else None
+
+
+EXPECT = {
+    # dataset: (rule, newest key expected on day d, or None when the rule cannot say)
+    "barchart_nearby": ("Daily futures settles; the newest should be at most 4 days old.",
+                        lambda d: (d - timedelta(days=4)).isoformat()),
+    "barchart_heating_oil": ("Daily futures settles; the newest should be at most 4 days old.",
+                             lambda d: (d - timedelta(days=4)).isoformat()),
+    "barchart_newcrop_futures": ("Daily futures closes; the newest should be at most 4 days old.",
+                                 lambda d: (d - timedelta(days=4)).isoformat()),
+    "mmn_indiana_grain_bids": ("Daily report on business days; the newest should be at most 4 days old.",
+                               lambda d: (d - timedelta(days=4)).isoformat()),
+    "mmn_illinois_production_cost": ("Every other week; the newest report should be at most 17 days old.",
+                                     lambda d: (d - timedelta(days=17)).isoformat()),
+    "worldbank_fertilizer": ("Monthly; last month's prices are posted in the first days of the month.",
+                             lambda d: _ym(d - timedelta(days=10), 1)),
+    "fred_prime_rate": ("Monthly average, posted in the first days of the next month.",
+                        lambda d: _ym(d - timedelta(days=7), 1)),
+    "nass_soybean_crush": ("Monthly, about two months behind (October crush comes out about December 1).",
+                           lambda d: _ym(d - timedelta(days=5), 2)),
+    "eia_biofuel_feedstocks": ("Monthly, at the end of the month for two months earlier.",
+                               lambda d: _ym(d - timedelta(days=7), 3)),
+    "nass_land_values": ("Annual, early August.", lambda d: _yr(d, (8, 10), 0)),
+    "nass_us_planted_acres": ("Annual; the current crop arrives with the June 30 Acreage report.",
+                              lambda d: _yr(d, (7, 5), 0)),
+    "nass_us_production": ("Annual; the current crop arrives with the August Crop Production report.",
+                           lambda d: _yr(d, (8, 15), 0)),
+    "nass_us_mya_price": ("Annual; a marketing year's average price is final about the end of September.",
+                          lambda d: _yr(d, (10, 5), 1)),
+    "nass_price_indexes": ("Annual averages, out with the January Agricultural Prices report.",
+                           lambda d: _yr(d, (2, 5), 1)),
+    "ers_feed_grains": ("Updated one to two business days after each WASDE.",
+                        lambda d: _last_dated("wasde", d - timedelta(days=4))),
+    "nass_acreage_detail": ("Updated with NASS acreage and production reports.",
+                            lambda d: _last_dated("nass_crop_production", d - timedelta(days=3))),
+    "ers_wheat_costs": ("Annual; the update date ERS posts on its page.",
+                        lambda d: _last_dated("ers_costs_returns", d - timedelta(days=3))),
+    "ers_costs_returns": ("Annual; the update date ERS posts on its page.",
+                          lambda d: _last_dated("ers_costs_returns", d - timedelta(days=3))),
+    "ers_cost_forecasts": ("Several times a year; the update date ERS posts on its page.",
+                           lambda d: _last_dated("ers_cost_forecasts", d - timedelta(days=3))),
+    "ers_farm_income": ("Three times a year; the update date ERS posts on its page.",
+                        lambda d: _last_dated("ers_farm_income", d - timedelta(days=3))),
+    "ers_oil_crops": ("Annual yearbook; the update date ERS posts on its page.",
+                      lambda d: _last_dated("ers_oil_crops_yearbook", d - timedelta(days=3))),
+    "usda_baseline_planted": ("Annual: early release in November, full release in February.",
+                              lambda d: str(d.year + 9 + (1 if (d.month, d.day) >= (11, 20) else 0))),
+}
+
+
+def expected(name: str, checked: datetime) -> tuple[str, str | None] | None:
+    """(rule text, newest key that should be in the file at the last check) or None if no rule."""
+    if name not in EXPECT:
+        return None
+    rule, fn = EXPECT[name]
+    return rule, fn(checked.astimezone(ET).date())

@@ -44,6 +44,10 @@ def frames(name, raw):
 
 
 def _pick(cols, *words):
+    for w in words:  # an exact column name wins over a partial match ("year" before "year_type")
+        for c in cols:
+            if c.strip().lower() == w:
+                return c
     for w in words:
         for c in cols:
             if w in c.lower():
@@ -62,6 +66,9 @@ def long_rows(fname, d):
     c = d[com].astype(str).str.strip().str.lower()
     a = d[att].astype(str).str.lower()
     keep = c.isin(CROPS) & a.str.contains("planted")
+    if c.isin(CROPS).any() and fname.lower().endswith(".csv"):
+        print(f"  {fname}: attributes for corn: {sorted(a[c == 'corn'].unique())[:25]}")
+        print(f"  {fname}: years {sorted(d[yr].astype(str).unique())[:4]} ...")
     if not keep.any():
         return None
     unit = _pick(d.columns, "unit")

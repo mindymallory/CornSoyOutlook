@@ -127,6 +127,16 @@ def panel(ctx):
         P[f"R_{c}"] = (P[f"F_{c}"] * P[f"TY_{c}"] - P[f"OC_{c}"]) / 100
     for c in (*CROPS, "WW", "SW"):
         P[f"L_{c}"] = P[c].shift(1)
+    # USDA baseline: the vintage "projections to V" projects the crop planted in V - 9.
+    bl = ctx.get("baseline")
+    for c in CROPS:
+        P[f"BL_{c}"] = np.nan
+    if bl is not None and not bl.empty:
+        b = bl[(bl.year.astype(int) == bl.vintage.astype(int) - 9)]
+        for c in CROPS:
+            v = b[b.crop == c].groupby("year").value.first()
+            v = v / 1000 if v.median() > 1000 else v      # thousand acres -> million acres
+            P[f"BL_{c}"] = v.reindex(P.index)
     return P
 
 
@@ -298,8 +308,9 @@ def run(ctx):
     T = max(future)
     keys = ["M1", "M2", "M3", "M4", "M5"]
     oos_years = [t for t in hist if t >= OOS_FROM]
-    err = {k: {c: [] for c in CROPS} for k in keys + ["naive", "pp"]}
+    err = {k: {c: [] for c in CROPS} for k in keys + ["ENS", "naive", "baseline", "pp"]}
     for t in oos_years:
+        got = {}
         train = [y for y in hist if y < t]
         for k in keys:
             m = fit(P, k, train)
@@ -308,12 +319,17 @@ def run(ctx):
             f, _ = predict(P, k, m, t)
             if f is None:
                 continue
+            got[k] = f
             for c in CROPS:
                 err[k][c].append((t, f[c][0] - P.at[t, c]))
+        if len(got) == len(keys):  # equal-weight ensemble, scored only in years every model forecast
+            for c in CROPS:
+                err["ENS"][c].append((t, np.mean([g[c][0] for g in got.values()]) - P.at[t, c]))
         for c in CROPS:
             err["naive"][c].append((t, P.at[t - 1, c] - P.at[t, c]))
-            if np.isfinite(P.at[t, f"PP_{c}"]):
-                err["pp"][c].append((t, P.at[t, f"PP_{c}"] - P.at[t, c]))
+            for k, col in (("pp", f"PP_{c}"), ("baseline", f"BL_{c}")):
+                if np.isfinite(P.at[t, col]):
+                    err[k][c].append((t, P.at[t, col] - P.at[t, c]))
     rmse = {k: {c: (float(np.sqrt(np.mean([e ** 2 for _, e in v]))) if v else np.nan, len(v))
                 for c, v in d.items()} for k, d in err.items()}
     models = {}
@@ -332,6 +348,16 @@ def run(ctx):
         return None
     scored = {k: v for k, v in models.items() if np.isfinite(v["mean_rmse"])}
     best = min(scored, key=lambda k: scored[k]["mean_rmse"]) if scored else "M1" if "M1" in models else next(iter(models))
-    return dict(P=P, T=int(T), models=models, best=best, rmse=rmse, oos=(min(oos_years), max(oos_years)),
+    ens = None
+    if len(models) == len(keys):
+        r = {c: rmse["ENS"][c][0] for c in CROPS}
+        fc = {}
+        for c in CROPS:
+            pt = float(np.mean([m["fc"][c][0] for m in models.values()]))
+            half = 1.96 * r[c] if np.isfinite(r[c]) else np.nan
+            fc[c] = (pt, pt - half, pt + half)
+        ens = dict(key="ENS", name="Ensemble: equal-weight average of M1 to M5", fc=fc, rmse=r,
+                   mean_rmse=float(np.mean(list(r.values()))))
+    return dict(ens=ens, P=P, T=int(T), models=models, best=best, rmse=rmse, oos=(min(oos_years), max(oos_years)),
                 n_oos=len(oos_years), hist=(min(hist), max(hist)),
                 last={c: float(P.at[T - 1, c]) for c in CROPS}, basis=str(P.at[T, "price_basis"]))

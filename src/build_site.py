@@ -75,6 +75,9 @@ CITE = {
               "https://www.usda.gov/oce/commodity-markets/wasde/historical-wasde-report-data"),
     "worldbank": ("World Bank. Commodity Price Data (The Pink Sheet), monthly prices. "
                   "https://www.worldbank.org/en/research/commodity-markets"),
+    "baseline": ("U.S. Department of Agriculture, Interagency Agricultural Projections Committee. USDA Agricultural "
+                 "Baseline Projections (early-release and full-release tables), via the ERS Agricultural Baseline "
+                 "Database. https://www.ers.usda.gov/data-products/agricultural-baseline-database"),
     "barchart": ("Barchart. OnDemand getHistory API, CBOT corn, soybean and wheat and NYMEX heating oil futures daily prices. "
                  "https://www.barchart.com/ondemand/api/getHistory"),
     "fgis": ("U.S. Department of Agriculture, Agricultural Marketing Service, Federal Grain Inspection Service. "
@@ -899,13 +902,13 @@ def acreage_models(ctx):
 
 
 def acreage_system(ctx):
-    """The headline forecast (the model with the lowest out-of-sample error), in the form the
-    acreage scatters read: {T, res: {crop: {fc, lo, hi}}}."""
+    """The headline forecast (the equal-weight ensemble of M1 to M5; the best single model if any is
+    missing), in the form the acreage scatters read: {T, res: {crop: {fc, lo, hi}}}."""
     r = acreage_models(ctx)
     if r is None:
         return None
-    m = r["models"][r["best"]]
-    return dict(T=r["T"], best=r["best"], name=m["name"],
+    m = r.get("ens") or r["models"][r["best"]]
+    return dict(T=r["T"], best=m.get("key", r["best"]), name=m["name"],
                 res={c: dict(fc=float(m["fc"][c][0]), lo=float(m["fc"][c][1]), hi=float(m["fc"][c][2]))
                      for c, _ in ACRE_CROPS})
 
@@ -954,48 +957,62 @@ def chart_acreage_model(ctx):
             "".join(f"<th>{lab}</th>" for _, lab in ACRE_CROPS) * 2 + "</tr>")
     body, rows = [], []
     num = lambda v: "" if v is None or not np.isfinite(v) else f"{v:.2f}"
-    for k, m in r["models"].items():
-        cls = " class=fc" if k == best else ""
-        lab = f"{k}. {html.escape(m['name'])}" + (" (headline)" if k == best else "")
+    ens = r.get("ens")
+    head_key = "ENS" if ens else best
+    for k, m in list(r["models"].items()) + ([("ENS", ens)] if ens else []):
+        cls = " class=fc" if k == head_key else ""
+        lab = (html.escape(m["name"]) if k == "ENS" else f"{k}. {html.escape(m['name'])}") + \
+            (" (headline)" if k == head_key else "")
         fc = "".join(f"<td>{m['fc'][c][0]:.1f}<br><span class=note>{m['fc'][c][1]:.1f} to {m['fc'][c][2]:.1f}</span></td>"
                      for c in crops)
         body.append(f"<tr{cls}><th scope=row>{lab}</th>" + "".join(f"<td>{num(m['rmse'][c])}</td>" for c in crops) + fc + "</tr>")
         rows += [dict(model=k, name=m["name"], crop=cl, oos_rmse=m["rmse"][c], forecast=m["fc"][c][0],
                       low95=m["fc"][c][1], high95=m["fc"][c][2]) for c, cl in ACRE_CROPS]
     P = r["P"]
-    pp_now = {c: P.at[T, f"PP_{c}"] for c in crops if T in P.index and np.isfinite(P.at[T, f"PP_{c}"])}
-    bench = [("naive", f"Benchmark: last year's acres", {c: r["last"][c] for c in crops}),
-             ("pp", "Benchmark: NASS Prospective Plantings (March)", pp_now)]
-    for k, lab, fc in bench:
-        body.append(f"<tr class=computed><th scope=row>{lab}</th>" + "".join(f"<td>{num(rm[k][c][0])}</td>" for c in crops)
-                    + "".join(f"<td>{fc[c]:.1f}</td>" if c in fc else
-                              ("<td><span class=note>March 31</span></td>" if k == "pp" else "<td></td>") for c in crops) + "</tr>")
-        rows += [dict(model=k, name=lab, crop=cl, oos_rmse=rm[k][c][0], forecast=fc.get(c)) for c, cl in ACRE_CROPS]
+    now = lambda col: {c: P.at[T, f"{col}_{c}"] for c in crops if T in P.index and np.isfinite(P.at[T, f"{col}_{c}"])}
     wp = wasde_planted(ctx, T)
     my = f"{T}/{(T + 1) % 100:02d}"
-    body.append(f"<tr class=computed><th scope=row>USDA WASDE, {my} planted</th><td colspan=3></td>" + "".join(
-        (f"<td>{wp[c][0]:.1f}<br><span class=note>{wp[c][1]}</span></td>" if c in wp
-         else f"<td><span class=note>Not until the May {T} WASDE</span></td>") for c in crops) + "</tr>")
-    h = r["models"][best]
+
+    def err_cell(k, c):
+        v, n = rm[k][c] if k in rm else (np.nan, 0)
+        return f"<td>{num(v)}" + (f"<br><span class=note>{n} years</span>" if 0 < n < r["n_oos"] else "") + "</td>"
+
+    # Benchmarks in the order they are released for the coming crop; each stays blank until it is out.
+    bench = [("naive", f"Last year's acres ({T - 1} final)", {c: r["last"][c] for c in crops}, ""),
+             ("baseline", f"USDA baseline, projections to {T + 9} (November)", now("BL"), f"November {T - 1}"),
+             ("pp", "NASS Prospective Plantings (March 31)", now("PP"), f"March 31, {T}"),
+             ("wasde", f"USDA WASDE, {my} planted (May)", {c: wp[c][0] for c in wp}, f"May {T} WASDE")]
+    body.append(f'<tr><th scope=row colspan=7 class=grp>Benchmarks, in order of release</th></tr>')
+    for k, lab, fc, due in bench:
+        errs = "".join(err_cell(k, c) for c in crops) if k in rm else "<td colspan=3><span class=note>No history kept</span></td>"
+        body.append(f"<tr class=computed><th scope=row>{lab}</th>{errs}" +
+                    "".join(f"<td>{fc[c]:.1f}</td>" if c in fc else f"<td><span class=note>Due {due}</span></td>"
+                            for c in crops) + "</tr>")
+        rows += [dict(model=k, name=lab, crop=cl, oos_rmse=rm[k][c][0] if k in rm else None, forecast=fc.get(c))
+                 for c, cl in ACRE_CROPS]
+    h = ens or r["models"][best]
     body.append(f"<tr class=fc><th scope=row>Headline: change from {T - 1} (million acres)</th><td colspan=3></td>" +
                 "".join(f"<td>{h['fc'][c][0] - r['last'][c]:+.1f}</td>" for c in crops) + "</tr>")
     ww = next((m["ww_note"] for m in r["models"].values() if m.get("ww_note")), None)
-    wsplit = ""
-    if "_WW" in h["fc"]:
-        wsplit = (f" In the headline model, {T} wheat is {h['fc']['_WW']:.1f} million acres of winter wheat, from the "
-                  f"{ww}, plus {h['fc']['_SW']:.1f} of spring and durum.")
+    wsplit, hw = "", r["models"].get(best, {})
+    if "_WW" in hw.get("fc", {}):
+        wsplit = (f" In {best}, {T} wheat is {hw['fc']['_WW']:.1f} million acres of winter wheat, from the "
+                  f"{ww}, plus {hw['fc']['_SW']:.1f} of spring and durum.")
     prices = P.loc[T]
     note = (f"<p class=bsnote>Each model is re-estimated for every year from {f0} to {f1} on earlier years only "
             f"({r['hist'][0]} onward) and forecasts that year from February information; the error is the root "
-            f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is the model "
-            f"with the lowest average error across the three crops. Ranges are 95% prediction intervals (for the "
-            f"ridge model, the forecast plus or minus 1.96 times its out-of-sample error). Prospective Plantings "
-            f"is a March farmer survey, so it uses information no model here has. The {T} forecasts use "
+            f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is the ensemble, "
+            f"a simple average of the five models' forecasts, scored the same way from the average of their "
+            f"out-of-sample forecasts each year. Ranges are 95% prediction intervals (for the ridge model and the "
+            f"ensemble, the forecast plus or minus 1.96 times its out-of-sample error). Benchmark errors use the "
+            f"same years: the USDA baseline is scored with the vintage released for each crop (full February "
+            f"release for past years, November early release for the newest), and Prospective Plantings is a "
+            f"March farmer survey, so it uses information no model here has. The {T} forecasts use "
             f"{T - 1} acres and {T} contracts ({r['basis']}): December corn ${prices.F_CORN:.2f}, November "
             f"soybeans ${prices.F_SOYBEANS:.2f}, July wheat ${prices.F_WHEAT:.2f}; July wheat averaged "
             f"${prices.F_WFALL:.2f} from August 15 to September 14, {T - 1}." + wsplit + "</p>")
     table = (f'<div class="bs"><table class="bs"><caption>Planted acres: {T} forecasts and out-of-sample '
-             f'accuracy of five specifications</caption><thead>{head}</thead><tbody>' + "".join(body) +
+             f'accuracy of five specifications and their average</caption><thead>{head}</thead><tbody>' + "".join(body) +
              "</tbody></table></div>" + note)
     return table, pd.DataFrame(rows)
 
@@ -1611,9 +1628,10 @@ CHARTS = [
          series="Barchart getHistory, CBOT November soybeans (ZSX) and December corn (ZCZ), daily close; NASS "
                 "planted acres.",
          cadence="Futures: every scheduled run. Planted acres: Acreage (June 30) and Crop Production."),
-    dict(id="acreage-model", fn=chart_acreage_model, sources=["nass", "barchart", "ers_car"],
+    dict(id="acreage-model", fn=chart_acreage_model, sources=["nass", "barchart", "ers_car", "baseline", "wasde"],
          inputs=["nass_us_planted_acres", "nass_acreage_detail", "barchart_newcrop_futures",
-                 "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs"],
+                 "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs", "usda_baseline_planted",
+                 "wasde_us_balance"],
          title="Acreage forecast: corn, soybeans and wheat",
          text="Five ways of forecasting planted acres, each scored by how well it would have forecast past "
               "years. Every model uses the previous year's acres. M1 is the original system: acres in levels on "
@@ -1627,8 +1645,8 @@ CHARTS = [
               "futures in late August and early September; corn, soybean and spring and durum wheat equations "
               "use February prices and that winter wheat area. M5 is M4 estimated by ridge regression, which "
               "shrinks the coefficients toward zero to cut the noise from correlated prices with about 25 "
-              "years of data. The highlighted model has the lowest out-of-sample error and supplies the forecast "
-              "shown on the acreage charts above. The table moves to the next planting year once NASS publishes "
+              "years of data. The highlighted row is the ensemble, an equal-weight average of the five models' "
+              "forecasts, which supplies the forecast shown on the acreage charts above. The table moves to the next planting year once NASS publishes "
               "acres.",
          series="NASS planted acres (corn for all purposes, soybeans, all wheat, winter wheat, other spring "
                 "wheat, durum), winter wheat seedings, Prospective Plantings and yields; Barchart getHistory, "
@@ -1640,7 +1658,7 @@ CHARTS = [
          inputs=["nass_us_planted_acres", "nass_acreage_detail", "barchart_newcrop_futures",
                  "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs"],
          title="Acreage model coefficients",
-         text="Coefficients of the model that forecasts best in the table above, estimated on every year "
+         text="Coefficients of the single model with the lowest out-of-sample error in the table above, estimated on every year "
               "available. The download has every model's coefficients.",
          series="As in the acreage forecast table.",
          cadence="Re-estimated every scheduled run."),
@@ -1810,6 +1828,19 @@ def freshness(name, man, now):
         else:
             out["status"], out["badge"] = "ok", "Up to date"
             out["note"] = "No newer release was scheduled before the last check."
+    # Series without a dated calendar check: compare the newest period with the one the source's
+    # usual lag says should be out by the last check.
+    exp = fr.expected(name, checked) if checked and out["status"] == "info" else None
+    if exp:
+        rule, want = exp
+        have = str(e.get("latest_key") or "")
+        if want is None or (have and have >= want):
+            out["status"], out["badge"] = "ok", "Up to date"
+            out["note"] = rule + " The newest data expected by the last check is here."
+        elif have:
+            out["status"], out["badge"] = "late", "Newer data expected"
+            out["note"] = (rule + f" By the last check, {et(checked)}, the file should reach {want}; it ends at "
+                           f"{have}. The fetch may be failing; the workflow log says why.")
     return out
 
 
@@ -1877,7 +1908,7 @@ def main():
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
         "near": load("barchart_nearby"), "hoil": load("barchart_heating_oil"), "wbfert": load("worldbank_fertilizer"),
-        "acdet": load("nass_acreage_detail"), "wcost": load("ers_wheat_costs"),
+        "acdet": load("nass_acreage_detail"), "baseline": load("usda_baseline_planted"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
         if ctx[k] is not None:
