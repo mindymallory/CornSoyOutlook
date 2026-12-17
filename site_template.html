@@ -5,27 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corn and Soybean Outlook: Live Charts</title>
 <style>
-  :root { --bg:#ffffff; --text:#191919; --muted:#666666; --rule:#e3e3e3; --link:#1f6fc8; --panel:#f6f7f8; --ok:#1a7f37; --late:#b42318; --pend:#9a6700; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --rule:#333; --link:#6aa9f0; --panel:#222426; --ok:#4cc06a; --late:#ff7b72; --pend:#e3b341; } }
+  /* Theme: the same inks, rules and accent as the charts (src/build_site.py, "Site theme"). The highlight
+     never relies on color alone: highlighted rows are also bold and carry a left rule. */
+  :root { --bg:#ffffff; --text:#191919; --muted:#666666; --rule:#e7e7e7; --axis:#c2c2c2; --link:#1f6fc8; --panel:#f6f6f6; --ok:#1a7f37; --late:#b42318; --pend:#9a6700; --accent:#6a4ce2; --hl:#f1eefc; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --rule:#303030; --axis:#474747; --link:#6aa9f0; --panel:#222222; --ok:#4cc06a; --late:#ff7b72; --pend:#e3b341; --accent:#9887ef; --hl:#29243f; } }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
   main { max-width:1040px; margin:0 auto; padding:24px 20px 64px; }
   h1 { font-size:1.7rem; margin:0 0 4px; } h2.group { font-size:1.45rem; margin:64px 0 0; }
   h3 { font-size:1.15rem; margin:40px 0 6px; } nav ol ol { margin:2px 0 8px; }
   .sub, .missing, details, footer { color:var(--muted); font-size:.92rem; }
   a { color:var(--link); } section { border-top:1px solid var(--rule); }
-  .js-plotly-plot { background:#fff; border-radius:6px; }
+  .js-plotly-plot { background:#fff; border-radius:6px; padding:4px 0; }
   ul.cite li { margin-bottom:6px; }
   div.bs { overflow-x:auto; margin:12px 0 20px; }
   table.bs { border-collapse:collapse; font-size:0.92rem; font-variant-numeric:tabular-nums; min-width:560px; }
-  table.bs caption { text-align:left; font-weight:600; padding:4px 0 6px; }
+  table.bs caption { text-align:left; font-weight:600; padding:4px 0 6px; color:var(--text); }
   table.bs th, table.bs td { padding:3px 10px; border-bottom:1px solid var(--rule); }
   table.bs td { text-align:right; white-space:nowrap; }
-  table.bs thead th { text-align:right; vertical-align:bottom; border-bottom:2px solid var(--text); font-weight:600; }
+  table.bs thead th { text-align:right; vertical-align:bottom; border-bottom:1.5px solid var(--text); font-weight:600; color:var(--muted); font-size:.95em; }
   table.bs tbody th { text-align:left; font-weight:400; }
   table.bs td.chg { color:var(--muted); }
   table.bs tr.sub th { padding-left:24px; }
   table.bs tr.computed th, table.bs tr.computed td { font-style:italic; }
-  table.bs tr.fc th, table.bs tr.fc td { background:#fff1dc; font-weight:600; }
+  table.bs tr.fc th, table.bs tr.fc td { background:var(--hl); font-weight:600; }
+  table.bs tr.fc th { box-shadow:inset 3px 0 0 var(--accent); }
   table.bs .unit, table.bs .note, p.bsnote { color:var(--muted); font-size:0.85em; }
   .freshbox { margin:8px 0 12px; }
   p.fresh { margin:4px 0; padding:6px 10px; border-left:4px solid var(--rule); background:var(--panel); font-size:.9rem; line-height:1.45; }
