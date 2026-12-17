@@ -358,6 +358,6 @@ def run(ctx):
             fc[c] = (pt, pt - half, pt + half)
         ens = dict(key="ENS", name="Ensemble: equal-weight average of M1 to M5", fc=fc, rmse=r,
                    mean_rmse=float(np.mean(list(r.values()))))
-    return dict(ens=ens, P=P, T=int(T), models=models, best=best, rmse=rmse, oos=(min(oos_years), max(oos_years)),
+    return dict(ens=ens, err=err, P=P, T=int(T), models=models, best=best, rmse=rmse, oos=(min(oos_years), max(oos_years)),
                 n_oos=len(oos_years), hist=(min(hist), max(hist)),
                 last={c: float(P.at[T - 1, c]) for c in CROPS}, basis=str(P.at[T, "price_basis"]))
