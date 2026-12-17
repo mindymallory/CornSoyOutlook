@@ -82,9 +82,10 @@ def main():
 
 
 def planted(key):
-    """U.S. planted acres, corn (all purposes) and soybeans: the latest estimate for each year."""
+    """U.S. planted acres, corn (all purposes), soybeans and all wheat: the latest estimate for each year."""
     rows = []
-    for crop, sd in (("CORN", "CORN - ACRES PLANTED"), ("SOYBEANS", "SOYBEANS - ACRES PLANTED")):
+    for crop, sd in (("CORN", "CORN - ACRES PLANTED"), ("SOYBEANS", "SOYBEANS - ACRES PLANTED"),
+                     ("WHEAT", "WHEAT - ACRES PLANTED")):
         d = safe_query(key, sd, {"year__GE": "1990"}, "planted acres")
         if d.empty:
             continue
