@@ -48,6 +48,7 @@ META = {
     "nass_us_planted_acres": ("NASS planted acres", "nass_crop_production_annual"),
     "nass_acreage_detail": ("NASS planted acres by estimate, wheat classes, yields", "nass_crop_production_annual"),
     "ers_wheat_costs": ("ERS wheat costs and returns", "ers_costs_returns"),
+    "usda_baseline_planted": ("USDA Agricultural Baseline Projections, planted acres", None),
     "worldbank_fertilizer": ("World Bank Pink Sheet fertilizer prices", None),
     "barchart_nearby": ("Barchart nearby futures (corn, soybeans)", None),
     "barchart_heating_oil": ("Barchart nearby heating oil futures", None),
@@ -174,6 +175,9 @@ def _latest(name: str, df: pd.DataFrame):
         p = pd.to_datetime(df["month"])
         m = p.max()
         return f"{m:%B %Y}", f"{m:%Y-%m}", p == m
+    if name == "usda_baseline_planted":
+        v = df["vintage"].astype(int)
+        return f"projections to {v.max()} (first projected crop {v.max() - 9})", str(v.max()), v == v.max()
     if name in ("barchart_nearby", "barchart_heating_oil"):
         d = pd.to_datetime(df["date"])
         m = d.max()
