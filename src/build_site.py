@@ -24,21 +24,21 @@ SITE = ROOT / "site"
 (SITE / "data").mkdir(parents=True, exist_ok=True)
 
 # ---- Site theme. One set of rules for every chart (the table CSS in site_template.html matches):
-#  * Color means the same thing everywhere. Crops own blue, orange and aqua (slots 1-3 of the validated
-#    reference palette, which pass every color-blindness check as a set).
+#  * Color means the same thing everywhere. Crops own gold (corn), green (soybeans) and blue (wheat),
+#    which pass every color-blindness check as a set, in light and dark mode. No orange anywhere.
 #  * Anything that is not a crop (costs, income, countries, indexes) draws from SERIES, which leaves out
-#    the crop hues so a blue line always means corn. One such series alone is violet.
+#    the crop hues so a gold line always means corn. One such series alone is violet.
 #  * Comparisons (averages, earlier years, fits, the world total) are gray; reference lines lighter gray.
 #  * A projection is the series' own color, dotted; the latest value a filled diamond with a dark
 #    outline; a projected point an open diamond.
 #  * Fertilizer products need eight colors, so they use the full reference order in fixed slots.
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-COLOR = {"CORN": "#257de0", "SOYBEANS": "#f47230", "WHEAT": "#00b894"}
-VIOLET, GREEN, MAGENTA, YELLOW, RED = "#6a4ce2", "#008a17", "#ee7fac", "#f2a600", "#ec4647"
-SERIES = [VIOLET, GREEN, MAGENTA, YELLOW]            # non-crop categories, in this order
+COLOR = {"CORN": "#B58500", "SOYBEANS": "#2E7D4F", "WHEAT": "#3D6BB3"}
+VIOLET, TEAL, RUST, ROSE, RED = "#6a4ce2", "#00897b", "#B5462B", "#d6589b", "#ec4647"
+SERIES = [VIOLET, TEAL, RUST, ROSE]            # non-crop categories, in this order
 ACCENT = VIOLET                                      # a single non-crop series
 GRAY, LIGHT = "#8a8a8a", "#b5b5b5"                   # comparison series; reference lines
-COUNTRY = {"US": VIOLET, "BR": GREEN, "AR": MAGENTA, "UP": YELLOW}
+COUNTRY = {"US": VIOLET, "BR": TEAL, "AR": RUST, "UP": ROSE}
 LABEL = {"CORN": "Corn", "SOYBEANS": "Soybeans"}
 DIAMOND = dict(symbol="diamond", size=14, line=dict(color=INK, width=1.5))
 
@@ -258,7 +258,7 @@ def chart_use_shares(ctx):
                         legendgroup="x", showlegend=j == 1, row=1, col=j)
         fig.add_scatter(x=df.index, y=df.domestic_share,
                         name="Domestic processing (corn: food, seed and industrial, incl. ethanol; soybeans: crush)",
-                        line=dict(color=GREEN, width=2), legendgroup="d", showlegend=j == 1, row=1, col=j)
+                        line=dict(color=TEAL, width=2), legendgroup="d", showlegend=j == 1, row=1, col=j)
         out.append(df.assign(crop=crop).reset_index())
     fig.update_layout(**{**LAYOUT, "height": 440})
     fig.update_yaxes(title_text="% of total use", row=1, col=1)
@@ -273,7 +273,7 @@ def chart_stocks_to_use(ctx):
     out = []
     for j, crop in enumerate(("CORN", "SOYBEANS"), start=1):
         rows = {}
-        for key, label, color in (("WORLD", "World", GRAY), ("WORLD_EX_CN", "World excluding China", GREEN),
+        for key, label, color in (("WORLD", "World", GRAY), ("WORLD_EX_CN", "World excluding China", TEAL),
                                   ("US", "United States", COUNTRY["US"])):
             es = psd_attr(psd, crop, "Ending Stocks", key)
             use = psd_attr(psd, crop, "Domestic Consumption", key)
@@ -412,7 +412,7 @@ BU_PER_1000T = {"CORN": 39.3679 / 1000, "SOYBEANS": 36.7437 / 1000}  # 1,000 t -
 BUAC_PER_TH = {"CORN": 15.9316, "SOYBEANS": 14.8698}                 # t/ha -> bu/acre
 ACRES_PER_1000HA = 2.471054 / 1000                                     # 1,000 ha -> million acres
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-EXPORTS_C, DOMPROC_C, FEED_C, OTHER_C = VIOLET, GREEN, YELLOW, GRAY
+EXPORTS_C, DOMPROC_C, FEED_C, OTHER_C = VIOLET, TEAL, ROSE, GRAY
 
 
 def my_label(y):
@@ -672,7 +672,7 @@ def chart_returns(ctx):
         fig.add_scatter(x=op.index, y=op.values, name="Over operating costs", line=dict(color=VIOLET, width=2),
                         legendgroup="op", showlegend=j == 1, row=1, col=j)
         fig.add_scatter(x=tot.index, y=tot.values, name="Over total costs (incl. land, labor, machinery, overhead)",
-                        line=dict(color=GREEN, width=2), legendgroup="tot", showlegend=j == 1, row=1, col=j)
+                        line=dict(color=TEAL, width=2), legendgroup="tot", showlegend=j == 1, row=1, col=j)
         fig.add_hline(y=0, line=dict(color=LIGHT, width=1), row=1, col=j)
         out.append(pd.DataFrame({"over_operating": op, "over_total_costs": tot}).assign(crop=crop).reset_index(names="year"))
     fig.update_layout(**{**LAYOUT, "height": 440})
@@ -695,7 +695,7 @@ def chart_breakeven(ctx):
         fig.add_scatter(x=price.index, y=price.values, name="Harvest-time price received",
                         line=dict(color=INK, width=2.5), legendgroup="p", showlegend=show, row=1, col=j)
         fig.add_scatter(x=tot.index, y=tot.values, name="Total costs per bushel (break-even)",
-                        line=dict(color=GREEN, width=2), legendgroup="t", showlegend=show, row=1, col=j)
+                        line=dict(color=TEAL, width=2), legendgroup="t", showlegend=show, row=1, col=j)
         fig.add_scatter(x=op.index, y=op.values, name="Operating costs per bushel",
                         line=dict(color=VIOLET, width=2), legendgroup="o", showlegend=show, row=1, col=j)
         d = pd.DataFrame({"harvest_price": price, "total_cost_per_bu": tot, "operating_cost_per_bu": op,
@@ -704,7 +704,7 @@ def chart_breakeven(ctx):
             # Forecast years carry no yield; divide by the 2021-latest average yield and say so.
             f = fc[(fc.Commodity == crop)]
             avg_y = yld.loc[yld.index.max() - 4:].mean()
-            for item, col, color in (("Total, costs listed", "t", GREEN), ("Total, operating costs", "o", VIOLET)):
+            for item, col, color in (("Total, costs listed", "t", TEAL), ("Total, operating costs", "o", VIOLET)):
                 v = f[f.Item == item].assign(y=lambda x: x.Year.astype(str).str[:4].astype(int))
                 if v.empty:
                     continue
@@ -726,7 +726,7 @@ def chart_cost_components(ctx):
     car, fc = ctx["car"], ctx["car_fc"]
     if car is None:
         return None
-    items = [("Fertilizer", VIOLET), ("Seed", GREEN), ("Chemicals", MAGENTA),
+    items = [("Fertilizer", VIOLET), ("Seed", TEAL), ("Chemicals", RUST),
              ("Total, operating costs", INK)]
     fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08, shared_yaxes=True)
     out = []
@@ -1105,8 +1105,8 @@ def chart_heating_oil(ctx):
     return fig, d.assign(date=d.date.dt.date)
 
 
-FERT_COLOR = {"Anhydrous ammonia": "#257de0", "Urea": "#f47230", "UAN 28%": "#00b894", "UAN 32%": "#f2a600",
-              "DAP": "#ee7fac", "MAP": "#008a17", "Potash": "#6a4ce2", "TSP": "#ec4647"}
+FERT_COLOR = {"Anhydrous ammonia": "#3D6BB3", "Urea": RUST, "UAN 28%": TEAL, "UAN 32%": VIOLET,
+              "DAP": ROSE, "MAP": "#2E7D4F", "Potash": "#B58500", "TSP": VIOLET}  # TSP only in the World Bank chart
 WB_COLORS = {"Urea": FERT_COLOR["Urea"], "DAP": FERT_COLOR["DAP"], "TSP": FERT_COLOR["TSP"],
              "Potassium chloride (potash)": FERT_COLOR["Potash"]}
 
@@ -1152,9 +1152,8 @@ def _value(df, word):
 
 # (match in the product name, legend name, color). MAP is the dry 11-52-0 product and potash the
 # red 0-0-60, the products the report quotes in every issue.
-FERT_ORDER = [("anhydrous", "Anhydrous ammonia", "#257de0"), ("urea", "Urea", "#f47230"),
-              ("28-0-0", "UAN 28%", "#00b894"), ("32-0-0", "UAN 32%", "#f2a600"),
-              ("18-46-0", "DAP", "#ee7fac"), ("11-52-0", "MAP", "#008a17"), ("0-0-60", "Potash", "#6a4ce2")]
+FERT_ORDER = [(k, n, FERT_COLOR[n]) for k, n in (("anhydrous", "Anhydrous ammonia"), ("urea", "Urea"),
+              ("28-0-0", "UAN 28%"), ("32-0-0", "UAN 32%"), ("18-46-0", "DAP"), ("11-52-0", "MAP"), ("0-0-60", "Potash"))]
 
 
 def chart_fertilizer(ctx):
@@ -1222,8 +1221,8 @@ def chart_basis(ctx):
     return fig, pd.concat(out)
 
 
-FEED_COLORS = {"Soybean oil": COLOR["SOYBEANS"], "Corn oil": COLOR["CORN"], "Canola oil": YELLOW, "Tallow": VIOLET,
-               "Yellow grease (incl. used cooking oil)": GREEN}  # oils from a crop wear that crop's color
+FEED_COLORS = {"Soybean oil": COLOR["SOYBEANS"], "Corn oil": COLOR["CORN"], "Canola oil": ROSE, "Tallow": VIOLET,
+               "Yellow grease (incl. used cooking oil)": RUST}  # oils from a crop wear that crop's color
 
 
 def chart_feedstocks(ctx):
@@ -1377,7 +1376,7 @@ def chart_farm_income(ctx):
     f = ctx["fiw"]
     if f is None:
         return None
-    colors = {"Net farm income": VIOLET, "Net cash farm income": GREEN, "Government payments": MAGENTA}
+    colors = {"Net farm income": VIOLET, "Net cash farm income": TEAL, "Government payments": RUST}
     fig, rows = go.Figure(), []
     for v, color in colors.items():
         s = f[(f.variable == v) & (f.year >= 2000)].set_index("year")["thousand_usd"].sort_index() / 1e6
@@ -1426,7 +1425,7 @@ def chart_paid_received(ctx):
     if ix is None:
         return None
     fig = go.Figure()
-    for name, color in (("Prices received", VIOLET), ("Prices paid", GREEN)):
+    for name, color in (("Prices received", VIOLET), ("Prices paid", TEAL)):
         s = ix[(ix["index"] == name) & (ix.year >= 1990)].sort_values("year")
         fig.add_scatter(x=s.year, y=s.value, name=name + (" (all farm commodities)" if "received" in name else
                                                        " (commodities, services, interest, taxes and wages)"),
