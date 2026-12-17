@@ -13,8 +13,6 @@ Window:   January 1 to March 1 of the planting year (the weeks before Prospectiv
           average of the year before (the fall window when winter wheat is sown).
 Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
           return nothing), the last 200 trading days, written to barchart_nearby.csv.
-Heating oil: NYMEX NY Harbor ULSD front month (HO*0, HO*1 if that returns nothing), the last 200
-          trading days, written to barchart_heating_oil.csv (dollars per gallon).
 Output:   one row per planting year with the window's average daily close of each contract, plus a
           row for the next planting year holding the latest close, if its window has not started.
 """
@@ -96,33 +94,12 @@ def nearby(key, today):
               "barchart_nearby", "Barchart OnDemand getHistory (CBOT nearby corn and soybean futures)")
 
 
-def heating_oil(key, today):
-    """Last 200 trading days of the front-month NYMEX heating oil (ULSD) contract."""
-    for sym in ("HO*0", "HO*1"):
-        try:
-            d = history(key, sym, today - timedelta(days=330), today)
-        except Exception as e:
-            print(f"::warning::Barchart {sym}: {e}")
-            continue
-        if not d.empty:
-            d = d.sort_values("date").tail(200)
-            print(f"Barchart heating oil {sym}: {d.date.min():%Y-%m-%d} to {d.date.max():%Y-%m-%d}, {len(d)} days")
-            write_csv(d.assign(symbol=sym, date=d.date.dt.date.astype(str))[["symbol", "date", "close"]],
-                      "barchart_heating_oil", "Barchart OnDemand getHistory (NYMEX nearby heating oil futures)")
-            return
-    print("::warning::Barchart heating oil: no bars for HO*0 or HO*1")
-
-
 def main():
     key = optional_env("BARCHART_API_KEY", "the futures charts")
     if not key:
         return
     today = date.today()
     nearby(key, today)
-    try:
-        heating_oil(key, today)
-    except Exception as e:
-        print(f"::warning::Barchart heating oil: {e!r}")
     rows, missing = [], []
     for y in range(FIRST_YEAR, today.year + 2):
         start, end = date(y, 1, 1), date(y, 3, 1)

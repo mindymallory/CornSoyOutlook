@@ -1,16 +1,4 @@
 {
-  "barchart_heating_oil": {
-    "checked_utc": "2026-12-17T20:28+00:00",
-    "first_seen_utc": "2026-12-17T18:59+00:00",
-    "latest_key": "2026-12-16",
-    "latest_obs": "settle of Wed Dec 16, 2026",
-    "release_basis": "not stated by the source",
-    "release_et": null,
-    "rows": 200,
-    "sha1": "5b7aab440f05",
-    "source": "Barchart OnDemand getHistory (NYMEX nearby heating oil futures)",
-    "updated_utc": "2026-12-17T18:59+00:00"
-  },
   "barchart_nearby": {
     "checked_utc": "2026-12-17T20:28+00:00",
     "first_seen_utc": "2026-12-17T16:34+00:00",

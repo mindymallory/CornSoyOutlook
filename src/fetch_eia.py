@@ -8,6 +8,8 @@ Series:
     soybean oil, corn oil, canola oil, tallow, yellow grease (includes used cooking oil)
   Weekly Petroleum Status Report, fuel ethanol production (thousand barrels per day),
   Wednesdays 10:30 AM ET.
+  Gasoline and Diesel Fuel Update, U.S. average retail price of on-highway No. 2 diesel (dollars per
+  gallon, taxes included), price as of each Monday, published Monday afternoon.
 """
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ FEEDSTOCKS = {
     "Soybean oil, renewable diesel plants": "PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M",
 }
 ETHANOL = "PET.W_EPOOXE_YOP_NUS_MBBLD.W"
+DIESEL = "PET.EMD_EPD2D_PTE_NUS_DPG.W"
 
 
 def series(key: str, sid: str) -> pd.DataFrame:
@@ -63,6 +66,12 @@ def main():
     eth = series(key, ETHANOL).rename(columns={"period": "week_ending", "value": "thousand_bbl_per_day"})
     write_csv(eth.sort_values("week_ending"), "eia_weekly_ethanol",
               "U.S. EIA, Weekly Petroleum Status Report, fuel ethanol production")
+    try:
+        dsl = series(key, DIESEL).rename(columns={"period": "week_of", "value": "usd_per_gal"})
+        write_csv(dsl.dropna().sort_values("week_of"), "eia_weekly_diesel",
+                  "U.S. EIA, Gasoline and Diesel Fuel Update, U.S. retail on-highway diesel price")
+    except Exception as e:
+        print(f"::warning::EIA diesel ({DIESEL}) failed: {e}")
 
 
 if __name__ == "__main__":
