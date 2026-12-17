@@ -37,8 +37,8 @@ CITE = {
             "weekly data. https://apps.fas.usda.gov/export-sales/"),
     "ers_feed": ("U.S. Department of Agriculture, Economic Research Service. Feed Grains Database: Yearbook Tables. "
                  "https://www.ers.usda.gov/data-products/feed-grains-database/"),
-    "ers_car": ("U.S. Department of Agriculture, Economic Research Service. Commodity Costs and Returns, corn and "
-                "soybeans, and Cost-of-Production Forecasts for Major U.S. Field Crops. "
+    "ers_car": ("U.S. Department of Agriculture, Economic Research Service. Commodity Costs and Returns, corn, "
+                "soybeans and wheat, and Cost-of-Production Forecasts for Major U.S. Field Crops. "
                 "https://www.ers.usda.gov/data-products/commodity-costs-and-returns"),
     "ers_fiw": ("U.S. Department of Agriculture, Economic Research Service. Farm Income and Wealth Statistics. "
                 "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics"),
@@ -851,70 +851,30 @@ def chart_acres_futures(ctx):
 
 # ---- Acreage system: corn, soybean and wheat planted acres on last year's acres and pre-planting futures.
 ACRE_CROPS = [("CORN", "Corn"), ("SOYBEANS", "Soybeans"), ("WHEAT", "Wheat")]
-ACRE_REGS = [("const", "Constant"), ("corn_lag", "Corn acres, previous year"),
-             ("soy_lag", "Soybean acres, previous year"), ("wheat_lag", "Wheat acres, previous year"),
-             ("p_corn", "December corn futures ($/bu)"), ("p_soy", "November soybean futures ($/bu)"),
-             ("p_wheat", "July wheat futures ($/bu)"), ("r_soy_corn", "Soybean ÷ corn futures ratio"),
-             ("r_wheat_corn", "Wheat ÷ corn futures ratio")]
+
+
+def acreage_models(ctx):
+    """All acreage specifications, scored out of sample (src/acreage.py); cached in ctx."""
+    if "acre_models" not in ctx:
+        import acreage
+        try:
+            ctx["acre_models"] = acreage.run(ctx)
+        except Exception as e:
+            print(f"acreage models: {e!r}")
+            ctx["acre_models"] = None
+    return ctx["acre_models"]
 
 
 def acreage_system(ctx):
-    """Fit the three acreage equations and forecast the next planting year; cached in ctx.
-
-    Every equation has the same regressors, so seemingly unrelated regression gives the same
-    coefficients as equation-by-equation OLS; the cross-equation residual correlation is reported.
-    The forecast year is the latest futures year with no NASS corn acres yet, so the table moves to
-    the next crop year on its own once USDA publishes acres."""
-    if "acre_sys" in ctx:
-        return ctx["acre_sys"]
-    ctx["acre_sys"] = None
-    a, f = ctx.get("acres"), ctx.get("bcf")
-    if a is None or f is None or f.empty or "wheat_close" not in f:
+    """The headline forecast (the model with the lowest out-of-sample error), in the form the
+    acreage scatters read: {T, res: {crop: {fc, lo, hi}}}."""
+    r = acreage_models(ctx)
+    if r is None:
         return None
-    w = a.pivot_table(index="year", columns="crop", values="planted_acres") / 1e6
-    if not {c for c, _ in ACRE_CROPS} <= set(w.columns):
-        return None
-    f = f.set_index("year")
-    X = pd.DataFrame({"corn_lag": w.CORN.rename(lambda y: y + 1),
-                      "soy_lag": w.SOYBEANS.rename(lambda y: y + 1),
-                      "wheat_lag": w.WHEAT.rename(lambda y: y + 1)})
-    P = pd.DataFrame({"p_corn": f.corn_close / 100, "p_soy": f.soy_close / 100,
-                      "p_wheat": pd.to_numeric(f.wheat_close, errors="coerce") / 100})
-    P["r_soy_corn"], P["r_wheat_corn"] = P.p_soy / P.p_corn, P.p_wheat / P.p_corn
-    X = X.join(P, how="inner")
-    X.insert(0, "const", 1.0)
-    Y = w[[c for c, _ in ACRE_CROPS]]
-    est = X.join(Y, how="inner").dropna()
-    est = est[est.index >= 2000]
-    k = len(ACRE_REGS)
-    if len(est) < k + 5:
-        return None
-    future = [y for y in X.dropna().index if y not in Y.CORN.dropna().index and y > est.index.max()]
-    if not future:
-        return None
-    T = max(future)
-    x0 = X.loc[T, [r for r, _ in ACRE_REGS]].to_numpy(dtype=float)
-    Xm = est[[r for r, _ in ACRE_REGS]].to_numpy(dtype=float)
-    XtXi = np.linalg.pinv(Xm.T @ Xm)
-    n = len(est)
-    res, resid = {}, {}
-    for crop, _ in ACRE_CROPS:
-        y = est[crop].to_numpy(dtype=float)
-        b = XtXi @ Xm.T @ y
-        e = y - Xm @ b
-        s2 = e @ e / (n - k)
-        se = np.sqrt(np.diag(XtXi) * s2)
-        r2 = 1 - (e @ e) / ((y - y.mean()) @ (y - y.mean()))
-        yhat = float(x0 @ b)
-        sef = float(np.sqrt(s2 * (1 + x0 @ XtXi @ x0)))
-        res[crop] = dict(b=b, se=se, r2=r2, s=np.sqrt(s2), fc=yhat, sef=sef, last=float(w.loc[T - 1, crop]))
-        resid[crop] = e
-    corr = np.corrcoef(np.vstack([resid[c] for c, _ in ACRE_CROPS]))
-    row = f.loc[T]
-    ctx["acre_sys"] = dict(res=res, n=n, k=k, first=int(est.index.min()), last=int(est.index.max()), T=int(T),
-                           x0=dict(zip([r for r, _ in ACRE_REGS], x0)), corr=corr,
-                           window=str(row.window), through=str(row.through))
-    return ctx["acre_sys"]
+    m = r["models"][r["best"]]
+    return dict(T=r["T"], best=r["best"], name=m["name"],
+                res={c: dict(fc=float(m["fc"][c][0]), lo=float(m["fc"][c][1]), hi=float(m["fc"][c][2]))
+                     for c, _ in ACRE_CROPS})
 
 
 def wasde_planted(ctx, year):
@@ -941,59 +901,130 @@ def wasde_planted(ctx, year):
 
 def _stars(b, se, df):
     from scipy import stats
-    if not se or not np.isfinite(se):
+    if se is None or not np.isfinite(se) or se == 0:
         return ""
     p = 2 * stats.t.sf(abs(b / se), df)
     return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.10 else ""
 
 
 def chart_acreage_model(ctx):
-    m = acreage_system(ctx)
-    if m is None:
+    """Forecast comparison: every specification's out-of-sample error and next-year forecast."""
+    r = acreage_models(ctx)
+    if r is None:
         return None
-    T, res = m["T"], m["res"]
-    head = "".join(f"<th>{lab}</th>" for _, lab in ACRE_CROPS)
+    import acreage
+    T, best, rm = r["T"], r["best"], r["rmse"]
+    f0, f1 = r["oos"]
+    crops = [c for c, _ in ACRE_CROPS]
+    head = ("<tr><th rowspan=2></th><th colspan=3>Out-of-sample error, " + f"{f0}-{f1}" +
+            " (RMSE, million acres)</th><th colspan=3>" + f"{T}" + " forecast (million acres)</th></tr><tr>" +
+            "".join(f"<th>{lab}</th>" for _, lab in ACRE_CROPS) * 2 + "</tr>")
     body, rows = [], []
-    for i, (r, lab) in enumerate(ACRE_REGS):
-        dof = m["n"] - m["k"]
-        cells = "".join(f"<td>{res[c]['b'][i]:,.2f}{_stars(res[c]['b'][i], res[c]['se'][i], dof)}"
-                        f"<br><span class=note>({res[c]['se'][i]:,.2f})</span></td>" for c, _ in ACRE_CROPS)
-        body.append(f"<tr><th scope=row>{html.escape(lab)}</th>{cells}</tr>")
-        rows += [dict(term=lab, crop=cl, coef=res[c]["b"][i], se=res[c]["se"][i]) for c, cl in ACRE_CROPS]
-    stat = lambda lab, fn: f"<tr class=computed><th scope=row>{lab}</th>" + "".join(
-        f"<td>{fn(res[c])}</td>" for c, _ in ACRE_CROPS) + "</tr>"
-    body.append(stat("R²", lambda r: f"{r['r2']:.2f}"))
-    body.append(stat("Residual standard error (million acres)", lambda r: f"{r['s']:.2f}"))
-    body.append(stat(f"{T - 1} planted acres (million)", lambda r: f"{r['last']:.1f}"))
-    body.append(f"<tr class=fc><th scope=row>{T} forecast (million acres)</th>" + "".join(
-        f"<td>{res[c]['fc']:.1f}<br><span class=note>{res[c]['fc'] - 1.96 * res[c]['sef']:.1f} to "
-        f"{res[c]['fc'] + 1.96 * res[c]['sef']:.1f}</span></td>" for c, _ in ACRE_CROPS) + "</tr>")
-    body.append(f"<tr class=fc><th scope=row>Change from {T - 1} (million acres)</th>" + "".join(
-        f"<td>{res[c]['fc'] - res[c]['last']:+.1f}</td>" for c, _ in ACRE_CROPS) + "</tr>")
+    num = lambda v: "" if v is None or not np.isfinite(v) else f"{v:.2f}"
+    for k, m in r["models"].items():
+        cls = " class=fc" if k == best else ""
+        lab = f"{k}. {html.escape(m['name'])}" + (" (headline)" if k == best else "")
+        fc = "".join(f"<td>{m['fc'][c][0]:.1f}<br><span class=note>{m['fc'][c][1]:.1f} to {m['fc'][c][2]:.1f}</span></td>"
+                     for c in crops)
+        body.append(f"<tr{cls}><th scope=row>{lab}</th>" + "".join(f"<td>{num(m['rmse'][c])}</td>" for c in crops) + fc + "</tr>")
+        rows += [dict(model=k, name=m["name"], crop=cl, oos_rmse=m["rmse"][c], forecast=m["fc"][c][0],
+                      low95=m["fc"][c][1], high95=m["fc"][c][2]) for c, cl in ACRE_CROPS]
+    P = r["P"]
+    pp_now = {c: P.at[T, f"PP_{c}"] for c in crops if T in P.index and np.isfinite(P.at[T, f"PP_{c}"])}
+    bench = [("naive", f"Benchmark: last year's acres", {c: r["last"][c] for c in crops}),
+             ("pp", "Benchmark: NASS Prospective Plantings (March)", pp_now)]
+    for k, lab, fc in bench:
+        body.append(f"<tr class=computed><th scope=row>{lab}</th>" + "".join(f"<td>{num(rm[k][c][0])}</td>" for c in crops)
+                    + "".join(f"<td>{fc[c]:.1f}</td>" if c in fc else
+                              ("<td><span class=note>March 31</span></td>" if k == "pp" else "<td></td>") for c in crops) + "</tr>")
+        rows += [dict(model=k, name=lab, crop=cl, oos_rmse=rm[k][c][0], forecast=fc.get(c)) for c, cl in ACRE_CROPS]
     wp = wasde_planted(ctx, T)
     my = f"{T}/{(T + 1) % 100:02d}"
-    body.append(f"<tr class=fc><th scope=row>USDA WASDE, {my} planted (million acres)</th>" + "".join(
+    body.append(f"<tr class=computed><th scope=row>USDA WASDE, {my} planted</th><td colspan=3></td>" + "".join(
         (f"<td>{wp[c][0]:.1f}<br><span class=note>{wp[c][1]}</span></td>" if c in wp
-         else f"<td><span class=note>Not until the May {T} WASDE</span></td>")
-        for c, _ in ACRE_CROPS) + "</tr>")
-    x0 = m["x0"]
-    when = (f"latest close on {m['through']}" if m["window"] == "latest close"
-            else f"average of daily closes, Jan 1 to {m['through']}")
-    c = m["corr"]
-    note = (f"<p class=bsnote>Estimated on planting years {m['first']} to {m['last']} (n = {m['n']}, "
-            f"{m['k']} coefficients per equation). Standard errors in parentheses; *, ** and *** mark significance at the "
-            f"10%, 5% and 1% levels (two-sided t test, {m['n'] - m['k']} degrees of freedom). The {T} forecast uses {T - 1} "
-            f"acres and {T} contracts ({when}): December corn ${x0['p_corn']:.2f}, November soybeans "
-            f"${x0['p_soy']:.2f}, July wheat ${x0['p_wheat']:.2f}, ratios {x0['r_soy_corn']:.2f} and "
-            f"{x0['r_wheat_corn']:.2f}. The range under each forecast is a 95% prediction interval. "
-            f"Residual correlations: corn and soybeans {c[0, 1]:.2f}, corn and wheat {c[0, 2]:.2f}, "
-            f"soybeans and wheat {c[1, 2]:.2f}.</p>")
-    rows += [dict(term=f"{T} forecast", crop=cl, coef=res[c_]["fc"], se=res[c_]["sef"]) for c_, cl in ACRE_CROPS]
-    rows += [dict(term=f"USDA WASDE {my} planted", crop=cl, coef=wp[c_][0], se=np.nan)
-             for c_, cl in ACRE_CROPS if c_ in wp]
-    table = (f'<div class="bs"><table class="bs"><caption>Planted acres, million: {T} forecast from the '
-             f'three-equation system</caption><thead><tr><th></th>{head}</tr></thead><tbody>'
-             + "".join(body) + "</tbody></table></div>" + note)
+         else f"<td><span class=note>Not until the May {T} WASDE</span></td>") for c in crops) + "</tr>")
+    h = r["models"][best]
+    body.append(f"<tr class=fc><th scope=row>Headline: change from {T - 1} (million acres)</th><td colspan=3></td>" +
+                "".join(f"<td>{h['fc'][c][0] - r['last'][c]:+.1f}</td>" for c in crops) + "</tr>")
+    ww = next((m["ww_note"] for m in r["models"].values() if m.get("ww_note")), None)
+    wsplit = ""
+    if "_WW" in h["fc"]:
+        wsplit = (f" In the headline model, {T} wheat is {h['fc']['_WW']:.1f} million acres of winter wheat, from the "
+                  f"{ww}, plus {h['fc']['_SW']:.1f} of spring and durum.")
+    prices = P.loc[T]
+    note = (f"<p class=bsnote>Each model is re-estimated for every year from {f0} to {f1} on earlier years only "
+            f"({r['hist'][0]} onward) and forecasts that year from February information; the error is the root "
+            f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is the model "
+            f"with the lowest average error across the three crops. Ranges are 95% prediction intervals (for the "
+            f"ridge model, the forecast plus or minus 1.96 times its out-of-sample error). Prospective Plantings "
+            f"is a March farmer survey, so it uses information no model here has. The {T} forecasts use "
+            f"{T - 1} acres and {T} contracts ({r['basis']}): December corn ${prices.F_CORN:.2f}, November "
+            f"soybeans ${prices.F_SOYBEANS:.2f}, July wheat ${prices.F_WHEAT:.2f}; July wheat averaged "
+            f"${prices.F_WFALL:.2f} from August 15 to September 14, {T - 1}." + wsplit + "</p>")
+    table = (f'<div class="bs"><table class="bs"><caption>Planted acres: {T} forecasts and out-of-sample '
+             f'accuracy of five specifications</caption><thead>{head}</thead><tbody>' + "".join(body) +
+             "</tbody></table></div>" + note)
+    return table, pd.DataFrame(rows)
+
+
+def chart_acreage_coefs(ctx):
+    """Coefficients of the headline specification, with stars; ridge estimates in brackets."""
+    r = acreage_models(ctx)
+    if r is None:
+        return None
+    import acreage
+    best = r["best"]
+    ols_key = "M4" if best == "M5" else best
+    m = r["models"].get(ols_key)
+    rid = r["models"].get("M5") if ols_key == "M4" else None
+    if m is None:
+        return None
+    eqs = list(m["eqs"])
+    regs = list(dict.fromkeys(x for e in eqs for x in m["eqs"][e]["regs"]))
+    log = m["log"]
+    def lab(x):
+        t = acreage.LABEL[x]
+        if not log or x in acreage.LOGGED:
+            return t
+        return "Log of " + (t if t.split()[0] in ("December", "November", "July") else t[0].lower() + t[1:])
+    head = "".join(f"<th>{acreage.EQ_LABEL[e]}</th>" for e in eqs)
+    body, rows = [], []
+    for x in regs:
+        cells = []
+        for e in eqs:
+            q = m["eqs"][e]
+            if x not in q["regs"]:
+                cells.append("<td></td>")
+                continue
+            i = q["regs"].index(x)
+            b, se = q["b"][i], q["se"][i]
+            rr = f"<br><span class=note>[{rid['eqs'][e]['b'][i]:,.3f}]</span>" if rid else ""
+            cells.append(f"<td>{b:,.3f}{_stars(b, se, q['n'] - q['k'])}<br><span class=note>({se:,.3f})</span>{rr}</td>")
+            rows.append(dict(model=ols_key, equation=acreage.EQ_LABEL[e], term=lab(x), coef=b, se=se,
+                             ridge=rid["eqs"][e]["b"][i] if rid else None))
+        body.append(f"<tr><th scope=row>{html.escape(lab(x))}</th>{''.join(cells)}</tr>")
+    stat = lambda name, fn: f"<tr class=computed><th scope=row>{name}</th>" + "".join(
+        f"<td>{fn(m['eqs'][e])}</td>" for e in eqs) + "</tr>"
+    body.append(stat("R²", lambda q: f"{q['r2']:.2f}"))
+    body.append(stat("Residual standard error" + (" (log points)" if log else " (million acres)"), lambda q: f"{q['s']:.3f}"))
+    body.append(stat("Years", lambda q: f"{q['first']}-{q['last']} (n = {q['n']})"))
+    if rid:
+        body.append(f"<tr class=computed><th scope=row>Ridge penalty (standardized), chosen by leave-one-out</th>" +
+                    "".join(f"<td>{rid['eqs'][e]['lam']:.3g}</td>" for e in eqs) + "</tr>")
+    note = ("<p class=bsnote>Least-squares estimates; standard errors in parentheses; *, ** and *** mark "
+            "significance at the 10%, 5% and 1% levels (two-sided t test)." +
+            (" Ridge estimates of the same equations in brackets." if rid else "") +
+            (" Acres and prices are in logs, so a price coefficient is an elasticity: the percent change in "
+             "acres for a 1% change in that price, holding the others fixed." if log else "") + "</p>")
+    title = f"{ols_key}. {html.escape(m['name'])}"
+    table = (f'<div class="bs"><table class="bs"><caption>{title}</caption><thead><tr><th></th>{head}</tr></thead>'
+             f"<tbody>{''.join(body)}</tbody></table></div>" + note)
+    for k, mm in r["models"].items():  # every model's coefficients go in the CSV
+        if k in (ols_key, "M5"):
+            continue
+        for e, q in mm["eqs"].items():
+            for i, x in enumerate(q["regs"]):
+                rows.append(dict(model=k, equation=acreage.EQ_LABEL[e], term=acreage.LABEL[x], coef=q["b"][i], se=q["se"][i]))
     return table, pd.DataFrame(rows)
 
 
@@ -1524,24 +1555,39 @@ CHARTS = [
          series="Barchart getHistory, CBOT November soybeans (ZSX) and December corn (ZCZ), daily close; NASS "
                 "planted acres.",
          cadence="Futures: every scheduled run. Planted acres: Acreage (June 30) and Crop Production."),
-    dict(id="acreage-model", fn=chart_acreage_model, sources=["nass", "barchart"],
-         inputs=["nass_us_planted_acres", "barchart_newcrop_futures"],
+    dict(id="acreage-model", fn=chart_acreage_model, sources=["nass", "barchart", "ers_car"],
+         inputs=["nass_us_planted_acres", "nass_acreage_detail", "barchart_newcrop_futures",
+                 "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs"],
          title="Acreage forecast: corn, soybeans and wheat",
-         text="Three equations, one each for corn, soybean and all-wheat planted acres, each regressed on the "
-              "previous year's planted acres of all three crops, the pre-planting prices of December corn, "
-              "November soybean and July Chicago wheat futures (average of daily closes, January 1 to March 1 of "
-              "the planting year), and two price ratios, soybeans to corn and wheat to corn. Every equation has "
-              "the same regressors, so the system (seemingly unrelated regression) gives the same coefficients as "
-              "fitting each equation by least squares. The highlighted rows are the forecast for the next planting "
-              "year. Before January the forecast uses the latest close of that year's contracts; from January 1 "
-              "it uses the average so far. Once NASS publishes acres for that year, the model is re-estimated "
-              "with it and the table moves to the following year. Prices and ratios enter together and are "
-              "strongly correlated, so individual price coefficients are imprecise even where the forecast is "
-              "stable. Most wheat is winter wheat sown the previous fall, before this price window.",
-         series="NASS planted acres (corn for all purposes, soybeans, all wheat); Barchart getHistory, CBOT "
-                "December corn (ZCZ), November soybeans (ZSX) and July wheat (ZWN), daily close.",
-         cadence="Re-estimated every scheduled run. Futures: every run. Planted acres: Prospective Plantings "
-                 "(March 31), Acreage (June 30) and Crop Production."),
+         text="Five ways of forecasting planted acres, each scored by how well it would have forecast past "
+              "years. Every model uses the previous year's acres. M1 is the original system: acres in levels on "
+              "January to March futures and the soybean/corn and wheat/corn price ratios. M2 takes logs, so "
+              "coefficients are elasticities and the ratios drop out (a log ratio is the difference of two log "
+              "prices already in the equation); prices are February averages, the window crop insurance uses "
+              "to set projected prices. M3 replaces prices with expected net returns per acre: February futures "
+              "times trend yield minus ERS operating costs, which brings fertilizer and other input costs in. "
+              "M4 splits wheat: winter wheat is sown the fall before, so it is taken as given once NASS reports "
+              "winter wheat seedings in January, and before that comes from its own equation on July wheat "
+              "futures in late August and early September; corn, soybean and spring and durum wheat equations "
+              "use February prices and that winter wheat area. M5 is M4 estimated by ridge regression, which "
+              "shrinks the coefficients toward zero to cut the noise from correlated prices with about 25 "
+              "years of data. The highlighted model has the lowest out-of-sample error and supplies the forecast "
+              "shown on the acreage charts above. The table moves to the next planting year once NASS publishes "
+              "acres.",
+         series="NASS planted acres (corn for all purposes, soybeans, all wheat, winter wheat, other spring "
+                "wheat, durum), winter wheat seedings, Prospective Plantings and yields; Barchart getHistory, "
+                "CBOT December corn (ZCZ), November soybeans (ZSX) and July wheat (ZWN), daily close; ERS "
+                "operating costs per planted acre, history and forecasts.",
+         cadence="Re-estimated every scheduled run. Futures: every run. Winter wheat seedings: mid-January. "
+                 "Planted acres: Prospective Plantings (March 31), Acreage (June 30) and Crop Production."),
+    dict(id="acreage-coefs", fn=chart_acreage_coefs, sources=["nass", "barchart", "ers_car"],
+         inputs=["nass_us_planted_acres", "nass_acreage_detail", "barchart_newcrop_futures",
+                 "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs"],
+         title="Acreage model coefficients",
+         text="Coefficients of the model that forecasts best in the table above, estimated on every year "
+              "available. The download has every model's coefficients.",
+         series="As in the acreage forecast table.",
+         cadence="Re-estimated every scheduled run."),
     dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
          title="Indiana cash basis: corn and soybeans",
          text="The average spot basis, cash bid minus the futures contract each bid is quoted against, across "
@@ -1614,7 +1660,7 @@ CHARTS = [
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price", "futures-nearby",
-                               "acres-mya", "acres-futures", "acreage-model"]),
+                               "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
     ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
@@ -1775,6 +1821,7 @@ def main():
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
         "near": load("barchart_nearby"), "wbfert": load("worldbank_fertilizer"),
+        "acdet": load("nass_acreage_detail"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
         if ctx[k] is not None:
