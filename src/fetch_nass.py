@@ -77,6 +77,10 @@ def main():
     write_csv(monthly.sort_values(["crop", "year"]), "nass_us_monthly_price",
               "USDA NASS Quick Stats, Agricultural Prices, monthly price received")
     planted(key)
+    try:
+        acreage_detail(key)
+    except Exception as e:
+        print(f"::warning::NASS acreage detail: {e}")
     if extras(key):
         raise SystemExit(1)
 
@@ -101,6 +105,35 @@ def planted(key):
     out = pd.concat(rows).rename(columns={"value": "planted_acres", "reference_period_desc": "estimate"})
     write_csv(out.sort_values(["crop", "year"]), "nass_us_planted_acres",
               "USDA NASS Quick Stats, planted acres (Acreage, Crop Production)")
+
+# Series for the acreage model: every estimate NASS publishes for a year (March intentions,
+# June Acreage, the final), wheat by class, and yields for trend-yield expected returns.
+ACREAGE_DETAIL = [
+    "CORN - ACRES PLANTED", "SOYBEANS - ACRES PLANTED", "WHEAT - ACRES PLANTED",
+    "WHEAT, WINTER - ACRES PLANTED", "WHEAT, SPRING, (EXCL DURUM) - ACRES PLANTED",
+    "WHEAT, SPRING, DURUM - ACRES PLANTED",
+    "CORN, GRAIN - YIELD, MEASURED IN BU / ACRE", "SOYBEANS - YIELD, MEASURED IN BU / ACRE",
+    "WHEAT - YIELD, MEASURED IN BU / ACRE",
+]
+
+
+def acreage_detail(key):
+    """All annual estimates of the series above since 1990, each with its reference period
+    ("YEAR - MAR ACREAGE" is Prospective Plantings; "YEAR" the final) and NASS load time."""
+    rows = []
+    for sd in ACREAGE_DETAIL:
+        d = safe_query(key, sd, {"year__GE": "1990"}, sd)
+        if d.empty:
+            print(f"::warning::NASS acreage detail: no rows for {sd}")
+            continue
+        d = d[d["freq_desc"] == "ANNUAL"]
+        print(f"NASS {sd}: reference periods {sorted(d['reference_period_desc'].unique())}")
+        rows.append(d[["short_desc", "year", "reference_period_desc", "value", "load_time"]])
+    if rows:
+        write_csv(pd.concat(rows).sort_values(["short_desc", "year", "reference_period_desc"]),
+                  "nass_acreage_detail",
+                  "USDA NASS Quick Stats, planted acres by estimate (Prospective Plantings, Acreage, final), wheat by class, yields")
+
 
 def safe_query(key, short_desc, extra, what):
     """query(), but a 400 (Quick Stats' answer to a filter that matches nothing) returns an empty frame."""

@@ -8,6 +8,9 @@ Contracts: November soybeans (ZSX), December corn (ZCZ) and July Chicago wheat (
            (ZSX26 = November 2026); a year is accepted only when the returned bars fall in the window
            asked for, so a symbol that maps to another decade cannot slip in.
 Window:   January 1 to March 1 of the planting year (the weeks before Prospective Plantings).
+          Also: the February average (the crop-insurance projected-price window for corn and soybeans,
+          used for the July wheat contract too) and, for July wheat, the August 15 to September 14
+          average of the year before (the fall window when winter wheat is sown).
 Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
           return nothing), the last 200 trading days, written to barchart_nearby.csv.
 Output:   one row per planting year with the window's average daily close of each contract, plus a
@@ -61,6 +64,14 @@ def window_avg(key, symbol, start, end):
     return (d.close.mean(), len(d), d.date.max()) if len(d) else None
 
 
+def _avg(d, start, end):
+    """(mean close, trading days, last date) of daily bars between two dates, or None."""
+    if d is None or d.empty:
+        return None
+    d = d[(d.date >= pd.Timestamp(start)) & (d.date <= pd.Timestamp(end))]
+    return (d.close.mean(), len(d), d.date.max()) if len(d) else None
+
+
 def nearby(key, today):
     """Last 200 trading days of the front-month corn and soybean contracts."""
     parts = []
@@ -107,27 +118,45 @@ def main():
             if "soybeans" in rows_now and "corn" in rows_now:
                 (ss, s), (cs, c) = rows_now["soybeans"], rows_now["corn"]
                 ws, w = rows_now.get("wheat", (None, None))
+                fall = None
+                if date(y - 1, 9, 14) <= today:  # winter wheat for this year is already sown
+                    try:
+                        fall = _avg(history(key, f"ZWN{y % 100:02d}", date(y - 1, 8, 1), date(y - 1, 9, 30)),
+                                    date(y - 1, 8, 15), date(y - 1, 9, 14))
+                    except Exception as e:
+                        print(f"::warning::Barchart ZWN{y % 100:02d} fall window: {e}")
                 rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=s.close, corn_close=c.close,
                                  wheat_symbol=ws, wheat_close=None if w is None else w.close,
-                                 days=1, through=min(s.date, c.date).date().isoformat(), window="latest close"))
+                                 days=1, through=min(s.date, c.date).date().isoformat(), window="latest close",
+                                 corn_feb=None, soy_feb=None, wheat_feb=None,
+                                 wheat_fall=None if fall is None else round(fall[0], 4)))
             continue
-        got = {}
+        got, feb, fall = {}, {}, None
+        feb_start, feb_end = date(y, 2, 1), date(y, 3, 1) - timedelta(days=1)
         for crop, root in (("soybeans", "ZSX"), ("corn", "ZCZ"), ("wheat", "ZWN")):
             sym = f"{root}{y % 100:02d}"
+            first = date(y - 1, 8, 1) if crop == "wheat" else start  # wheat also needs the fall before
             try:
-                got[crop] = (sym, window_avg(key, sym, start, min(end, today)))
+                d = history(key, sym, first, min(end, today))
             except Exception as e:
                 print(f"::warning::Barchart {sym}: {e}")
-                got[crop] = (sym, None)
+                d = pd.DataFrame()
+            got[crop] = (sym, _avg(d, start, min(end, today)))
+            feb[crop] = _avg(d, feb_start, feb_end) if today >= feb_end else None
+            if crop == "wheat":
+                fall = _avg(d, date(y - 1, 8, 15), date(y - 1, 9, 14))
             time.sleep(0.3)
         (ss, s), (cs, c), (ws, w) = got["soybeans"], got["corn"], got["wheat"]
         if s is None or c is None:
             missing.append(str(y))
             continue
+        r4 = lambda v: None if v is None else round(v[0], 4)
         rows.append(dict(year=y, soy_symbol=ss, corn_symbol=cs, soy_close=round(s[0], 4), corn_close=round(c[0], 4),
-                         wheat_symbol=ws, wheat_close=None if w is None else round(w[0], 4),
+                         wheat_symbol=ws, wheat_close=r4(w),
                          days=min(s[1], c[1]), through=min(s[2], c[2]).date().isoformat(),
-                         window="Jan 1 to Mar 1" if end <= today else "Jan 1 to date"))
+                         window="Jan 1 to Mar 1" if end <= today else "Jan 1 to date",
+                         corn_feb=r4(feb["corn"]), soy_feb=r4(feb["soybeans"]), wheat_feb=r4(feb["wheat"]),
+                         wheat_fall=r4(fall)))
     if missing:
         print("Barchart: no bars in the Jan 1 to Mar 1 window for planting years", ", ".join(missing))
     if not rows:
