@@ -1573,8 +1573,9 @@ CHARTS = [
 
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
-                               "stocks-to-use", "stocks-price", "futures-nearby"]),
-    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "acres-mya", "acres-futures", "acreage-model", "basis"]),
+                               "stocks-to-use", "stocks-price", "futures-nearby",
+                               "acres-mya", "acres-futures", "acreage-model"]),
+    ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
