@@ -13,6 +13,9 @@ Window:   January 1 to March 1 of the planting year (the weeks before Prospectiv
           average of the year before (the fall window when winter wheat is sown).
 Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
           return nothing), the last 252 trading days (one year), written to barchart_nearby.csv.
+July:     daily closes of each July corn (ZCN) and July soybean (ZSN) contract from the July 2021
+          contracts on, from July 1 of the year before through expiry, written to
+          barchart_july_futures.csv; the basis chart measures cash bids against the following July.
 Output:   one row per planting year with the window's average daily close of each contract, plus a
           row for the next planting year holding the latest close, if its window has not started.
 """
@@ -94,12 +97,39 @@ def nearby(key, today):
               "barchart_nearby", "Barchart OnDemand getHistory (CBOT nearby corn and soybean futures)")
 
 
+def july(key, today):
+    """Daily closes of July corn and soybean contracts, July 2021 through next July."""
+    parts = []
+    for y in range(2021, today.year + 2):
+        for crop, root in (("Corn", "ZC"), ("Soybeans", "ZS")):
+            sym = f"{root}N{y % 100:02d}"
+            start, end = date(y - 1, 7, 1), min(date(y, 7, 31), today)
+            try:
+                d = history(key, sym, start, end)
+            except Exception as e:
+                print(f"::warning::Barchart {sym}: {e}")
+                continue
+            d = d[(d.date >= pd.Timestamp(start)) & (d.date <= pd.Timestamp(end))] if not d.empty else d
+            if d.empty:
+                print(f"::warning::Barchart {sym}: no bars")
+                continue
+            parts.append(d.assign(crop=crop, symbol=sym, contract_year=y))
+    if not parts:
+        print("::warning::Barchart July contracts: no bars")
+        return
+    df = pd.concat(parts).sort_values(["crop", "date"])
+    print(f"Barchart July contracts: {df.groupby(['crop', 'contract_year']).date.agg(['min', 'max', 'count']).to_string()}")
+    write_csv(df.assign(date=df.date.dt.date.astype(str))[["crop", "symbol", "contract_year", "date", "close"]],
+              "barchart_july_futures", "Barchart OnDemand getHistory (CBOT July corn and soybean futures)")
+
+
 def main():
     key = optional_env("BARCHART_API_KEY", "the futures charts")
     if not key:
         return
     today = date.today()
     nearby(key, today)
+    july(key, today)
     rows, missing = [], []
     for y in range(FIRST_YEAR, today.year + 2):
         start, end = date(y, 1, 1), date(y, 3, 1)

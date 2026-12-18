@@ -1230,6 +1230,12 @@ def chart_fertilizer(ctx):
     return fig, pd.concat(out)
 
 
+def _july_ref(dt):
+    """Year of the July contract a cash bid on this date is measured against: the following July,
+    rolling to next year's July once the current July contract expires (mid-July)."""
+    return dt.year + 1 if (dt.month > 7 or (dt.month == 7 and dt.day >= 15)) else dt.year
+
+
 def chart_basis(ctx):
     d = ctx["bids"]
     if d is None or d.empty:
@@ -1242,26 +1248,63 @@ def chart_basis(ctx):
     cur = _col(d, "current")
     if cur and d[cur].notna().any():  # spot bids only; "No" rows are forward and new-crop bids
         d = d[d[cur].astype("string").str.lower() == "yes"]
-    d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), basis=_value(d, "basis"))
+    d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), basis=_value(d, "basis"), cash=_value(d, "price"))
     unit = _col(d, "basis_unit")
     in_dollars = bool(unit) and d[unit].astype("string").str.contains("$", regex=False, na=False).any()
+    punit = _col(d, "price_unit")
+    if punit:  # cash bids in $/bu; a few files quote cents
+        cents = d[punit].astype("string").str.contains("¢", regex=False, na=False)
+        d.loc[cents, "cash"] = d.loc[cents, "cash"] / 100
     deliv = _col(d, "delivery_point", "delivery_period", "delivery")
     if deliv and d[deliv].notna().any():
         d = d[d[deliv] == d[deliv].mode().iloc[0]]  # the nearby cash bid, the report's most common line
-    fig, out = go.Figure(), []
+    jul = ctx.get("july")
+    has_jul = jul is not None and not jul.empty
+    rows = 2 if has_jul else 1
+    fig = make_subplots(rows=rows, cols=1, shared_xaxes=True, vertical_spacing=0.09,
+                        subplot_titles=("Against the nearby futures contract each elevator quotes (rolls month to month)",
+                                        "Against the following July futures contract")[:rows])
+    out = []
     for crop, pat in (("CORN", "corn"), ("SOYBEANS", "soybean")):
-        s = d[d[com].astype(str).str.lower().str.contains(pat)].groupby("date")["basis"].mean().dropna().sort_index()
+        g = d[d[com].astype(str).str.lower().str.contains(pat)]
+        s = g.groupby("date")["basis"].mean().dropna().sort_index()
         if s.empty:
             continue
         if in_dollars:  # AMS reports basis in cents per bushel; convert if a file ever uses dollars
             s = s * 100
         fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=1.8),
-                        hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢<extra></extra>")
-        out.append(s.rename("basis_cents").reset_index().assign(crop=crop))
+                        legendgroup=crop, hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢ (nearby)<extra></extra>",
+                        row=1, col=1)
+        o = s.rename("basis_nearby_cents").to_frame()
+        if has_jul:
+            cash = g.groupby("date")["cash"].mean().dropna().sort_index()
+            j = jul[jul.crop == LABEL[crop]].assign(date=lambda x: pd.to_datetime(x.date))
+            c = cash.rename("cash").reset_index().assign(contract_year=lambda x: x.date.map(_july_ref))
+            parts = []
+            for y, cc in c.groupby("contract_year"):
+                jj = j[j.contract_year == y][["date", "close"]].sort_values("date")
+                if jj.empty:
+                    continue
+                m = pd.merge_asof(cc.sort_values("date"), jj, on="date", direction="backward", tolerance=pd.Timedelta(days=5))
+                parts.append(m)
+            if parts:
+                m = pd.concat(parts).dropna(subset=["close"]).sort_values("date")
+                m["basis_july_cents"] = m.cash * 100 - m.close
+                fig.add_scatter(x=m.date, y=m.basis_july_cents, name=LABEL[crop], line=dict(color=COLOR[crop], width=1.8),
+                                legendgroup=crop, showlegend=False,
+                                customdata=m.contract_year,
+                                hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢ (July %{{customdata}})<extra></extra>",
+                                row=2, col=1)
+                o = o.join(m.set_index("date")[["cash", "contract_year", "close", "basis_july_cents"]]
+                           .rename(columns={"cash": "cash_usd_bu", "contract_year": "july_contract", "close": "july_close_cents"}),
+                           how="outer")
+        out.append(o.reset_index(names="date").assign(crop=crop))
     if not out:
         return None
-    fig.add_hline(y=0, line=dict(color=LIGHT, width=1))
-    fig.update_layout(**LAYOUT, yaxis_title="Basis, cents per bushel")
+    for r in range(1, rows + 1):
+        fig.add_hline(y=0, line=dict(color=LIGHT, width=1), row=r, col=1)
+        fig.update_yaxes(title_text="Cents per bushel", row=r, col=1)
+    fig.update_layout(**{**LAYOUT, **({"height": 720} if rows == 2 else {})})
     return fig, pd.concat(out)
 
 
@@ -1827,15 +1870,22 @@ CHARTS = [
               "available. For M6 the total equation is in logs and the share equations are in logits of the share. The download has every model's coefficients.",
          series="As in the acreage forecast table.",
          cadence="Re-estimated every scheduled run."),
-    dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
+    dict(id="basis", fn=chart_basis, sources=["mmn", "barchart"], inputs=["mmn_indiana_grain_bids", "barchart_july_futures"],
          title="Indiana cash basis: corn and soybeans",
          text="The average spot basis, cash bid minus the futures contract each bid is quoted against, across "
               "the Indiana country-elevator regions in USDA Market News' Indiana Grain Bids report, in cents per "
               "bushel. A weaker (more negative) basis means local buyers are paying less relative to futures. "
               "The report was weekly (Tuesdays) until 2022 and daily since. Around contract rolls, mostly in "
               "summer, some regions quote against the next contract, so the average can jump when the reference "
-              "month changes; strong old-crop soybean basis in the summers of 2021 to 2023 was real.",
-         series="AMS Market News report 3463, Indiana Grain Bids: midpoint of basis Min and basis Max, spot (current) country-elevator bids, averaged across regions each day.",
+              "month changes; strong old-crop soybean basis in the summers of 2021 to 2023 was real. The bottom "
+              "panel removes those jumps: it measures the same spot cash bids against one contract for the whole "
+              "season, the following July (bids from mid-July 2026 through mid-July 2027 against July 2027, and "
+              "so on). In late July and August, after the old-crop July contract expires, the bids are measured "
+              "against the next year's July. Because July sits above the fall contracts by the carry, "
+              "July-based basis looks weaker in the fall and narrows toward July.",
+         series="AMS Market News report 3463, Indiana Grain Bids: midpoint of basis Min and basis Max, spot (current) "
+                "country-elevator bids, averaged across regions each day. Bottom panel: the average cash bid minus "
+                "that day's close of the following CBOT July contract (ZCN, ZSN), from Barchart getHistory.",
          cadence="Daily, business days."),
     dict(id="biofuel-feedstocks", fn=chart_feedstocks, sources=["eia"], inputs=["eia_biofuel_feedstocks"],
          title="Fats and oils used to make biofuels",
@@ -2099,7 +2149,7 @@ def main():
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
-        "near": load("barchart_nearby"), "diesel": load("eia_weekly_diesel"), "wbfert": load("worldbank_fertilizer"),
+        "near": load("barchart_nearby"), "july": load("barchart_july_futures"), "diesel": load("eia_weekly_diesel"), "wbfert": load("worldbank_fertilizer"),
         "acdet": load("nass_acreage_detail"), "baseline": load("usda_baseline_planted"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")
