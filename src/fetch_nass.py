@@ -226,9 +226,33 @@ def soybean_crush(key):
               "USDA NASS Quick Stats, Fats and Oils: Oilseed Crushings, soybeans crushed (monthly)")
 
 
+OTHER_CROPS = ["SORGHUM", "COTTON", "BARLEY", "OATS", "SUNFLOWER", "CANOLA", "RICE", "PEANUTS", "RYE",
+               "BEANS", "FLAXSEED", "MILLET", "LENTILS", "PEAS", "CHICKPEAS", "SUGARBEETS"]
+
+
+def other_crops_planted(key):
+    """Planted acres of the other principal crops that compete with corn, soybeans and wheat for land
+    (research input for the acreage models; not shown on the site)."""
+    rows = []
+    for c in OTHER_CROPS:
+        d = safe_query(key, None, {"commodity_desc": c, "statisticcat_desc": "AREA PLANTED", "year__GE": "1995"}, c)
+        if d.empty:
+            continue
+        d = annual(d)
+        d = d[d["short_desc"].str.endswith("- ACRES PLANTED") & (d["unit_desc"] == "ACRES")]
+        if d.empty:
+            continue
+        sd = min(d["short_desc"].unique(), key=len)
+        print(f"NASS other crops: {c} -> {sd}; {d['year'].min()}-{d['year'].max()}")
+        rows.append(d[d["short_desc"] == sd][["commodity_desc", "short_desc", "year", "value", "load_time"]])
+    if rows:
+        write_csv(pd.concat(rows).sort_values(["commodity_desc", "year"]), "nass_other_crops_planted",
+                  "USDA NASS Quick Stats, planted acres of other principal crops")
+
+
 def extras(key):
     failed = False
-    for fn in (land_values, price_indexes, soybean_crush):
+    for fn in (land_values, price_indexes, soybean_crush, other_crops_planted):
         try:
             fn(key)
         except Exception as e:
