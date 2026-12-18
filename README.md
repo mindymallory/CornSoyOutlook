@@ -17,7 +17,7 @@ site at https://mindymallory.com/CornSoyOutlook/.
 | `src/fetch_ers_econ.py` | ERS Commodity Costs and Returns (history and forecasts) and Farm Income and Wealth Statistics (no key) |
 | `src/fetch_eia.py` | EIA: biofuel feedstock use and weekly fuel ethanol production (`EIA_API_KEY`, optional) |
 | `src/fetch_mmn.py` | AMS MyMarketNews: Illinois Production Cost Report (fertilizer) and Indiana Grain Bids (basis) (`MMN_API_KEY`, optional) |
-| `src/fetch_barchart.py` | Barchart OnDemand getHistory: nearby corn and soybean futures (200 trading days) and November soybean / December corn closes for the acreage scatter (`BARCHART_API_KEY`, optional) |
+| `src/fetch_barchart.py` | Barchart OnDemand getHistory: nearby corn and soybean futures (252 trading days, one year) and November soybean / December corn closes for the acreage scatter (`BARCHART_API_KEY`, optional) |
 | `src/fetch_worldbank.py` | World Bank Pink Sheet monthly world fertilizer prices since 2015 (no key) |
 | `src/fetch_fred.py` | Federal Reserve bank prime loan rate via FRED (no key) |
 | `src/freshness.py` | Release time, first-seen and next-release logic behind each chart's freshness box |

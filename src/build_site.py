@@ -1615,9 +1615,9 @@ CHARTS = [
          series="World Bank Commodity Price Data (Pink Sheet), monthly averages, nominal US$/mt.",
          cadence="Monthly, in the first days of the following month."),
     dict(id="futures-nearby", fn=chart_nearby, sources=["barchart"], inputs=["barchart_nearby"],
-         title="Nearby corn and soybean futures, last 200 trading days",
-         text="Daily closing price of the front-month CBOT corn and soybean futures contracts over the last 200 "
-              "trading days, in cents per bushel. The series follows Barchart's nearby contract, so it steps to "
+         title="Nearby corn and soybean futures, last 252 trading days (one year)",
+         text="Daily closing price of the front-month CBOT corn and soybean futures contracts over the last 252 "
+              "trading days (one year), in cents per bushel. The series follows Barchart's nearby contract, so it steps to "
               "the next contract at each expiration.",
          series="Barchart getHistory, CBOT corn (ZC*0) and soybean (ZS*0) nearby futures, daily close.",
          cadence="Every scheduled run."),
