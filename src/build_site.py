@@ -61,10 +61,12 @@ CITE = {
     "ers_car": ("U.S. Department of Agriculture, Economic Research Service. Commodity Costs and Returns, corn, "
                 "soybeans and wheat, and Cost-of-Production Forecasts for Major U.S. Field Crops. "
                 "https://www.ers.usda.gov/data-products/commodity-costs-and-returns"),
+    "ers_oil": ("U.S. Department of Agriculture, Economic Research Service. Oil Crops Yearbook. "
+                "https://www.ers.usda.gov/data-products/oil-crops-yearbook"),
     "ers_fiw": ("U.S. Department of Agriculture, Economic Research Service. Farm Income and Wealth Statistics. "
                 "https://www.ers.usda.gov/data-products/farm-income-and-wealth-statistics"),
     "eia": ("U.S. Energy Information Administration. Monthly Biofuels Capacity and Feedstocks Update; Weekly "
-            "Petroleum Status Report; Gasoline and Diesel Fuel Update. https://www.eia.gov/biofuels/update/, "
+            "Petroleum Status Report; Petroleum Supply Monthly; Gasoline and Diesel Fuel Update. https://www.eia.gov/biofuels/update/, "
             "https://www.eia.gov/petroleum/supply/weekly/ and https://www.eia.gov/petroleum/gasdiesel/"),
     "mmn": ("U.S. Department of Agriculture, Agricultural Marketing Service, Market News. Illinois Production Cost "
             "Report (bi-weekly, report 3195) and Indiana Grain Bids (daily, report 3463). "
@@ -156,21 +158,27 @@ def chart_brazil(ctx):
     psd = ctx["psd"]
     if psd is None:
         return None
-    fig = go.Figure()
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.09,
+                        subplot_titles=("Production, million metric tons", "Harvested area, million acres"))
     rows = []
     for crop in ("CORN", "SOYBEANS"):
-        s = psd_attr(psd, crop, "Production", "BR") / 1000
-        lab = [my_label(y) for y in s.index]
-        fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=2),
-                        customdata=lab, hovertemplate=f"{LABEL[crop]} %{{customdata}}: %{{y:.1f}} mmt<extra></extra>")
-        # The newest year is USDA's current projection for the crop Brazil harvests early next calendar year.
-        y, v = s.index[-1], s.values[-1]
-        fig.add_scatter(x=[y], y=[v], mode="markers+text", text=[f"{my_label(y)} proj. {v:.0f}"],
-                        textposition="middle right", showlegend=False, hoverinfo="skip",
-                        marker=dict(**DIAMOND, color=COLOR[crop]))
-        rows.append(s.rename(crop))
-    fig.update_layout(**LAYOUT, yaxis_title="Million metric tons",
-                      xaxis_title="Marketing year starting (2026 = 2026/27, harvested in Brazil in early 2027)")
+        for r, (attr, scale, unit, fmt) in enumerate((("Production", 1 / 1000, "mmt", ".1f"),
+                                                      ("Area Harvested", 2.47105 / 1000, "million acres", ".1f")), start=1):
+            s = psd_attr(psd, crop, attr, "BR") * scale
+            if s.empty:
+                continue
+            lab = [my_label(y) for y in s.index]
+            fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=2),
+                            legendgroup=crop, showlegend=r == 1, customdata=lab,
+                            hovertemplate=f"{LABEL[crop]} %{{customdata}}: %{{y:{fmt}}} {unit}<extra></extra>", row=r, col=1)
+            # The newest year is USDA's current projection for the crop Brazil harvests early next calendar year.
+            y, v = s.index[-1], s.values[-1]
+            fig.add_scatter(x=[y], y=[v], mode="markers+text", text=[f"{my_label(y)} proj. {v:.0f}"],
+                            textposition="middle right", showlegend=False, hoverinfo="skip",
+                            marker=dict(**DIAMOND, color=COLOR[crop]), row=r, col=1)
+            rows.append(s.rename(f"{crop.lower()}_{'production_mmt' if r == 1 else 'harvested_mil_acres'}"))
+    fig.update_layout(**{**LAYOUT, "height": 680})
+    fig.update_xaxes(title_text="Marketing year starting (2026 = 2026/27, harvested in Brazil in early 2027)", row=2, col=1)
     fig.update_xaxes(range=[min(r.index.min() for r in rows) - 1, max(r.index.max() for r in rows) + 9])
     return fig, pd.concat(rows, axis=1).reset_index()
 
@@ -1328,6 +1336,114 @@ def chart_crush(ctx):
     return fig, m[["my", "year", "month", "tons", "million_bu"]].rename(columns={"my": "marketYear"})
 
 
+LONG_YEARS = 20  # the long-run views beside the five-year comparisons
+
+
+def chart_feedstocks_long(ctx):
+    """Vegetable oils used for biofuel by marketing year (ERS Oil Crops Yearbook). Animal fats and used
+    cooking oil enter only EIA's monthly survey, which starts in 2021."""
+    o = ctx.get("oil")
+    if o is None or o.empty:
+        return None
+    o = o[(o.Attribute_Desc == "Domestic use, Biofuel") & (o.Timeperiod_Desc == "MY Total")
+          & o.Commodity_Desc.isin(["Soybean oil", "Canola oil", "Corn oil"])].copy()
+    o["value"] = pd.to_numeric(o.Amount, errors="coerce") * o.Unit_Desc.str.startswith("Thousand").map({True: 1e-3, False: 1.0})
+    o["my"] = o.Marketing_Year.str[:4].astype(int)
+    o = o.dropna(subset=["value"]).drop_duplicates(["Commodity_Desc", "my"], keep="last")
+    o = o[o.my > o.my.max() - LONG_YEARS]
+    if o.empty:
+        return None
+    fig = go.Figure()
+    for name in ("Soybean oil", "Corn oil", "Canola oil"):
+        t = o[o.Commodity_Desc == name].sort_values("my")
+        if t.empty:
+            continue
+        lab = [my_label(y) for y in t.my]
+        fig.add_scatter(x=t.my, y=t.value, name=name, mode="lines+markers", customdata=lab,
+                        line=dict(color=FEED_COLORS[name], width=2.5 if name == "Soybean oil" else 1.8), marker=dict(size=6),
+                        hovertemplate=f"{name} %{{customdata}}: %{{y:,.0f}} million lb<extra></extra>")
+        fig.add_scatter(x=t.my.iloc[-1:], y=t.value.iloc[-1:], mode="markers", showlegend=False, hoverinfo="skip",
+                        marker=dict(**DIAMOND, color=FEED_COLORS[name]))
+    fig.update_layout(**LAYOUT, yaxis_title="Million pounds per marketing year",
+                      xaxis_title="Marketing year starting (soybean oil: October; canola oil: June; corn oil: October)")
+    out = o[["Commodity_Desc", "Marketing_Year", "value"]].rename(
+        columns={"Commodity_Desc": "oil", "Marketing_Year": "marketing_year", "value": "million_lb_biofuel"})
+    return fig, out
+
+
+def chart_ethanol_long(ctx):
+    e = ctx.get("eth")
+    if e is None or e.empty:
+        return None
+    e = e.assign(date=pd.to_datetime(e.week_ending)).sort_values("date")
+    start = e.date.max() - pd.DateOffset(years=LONG_YEARS)
+    fig = go.Figure()
+    out = [e[e.date >= start].assign(frequency="weekly")[["date", "thousand_bbl_per_day", "frequency"]]]
+    m = ctx.get("ethm")
+    if m is not None and not m.empty:
+        m = m.assign(date=pd.to_datetime(m.period)).sort_values("date")
+        m = m[(m.date >= start) & (m.date < e.date.min())]
+        if not m.empty:
+            fig.add_scatter(x=m.date, y=m.thousand_bbl_per_day, name="Monthly (before weekly data)",
+                            line=dict(color=COLOR["CORN"], width=1.8, dash="dot"),
+                            hovertemplate="%{x|%b %Y} monthly: %{y:,.0f} thousand bbl/day<extra></extra>")
+            out.insert(0, m.assign(frequency="monthly")[["date", "thousand_bbl_per_day", "frequency"]])
+    w = e[e.date >= start]
+    fig.add_scatter(x=w.date, y=w.thousand_bbl_per_day, name="Weekly", line=dict(color=COLOR["CORN"], width=1.5),
+                    hovertemplate="Week ending %{x|%b %d, %Y}: %{y:,.0f} thousand bbl/day<extra></extra>")
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest"},
+                      yaxis_title="Fuel ethanol production, thousand barrels per day")
+    d = pd.concat(out)
+    return fig, d.assign(date=d.date.dt.date)
+
+
+def chart_crush_long(ctx):
+    c = ctx.get("crush")
+    if c is None or c.empty:
+        return None
+    m = c.assign(mi=c.month.map({k: i + 1 for i, k in enumerate(MONTHS)})).dropna(subset=["mi"])
+    m["date"] = pd.to_datetime(dict(year=m.year.astype(int), month=m.mi.astype(int), day=1))
+    m["million_bu"] = m.tons * 2000 / 60 / 1e6
+    m = m.sort_values("date")[["date", "million_bu"]].assign(source="NASS monthly")
+    first = m.date.min()
+    # Before NASS's monthly series (May 2015) the ERS Oil Crops Yearbook has crush by quarter of the
+    # marketing year through 2010/11 (the Census Bureau's survey ended in 2011) and by marketing year
+    # throughout. Each quarter is shown as its monthly average, and the gap years as the annual total / 12.
+    q, o = None, ctx.get("oil")
+    if o is not None and not o.empty:
+        PERIODS = {"Sep.–Nov.": (9, 3), "Dec.–Feb.": (12, 3), "Mar.–May": (3, 3), "June–Aug.": (6, 3), "MY Total": (9, 12)}
+        t = o[o.Commodity_Desc.eq("Soybeans") & o.Attribute_Desc.eq("Crush") & o.Timeperiod_Desc.isin(PERIODS)
+              & (((o.Table_number == 6) & o.Unit_Desc.eq("Thousand bushels") & o.Timeperiod_Desc.ne("MY Total"))
+                 | ((o.Table_number == 3) & o.Unit_Desc.eq("Million bushels") & o.Timeperiod_Desc.eq("MY Total")))].copy()
+        t["Amount"] = pd.to_numeric(t.Amount, errors="coerce")
+        rows = []
+        for _, r in t.dropna(subset=["Amount"]).iterrows():
+            y0 = int(r.Marketing_Year[:4])
+            mo, n = PERIODS[r.Timeperiod_Desc]
+            mbu = r.Amount / (1000 if r.Unit_Desc.startswith("Thousand") else 1)
+            for k in range(n):
+                rows.append(dict(date=pd.Timestamp(year=y0 if mo >= 9 else y0 + 1, month=mo, day=1) + pd.DateOffset(months=k),
+                                 million_bu=mbu / n, source="ERS quarterly" if n == 3 else "ERS annual"))
+        if rows:
+            q = pd.DataFrame(rows).sort_values(["date", "source"], ascending=[True, False])  # quarterly before annual
+            q = q.drop_duplicates("date")
+            q = q[q.date < first]
+    start = m.date.max() - pd.DateOffset(years=LONG_YEARS)
+    fig = go.Figure()
+    if q is not None and not q[q.date >= start].empty:
+        q = q[q.date >= start]
+        fig.add_scatter(x=q.date, y=q.million_bu, name="Before monthly data: quarterly or annual crush, shown per month",
+                        line=dict(color=COLOR["SOYBEANS"], width=1.8, dash="dot", shape="hv"), customdata=q.source,
+                        hovertemplate="%{x|%b %Y}, %{customdata} ÷ months: %{y:.0f} million bu<extra></extra>")
+    else:
+        q = None
+    fig.add_scatter(x=m.date, y=m.million_bu, name="Monthly", mode="lines", line=dict(color=COLOR["SOYBEANS"], width=2),
+                    hovertemplate="%{x|%b %Y}: %{y:.0f} million bu<extra></extra>")
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest"}, yaxis_title="Soybeans crushed, million bushels per month")
+    d = pd.concat([x for x in (q, m) if x is not None])
+    return fig, d.assign(date=d.date.dt.date)
+
+
 def chart_sa_china(ctx):
     psd = ctx["psd"]
     if psd is None:
@@ -1483,13 +1599,16 @@ CHARTS = [
                 "'... - PRICE RECEIVED, MEASURED IN $ / BU' (reference period MARKETING YEAR).",
          cadence="Production: Crop Production reports (noon ET). Prices: Agricultural Prices (3 PM ET, end of month)."),
     dict(id="brazil-production", fn=chart_brazil, sources=["psd"], inputs=["psd_country_balance"],
-         title="Brazil corn and soybean production",
-         text="USDA's estimates of Brazil's corn and soybean crops by marketing year, in million metric tons. "
+         title="Brazil corn and soybean production and harvested area",
+         text="USDA's estimates of Brazil's corn and soybean crops by marketing year: production in million metric "
+              "tons (top) and harvested area in million acres (bottom), converted from USDA's hectares at 2.471 acres "
+              "per hectare. "
               "Brazil's corn total includes the second-crop (safrinha) corn planted after soybeans. "
-              "The diamond is USDA's current projection for the newest marketing year, the crop Brazil harvests "
+              "The diamonds are USDA's current projection for the newest marketing year, the crop Brazil harvests "
               "early in the next calendar year. "
               "Conab, Brazil's national supply company, publishes its own monthly estimates, which can differ from USDA's.",
-         series="PSD commodity 0440000 (corn), 2222000 (soybeans); country BR; attribute Production.",
+         series="PSD commodity 0440000 (corn), 2222000 (soybeans); country BR; attributes Production and Area "
+                "Harvested (thousand hectares).",
          cadence="Monthly with WASDE (noon ET)."),
     dict(id="top-exporters", fn=chart_exporters, sources=["psd"], inputs=["psd_country_balance"],
          title="Exports by the five largest exporters",
@@ -1722,6 +1841,15 @@ CHARTS = [
          series="EIA series M_EPOOBDSO, M_EPOOBDCNO, M_EPOOBDCO, M_EPOOBDFSTL, M_EPOOBDFSYG (_YIFBP_NUS_MMLB): "
                 "feedstocks consumed for biofuel production, million pounds.",
          cadence="Monthly, end of month, for the month two months earlier."),
+    dict(id="biofuel-feedstocks-long", fn=chart_feedstocks_long, sources=["ers_oil"], inputs=["ers_oil_crops"],
+         title="Vegetable oils used to make biofuels, last 20 marketing years",
+         text="Soybean, corn and canola oil used for biofuel each marketing year, from the ERS Oil Crops Yearbook. "
+              "The longer view of the monthly chart above. Tallow and used cooking oil are not in the yearbook; EIA "
+              "reports them only from 2021, in the monthly chart. The diamonds mark the newest marketing year in the "
+              "yearbook, which can still be USDA's projection.",
+         series="ERS Oil Crops Yearbook, soybean oil (table 5), canola oil (table 26) and corn oil (table 33): "
+                "domestic use, biofuel, million pounds.",
+         cadence="Monthly updates to the yearbook; the newest year changes with WASDE."),
     dict(id="ethanol", fn=chart_ethanol, sources=["eia"], inputs=["eia_weekly_ethanol"],
          title="U.S. fuel ethanol production, weekly",
          text="Weekly fuel ethanol output by week of the corn marketing year (September to August), the current "
@@ -1729,12 +1857,29 @@ CHARTS = [
               "Ethanol takes roughly a third of U.S. corn use, so the weekly pace is the most current read on corn grind.",
          series="EIA series W_EPOOXE_YOP_NUS_MBBLD: fuel ethanol production, thousand barrels per day.",
          cadence="Weekly, Wednesdays 10:30 AM ET."),
+    dict(id="ethanol-long", fn=chart_ethanol_long, sources=["eia"], inputs=["eia_weekly_ethanol", "eia_monthly_ethanol"],
+         title="U.S. fuel ethanol production, last 20 years",
+         text="Weekly fuel ethanol output over the last 20 years, the longer view of the weekly chart above. EIA's "
+              "weekly series starts in June 2010; before that the dotted line is EIA's monthly production, in the same "
+              "units.",
+         series="EIA series W_EPOOXE_YOP_NUS_MBBLD (weekly) and M_EPOOXE_YOP_NUS_MBBLD (monthly): fuel ethanol "
+                "production, thousand barrels per day.",
+         cadence="Weekly, Wednesdays 10:30 AM ET."),
     dict(id="crush", fn=chart_crush, sources=["nass"], inputs=["nass_soybean_crush"],
          title="U.S. soybean crush, monthly",
          text="Soybeans crushed each month of the soybean marketing year (September to August), the current year "
               "against the average of the five marketing years before it, as in the export-pace chart. Million "
               "bushels, converted from short tons at 33.33 bushels per ton.",
          series="NASS Fats and Oils: Oilseed Crushings, soybeans crushed (monthly, tons).",
+         cadence="Monthly, about the first business day of the month."),
+    dict(id="crush-long", fn=chart_crush_long, sources=["nass", "ers_oil"], inputs=["nass_soybean_crush", "ers_oil_crops"],
+         title="U.S. soybean crush, last 20 years",
+         text="Soybeans crushed each month over the last 20 years, the longer view of the monthly chart above, in "
+              "million bushels. NASS's monthly series starts in May 2015. Before that the dotted steps are ERS crush "
+              "spread evenly over the months: by quarter through the 2010/11 marketing year, when the Census "
+              "Bureau's monthly survey ended, and by marketing year from 2011/12 to 2014/15.",
+         series="NASS Fats and Oils: Oilseed Crushings (monthly, tons, converted at 33.33 bushels per ton); ERS Oil "
+                "Crops Yearbook, soybean crush by quarter of the marketing year (table 6) and by marketing year (table 3).",
          cadence="Monthly, about the first business day of the month."),
     dict(id="south-america-china", fn=chart_sa_china, sources=["psd"], inputs=["psd_country_balance"],
          title="South American soybean production and China's imports",
@@ -1777,7 +1922,7 @@ GROUPS = [
                                "stocks-to-use", "stocks-price", "futures-nearby",
                                "planted-acres", "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
     ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "diesel", "price-ratio", "basis"]),
-    ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
+    ("Biofuel demand", ["biofuel-feedstocks", "biofuel-feedstocks-long", "ethanol", "ethanol-long", "crush", "crush-long"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
                                "china-soybeans"]),
     ("Farm finances", ["farm-income", "land-values", "interest-rates", "paid-received"]),
@@ -1941,7 +2086,8 @@ def main():
         "esr": load("esr_weekly_by_country"), "mon": load("nass_us_monthly_price"),
         "ers_feed": load("ers_feed_grains", low_memory=False), "car": load("ers_costs_returns"),
         "car_fc": load("ers_cost_forecasts"), "fiw": load("ers_farm_income"),
-        "feed": load("eia_biofuel_feedstocks"), "eth": load("eia_weekly_ethanol"),
+        "feed": load("eia_biofuel_feedstocks"), "eth": load("eia_weekly_ethanol"), "ethm": load("eia_monthly_ethanol"),
+        "oil": load("ers_oil_crops", low_memory=False),
         "fert": load("mmn_illinois_production_cost", low_memory=False),
         "bids": load("mmn_indiana_grain_bids", low_memory=False),
         "crush": load("nass_soybean_crush"), "land": load("nass_land_values"),
