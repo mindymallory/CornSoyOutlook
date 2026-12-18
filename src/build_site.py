@@ -865,7 +865,7 @@ def chart_planted_acres(ctx):
                                           f"(95% interval {r['lo']:.1f} to {r['hi']:.1f})<extra></extra>")
         out = pd.concat([out.assign(kind="NASS final"),
                          pd.DataFrame([dict(year=m["T"], corn_mil_acres=m["res"]["CORN"]["fc"],
-                                            soybean_mil_acres=m["res"]["SOYBEANS"]["fc"], kind="ensemble forecast")])])
+                                            soybean_mil_acres=m["res"]["SOYBEANS"]["fc"], kind=f"{m['best']} forecast")])])
     fig.update_layout(**LAYOUT, yaxis_title="Million acres planted")
     fig.update_xaxes(dtick=2)
     return fig, out
@@ -940,13 +940,13 @@ def acreage_models(ctx):
 
 
 def acreage_system(ctx):
-    """The headline forecast (the equal-weight ensemble of M1 to M5; the best single model if any is
-    missing), in the form the acreage scatters read: {T, res: {crop: {fc, lo, hi}}}."""
+    """The headline forecast (M6, the share model; the best single model if M6 is missing), in the form
+    the acreage scatters read: {T, res: {crop: {fc, lo, hi}}}."""
     r = acreage_models(ctx)
     if r is None:
         return None
-    m = r.get("ens") or r["models"][r["best"]]
-    return dict(T=r["T"], best=m.get("key", r["best"]), name=m["name"],
+    m = r["models"][r.get("head", r["best"])]
+    return dict(T=r["T"], best=m["key"], name=m["name"],
                 res={c: dict(fc=float(m["fc"][c][0]), lo=float(m["fc"][c][1]), hi=float(m["fc"][c][2]))
                      for c, _ in ACRE_CROPS})
 
@@ -996,7 +996,7 @@ def chart_acreage_model(ctx):
     body, rows = [], []
     num = lambda v: "" if v is None or not np.isfinite(v) else f"{v:.2f}"
     ens = r.get("ens")
-    head_key = "ENS" if ens else best
+    head_key = r.get("head", best)
     for k, m in list(r["models"].items()) + ([("ENS", ens)] if ens else []):
         cls = " class=fc" if k == head_key else ""
         lab = (html.escape(m["name"]) if k == "ENS" else f"{k}. {html.escape(m['name'])}") + \
@@ -1028,7 +1028,7 @@ def chart_acreage_model(ctx):
                             for c in crops) + "</tr>")
         rows += [dict(model=k, name=lab, crop=cl, oos_rmse=rm[k][c][0] if k in rm else None, forecast=fc.get(c))
                  for c, cl in ACRE_CROPS]
-    h = ens or r["models"][best]
+    h = r["models"][head_key]
     body.append(f"<tr class=fc><th scope=row>Headline: change from {T - 1} (million acres)</th><td colspan=3></td>" +
                 "".join(f"<td>{h['fc'][c][0] - r['last'][c]:+.1f}</td>" for c in crops) + "</tr>")
     ww = next((m["ww_note"] for m in r["models"].values() if m.get("ww_note")), None)
@@ -1039,9 +1039,9 @@ def chart_acreage_model(ctx):
     prices = P.loc[T]
     note = (f"<p class=bsnote>Each model is re-estimated for every year from {f0} to {f1} on earlier years only "
             f"({r['hist'][0]} onward) and forecasts that year from February information; the error is the root "
-            f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is the ensemble, "
-            f"a simple average of the five models' forecasts, scored the same way from the average of their "
-            f"out-of-sample forecasts each year. Ranges are 95% prediction intervals (for the ridge model and the "
+            f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is M6. The ensemble "
+            f"is a simple average of the six models' forecasts, scored the same way from the average of their "
+            f"out-of-sample forecasts each year. Ranges are 95% prediction intervals (for the ridge model, M6 and the "
             f"ensemble, the forecast plus or minus 1.96 times its out-of-sample error). Benchmark errors use the "
             f"same years: the USDA baseline is scored with the vintage released for each crop (full February "
             f"release for past years, November early release for the newest), and Prospective Plantings is a "
@@ -1050,7 +1050,7 @@ def chart_acreage_model(ctx):
             f"soybeans ${prices.F_SOYBEANS:.2f}, July wheat ${prices.F_WHEAT:.2f}; July wheat averaged "
             f"${prices.F_WFALL:.2f} from August 15 to September 14, {T - 1}." + wsplit + "</p>")
     table = (f'<div class="bs"><table class="bs"><caption>Planted acres: {T} forecasts and out-of-sample '
-             f'accuracy of five specifications and their average</caption><thead>{head}</thead><tbody>' + "".join(body) +
+             f'accuracy of six specifications and their average</caption><thead>{head}</thead><tbody>' + "".join(body) +
              "</tbody></table></div>" + note)
     return table, pd.DataFrame(rows)
 
@@ -1094,7 +1094,8 @@ def chart_acreage_coefs(ctx):
     stat = lambda name, fn: f"<tr class=computed><th scope=row>{name}</th>" + "".join(
         f"<td>{fn(m['eqs'][e])}</td>" for e in eqs) + "</tr>"
     body.append(stat("R²", lambda q: f"{q['r2']:.2f}"))
-    body.append(stat("Residual standard error" + (" (log points)" if log else " (million acres)"), lambda q: f"{q['s']:.3f}"))
+    body.append(stat("Residual standard error" + (" (log or logit points)" if ols_key == "M6" else " (log points)" if log
+                                                 else " (million acres)"), lambda q: f"{q['s']:.3f}"))
     body.append(stat("Years", lambda q: f"{q['first']}-{q['last']} (n = {q['n']})"))
     if rid:
         body.append(f"<tr class=computed><th scope=row>Ridge penalty (standardized), chosen by leave-one-out</th>" +
@@ -1793,7 +1794,7 @@ CHARTS = [
                  "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs", "usda_baseline_planted",
                  "wasde_us_balance"],
          title="Acreage forecast: corn, soybeans and wheat",
-         text="Five ways of forecasting planted acres, each scored by how well it would have forecast past "
+         text="Six ways of forecasting planted acres, each scored by how well it would have forecast past "
               "years. Every model uses the previous year's acres. M1 is the original system: acres in levels on "
               "January to March futures and the soybean/corn and wheat/corn price ratios. M2 takes logs, so "
               "coefficients are elasticities and the ratios drop out (a log ratio is the difference of two log "
@@ -1805,8 +1806,12 @@ CHARTS = [
               "futures in late August and early September; corn, soybean and spring and durum wheat equations "
               "use February prices and that winter wheat area. M5 is M4 estimated by ridge regression, which "
               "shrinks the coefficients toward zero to cut the noise from correlated prices with about 25 "
-              "years of data. The highlighted row is the ensemble, an equal-weight average of the five models' "
-              "forecasts, which supplies the forecast shown on the acreage charts above. The table moves to the next planting year once NASS publishes "
+              "years of data. M6 forecasts total corn, soybean and wheat acres (log total on its own lag and log "
+              "February futures) and each crop's share of that total (logit share on its lagged logit share and "
+              "log February futures, with wheat also on winter wheat sown as in M4), rescaling the shares to "
+              "sum to one; every equation has a 2019 dummy for the wet spring, set to zero for the forecast. "
+              "M6 is the highlighted row and supplies the forecast shown on the acreage charts above. The "
+              "ensemble is an equal-weight average of all six models' forecasts. The table moves to the next planting year once NASS publishes "
               "acres.",
          series="NASS planted acres (corn for all purposes, soybeans, all wheat, winter wheat, other spring "
                 "wheat, durum), winter wheat seedings, Prospective Plantings and yields; Barchart getHistory, "
@@ -1819,7 +1824,7 @@ CHARTS = [
                  "ers_costs_returns", "ers_cost_forecasts", "ers_wheat_costs"],
          title="Acreage model coefficients",
          text="Coefficients of the single model with the lowest out-of-sample error in the table above, estimated on every year "
-              "available. The download has every model's coefficients.",
+              "available. For M6 the total equation is in logs and the share equations are in logits of the share. The download has every model's coefficients.",
          series="As in the acreage forecast table.",
          cadence="Re-estimated every scheduled run."),
     dict(id="basis", fn=chart_basis, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
