@@ -12,7 +12,7 @@ Window:   January 1 to March 1 of the planting year (the weeks before Prospectiv
           used for the July wheat contract too) and, for July wheat, the August 15 to September 14
           average of the year before (the fall window when winter wheat is sown).
 Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
-          return nothing), the last 200 trading days, written to barchart_nearby.csv.
+          return nothing), the last 252 trading days (one year), written to barchart_nearby.csv.
 Output:   one row per planting year with the window's average daily close of each contract, plus a
           row for the next planting year holding the latest close, if its window has not started.
 """
@@ -73,17 +73,17 @@ def _avg(d, start, end):
 
 
 def nearby(key, today):
-    """Last 200 trading days of the front-month corn and soybean contracts."""
+    """Last 252 trading days (one year) of the front-month corn and soybean contracts."""
     parts = []
     for crop, root in (("Corn", "ZC"), ("Soybeans", "ZS")):
         for sym in (f"{root}*0", f"{root}*1"):
             try:
-                d = history(key, sym, today - timedelta(days=330), today)
+                d = history(key, sym, today - timedelta(days=400), today)
             except Exception as e:
                 print(f"::warning::Barchart {sym}: {e}")
                 continue
             if not d.empty:
-                parts.append(d.sort_values("date").tail(200).assign(crop=crop, symbol=sym))
+                parts.append(d.sort_values("date").tail(252).assign(crop=crop, symbol=sym))
                 break
     if not parts:
         print("::warning::Barchart nearby: no bars for ZC*0, ZC*1, ZS*0 or ZS*1")
