@@ -1285,7 +1285,7 @@ def chart_basis(ctx):
                 jj = j[j.contract_year == y][["date", "close"]].sort_values("date")
                 if jj.empty:
                     continue
-                m = pd.merge_asof(cc.sort_values("date"), jj, on="date", direction="backward", tolerance=pd.Timedelta(days=5))
+                m = pd.merge_asof(cc.sort_values("date"), jj, on="date", direction="backward", tolerance=pd.Timedelta(0))  # same-day close only
                 parts.append(m)
             if parts:
                 m = pd.concat(parts).dropna(subset=["close"]).sort_values("date")
