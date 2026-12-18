@@ -142,52 +142,6 @@ def farm_income():
               "USDA ERS, Farm Income and Wealth Statistics, U.S. totals", release=rel)
 
 
-CRP_PAGES = ["https://www.fsa.usda.gov/resources/programs/conservation-reserve-program/statistics",
-             "https://www.fsa.usda.gov/programs-and-services/conservation-programs/reports-and-statistics/conservation-reserve-program-statistics/index"]
-
-
-def crp():
-    """FSA Conservation Reserve Program: national enrolled acres by fiscal year (research input for the
-    acreage models; not shown on the site). The workbook link changes each year, so read the page."""
-    html, page = None, None
-    for u in CRP_PAGES:
-        try:
-            html, page = get(u).text, u
-            break
-        except Exception as e:
-            print(f"CRP page {u}: {e}")
-    if html is None:
-        raise RuntimeError("no CRP statistics page answered")
-    links = sorted(set(re.findall(r'href="([^"]+\.xlsx[^"]*)"', html)))
-    print("CRP workbook links:", [l for l in links][:40])
-    pick = [l for l in links if re.search(r"(?i)enroll", l) and re.search(r"(?i)state|histor|1986", l)] or \
-           [l for l in links if re.search(r"(?i)enroll", l)]
-    if not pick:
-        raise RuntimeError("no CRP enrollment workbook link on " + page)
-    url = pick[0].replace("&amp;", "&")
-    if url.startswith("/"):
-        url = "https://www.fsa.usda.gov" + url
-    x = pd.read_excel(io.BytesIO(get(url).content), sheet_name=None, header=None)
-    for name, sh in x.items():
-        print(f"CRP sheet {name!r}: {sh.shape}; first rows:\n{sh.head(6).to_string()[:1500]}")
-        hdr = next((i for i in range(min(15, len(sh))) if sum(str(v).strip().isdigit() and 1980 < int(str(v).strip()) < 2100
-                                                              for v in sh.iloc[i] if str(v).strip().isdigit()) >= 10), None)
-        if hdr is None:
-            continue
-        yrs = {j: int(str(v).strip()) for j, v in enumerate(sh.iloc[hdr]) if str(v).strip().isdigit()}
-        tot = sh[sh.iloc[:, 0].astype(str).str.strip().str.upper().str.match(r"^(U\.?\s?S\.?|TOTAL|UNITED STATES|NATIONAL)")]
-        if tot.empty:
-            continue
-        r = tot.iloc[0]
-        out = pd.DataFrame([(y, pd.to_numeric(r.iloc[j], errors="coerce")) for j, y in yrs.items()],
-                           columns=["fiscal_year", "acres"]).dropna()
-        if len(out) >= 10:
-            out["sheet"], out["source_url"] = name, url
-            write_csv(out, "fsa_crp_enrollment", "USDA FSA, Conservation Reserve Program enrollment by fiscal year")
-            return
-    raise RuntimeError("CRP workbook parsed, but no national row by year found")
-
-
 def main():
     failed = False
     for fn in (costs_and_returns, farm_income):
@@ -196,10 +150,6 @@ def main():
         except Exception as e:
             print(f"::warning::ERS {fn.__name__} failed: {e!r}")
             failed = True
-    try:
-        crp()
-    except Exception as e:
-        print(f"::warning::FSA CRP enrollment failed: {e!r}")
     if failed:
         raise SystemExit(1)
 

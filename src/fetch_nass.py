@@ -242,7 +242,8 @@ def other_crops_planted(key):
         d = d[d["short_desc"].str.endswith("- ACRES PLANTED") & (d["unit_desc"] == "ACRES")]
         if d.empty:
             continue
-        sd = min(d["short_desc"].unique(), key=len)
+        dry = [x for x in d["short_desc"].unique() if "DRY EDIBLE" in x]
+        sd = min(dry or d["short_desc"].unique(), key=len)  # dry beans and peas, not snap beans or green peas
         print(f"NASS other crops: {c} -> {sd}; {d['year'].min()}-{d['year'].max()}")
         rows.append(d[d["short_desc"] == sd][["commodity_desc", "short_desc", "year", "value", "load_time"]])
     if rows:
