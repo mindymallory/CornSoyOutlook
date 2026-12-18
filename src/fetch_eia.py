@@ -29,6 +29,7 @@ FEEDSTOCKS = {
     "Soybean oil, renewable diesel plants": "PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M",
 }
 ETHANOL = "PET.W_EPOOXE_YOP_NUS_MBBLD.W"
+ETHANOL_M = "PET.M_EPOOXE_YOP_NUS_MBBLD.M"  # monthly, back past the weekly series (June 2010)
 DIESEL = "PET.EMD_EPD2D_PTE_NUS_DPG.W"
 
 
@@ -66,6 +67,12 @@ def main():
     eth = series(key, ETHANOL).rename(columns={"period": "week_ending", "value": "thousand_bbl_per_day"})
     write_csv(eth.sort_values("week_ending"), "eia_weekly_ethanol",
               "U.S. EIA, Weekly Petroleum Status Report, fuel ethanol production")
+    try:
+        ethm = series(key, ETHANOL_M).rename(columns={"value": "thousand_bbl_per_day"})
+        write_csv(ethm.sort_values("period"), "eia_monthly_ethanol",
+                  "U.S. EIA, Petroleum Supply Monthly, fuel ethanol production (monthly)")
+    except Exception as e:
+        print(f"::warning::EIA monthly ethanol ({ETHANOL_M}) failed: {e}")
     try:
         dsl = series(key, DIESEL).rename(columns={"period": "week_of", "value": "usd_per_gal"})
         write_csv(dsl.dropna().sort_values("week_of"), "eia_weekly_diesel",

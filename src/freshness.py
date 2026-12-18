@@ -65,6 +65,7 @@ META = {
     "ers_farm_income": ("ERS farm income", "ers_farm_income"),
     "eia_biofuel_feedstocks": ("EIA biofuel feedstocks", "eia_biofuel_feedstocks"),
     "eia_weekly_ethanol": ("EIA weekly ethanol production", "eia_weekly_ethanol"),
+    "eia_monthly_ethanol": ("EIA monthly ethanol production", None),
     "mmn_illinois_production_cost": ("AMS Illinois production cost report", "mmn_3195"),
     "mmn_indiana_grain_bids": ("AMS Indiana grain bids", "mmn_3463"),
     "fred_prime_rate": ("Federal Reserve prime rate (H.15)", "fred_h15"),
@@ -203,7 +204,7 @@ def _latest(name: str, df: pd.DataFrame):
     if name in ("nass_price_indexes", "nass_land_values"):
         y = df["year"].astype(int)
         return f"{y.max()} annual", str(y.max()), y == y.max()
-    if name == "fred_prime_rate" or name == "eia_biofuel_feedstocks":
+    if name in ("fred_prime_rate", "eia_biofuel_feedstocks", "eia_monthly_ethanol"):
         p = pd.to_datetime(df["date" if "date" in cols else "period"])
         m = p.max()
         return f"{m:%B %Y}", f"{m:%Y-%m}", p == m
@@ -374,6 +375,8 @@ EXPECT = {
                            lambda d: _ym(d - timedelta(days=5), 2)),
     "eia_biofuel_feedstocks": ("Monthly, at the end of the month for two months earlier.",
                                lambda d: _ym(d - timedelta(days=7), 3)),
+    "eia_monthly_ethanol": ("Monthly in the Petroleum Supply Monthly, at the end of the month for two months earlier.",
+                            lambda d: _ym(d - timedelta(days=7), 3)),
     "nass_land_values": ("Annual, early August.", lambda d: _yr(d, (8, 10), 0)),
     "nass_us_planted_acres": ("Annual; the current crop arrives with the June 30 Acreage report.",
                               lambda d: _yr(d, (7, 5), 0)),
