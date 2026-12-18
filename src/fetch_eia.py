@@ -29,7 +29,7 @@ FEEDSTOCKS = {
     "Soybean oil, renewable diesel plants": "PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M",
 }
 ETHANOL = "PET.W_EPOOXE_YOP_NUS_MBBLD.W"
-ETHANOL_M = "PET.M_EPOOXE_YOP_NUS_MBBLD.M"  # monthly, back past the weekly series (June 2010)
+ETHANOL_M = "PET.M_EPOOXE_YOP_NUS_1.M"  # monthly, thousand barrels; reaches back past the weekly series (June 2010)
 DIESEL = "PET.EMD_EPD2D_PTE_NUS_DPG.W"
 
 
@@ -68,7 +68,10 @@ def main():
     write_csv(eth.sort_values("week_ending"), "eia_weekly_ethanol",
               "U.S. EIA, Weekly Petroleum Status Report, fuel ethanol production")
     try:
-        ethm = series(key, ETHANOL_M).rename(columns={"value": "thousand_bbl_per_day"})
+        ethm = series(key, ETHANOL_M).rename(columns={"value": "thousand_bbl"})
+        days = pd.to_datetime(ethm["period"]).dt.days_in_month
+        ethm["thousand_bbl_per_day"] = (ethm["thousand_bbl"] / days).round(1)
+        print(f"EIA monthly ethanol: {ethm['period'].min()} to {ethm['period'].max()}, {len(ethm)} months")
         write_csv(ethm.sort_values("period"), "eia_monthly_ethanol",
                   "U.S. EIA, Petroleum Supply Monthly, fuel ethanol production (monthly)")
     except Exception as e:
