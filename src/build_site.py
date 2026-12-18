@@ -1862,8 +1862,8 @@ CHARTS = [
          text="Weekly fuel ethanol output over the last 20 years, the longer view of the weekly chart above. EIA's "
               "weekly series starts in June 2010; before that the dotted line is EIA's monthly production, in the same "
               "units.",
-         series="EIA series W_EPOOXE_YOP_NUS_MBBLD (weekly) and M_EPOOXE_YOP_NUS_MBBLD (monthly): fuel ethanol "
-                "production, thousand barrels per day.",
+         series="EIA series W_EPOOXE_YOP_NUS_MBBLD (weekly, thousand barrels per day) and M_EPOOXE_YOP_NUS_1 "
+                "(monthly, thousand barrels, divided by days in the month): fuel ethanol production.",
          cadence="Weekly, Wednesdays 10:30 AM ET."),
     dict(id="crush", fn=chart_crush, sources=["nass"], inputs=["nass_soybean_crush"],
          title="U.S. soybean crush, monthly",
