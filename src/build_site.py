@@ -834,6 +834,35 @@ def _projected_acre_ratio(ctx, year):
     return None
 
 
+def chart_planted_acres(ctx):
+    a = ctx.get("acres")
+    if a is None or a.empty:
+        return None
+    w = a[a.crop.isin(["CORN", "SOYBEANS"])].pivot_table(index="year", columns="crop", values="planted_acres") / 1e6
+    w = w.dropna().iloc[-20:]
+    if w.empty:
+        return None
+    fig = go.Figure()
+    for crop, name in (("CORN", "Corn"), ("SOYBEANS", "Soybeans")):
+        fig.add_scatter(x=w.index, y=w[crop], name=name, mode="lines+markers", line=dict(color=COLOR[crop], width=2),
+                        marker=dict(size=6), hovertemplate=f"{name} %{{x}}: %{{y:.1f}} million acres<extra></extra>")
+    out = w.reset_index().rename(columns={"CORN": "corn_mil_acres", "SOYBEANS": "soybean_mil_acres"})
+    m = acreage_system(ctx)
+    if m and m["T"] > w.index.max():
+        for crop, name in (("CORN", "Corn"), ("SOYBEANS", "Soybeans")):
+            r = m["res"][crop]
+            fig.add_scatter(x=[m["T"]], y=[r["fc"]], mode="markers", name=f"{name} {m['T']} forecast", showlegend=False,
+                            marker=dict(size=14, symbol="diamond-open", color=COLOR[crop], line=dict(width=2.5)),
+                            hovertemplate=f"{name} {m['T']} forecast: %{{y:.1f}} million acres "
+                                          f"(95% interval {r['lo']:.1f} to {r['hi']:.1f})<extra></extra>")
+        out = pd.concat([out.assign(kind="NASS final"),
+                         pd.DataFrame([dict(year=m["T"], corn_mil_acres=m["res"]["CORN"]["fc"],
+                                            soybean_mil_acres=m["res"]["SOYBEANS"]["fc"], kind="ensemble forecast")])])
+    fig.update_layout(**LAYOUT, yaxis_title="Million acres planted")
+    fig.update_xaxes(dtick=2)
+    return fig, out
+
+
 def chart_acres_mya(ctx):
     ar, mya = _acre_ratio(ctx), ctx["mya"]
     if ar is None or mya is None:
@@ -1608,6 +1637,13 @@ CHARTS = [
               "since 2000.",
          series="NASS monthly price received, soybeans and corn, $/bu.",
          cadence="Monthly, Agricultural Prices (3 PM ET, end of month)."),
+    dict(id="planted-acres", fn=chart_planted_acres, sources=["nass"], inputs=["nass_us_planted_acres"],
+         title="U.S. corn and soybean planted acres, last 20 years",
+         text="Planted acres from NASS, corn for all purposes and soybeans, for the last 20 years with final "
+              "estimates. The open diamonds are next year's forecast from the acreage forecast table below "
+              "until NASS publishes Prospective Plantings.",
+         series="NASS Quick Stats, planted acres, U.S. total, annual.",
+         cadence="Prospective Plantings (March 31), Acreage (June 30) and Crop Production."),
     dict(id="acres-mya", fn=chart_acres_mya, sources=["nass", "wasde"],
          inputs=["nass_us_planted_acres", "nass_us_mya_price", "wasde_us_balance"],
          title="Soybean to corn planted acres against last season's price ratio",
@@ -1739,7 +1775,7 @@ CHARTS = [
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
                                "stocks-to-use", "stocks-price", "futures-nearby",
-                               "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
+                               "planted-acres", "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
     ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "diesel", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "ethanol", "crush"]),
     ("Trade and competition", ["brazil-production", "top-exporters", "south-america-china", "export-pace",
