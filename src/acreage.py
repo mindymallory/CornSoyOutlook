@@ -5,7 +5,7 @@ rolling-origin forecast: for every year from OOS_FROM on, the model is re-estima
 only and forecasts that year from the information a farmer had in February (that year's February
 futures, last year's acres, a yield trend fitted to earlier years). Two benchmarks are scored the same
 way: last year's acres, and NASS's March Prospective Plantings. The model with the lowest average
-out-of-sample error across the three crops carries the forecast on the site.
+out-of-sample error across the three crops is the best model; M6 carries the forecast on the site.
 
   M1  Levels, Jan-Mar futures and two price ratios (the first version on the site)
   M2  Logs, February futures (log acres on log lagged acres and log prices; no ratio terms)
@@ -13,6 +13,12 @@ out-of-sample error across the three crops carries the forecast on the site.
   M4  M2 with wheat split: winter wheat taken as sown (NASS January seedings when out, otherwise an
       equation on the August 15 - September 14 July wheat price), spring and durum wheat modeled
   M5  M4 estimated by ridge regression, the penalty chosen by leave-one-out cross-validation
+  M6  Shares and total: log total corn+soybean+wheat acres on its own lag and log February futures; each
+      crop's logit share of that total on its lagged logit share and log February futures (wheat also on
+      log winter wheat sown, set as in M4); shares rescaled to sum to one; a 2019 dummy in every
+      equation, set to zero when forecasting. Highlighted on the site.
+
+The ensemble is the equal-weight average of M1 to M6.
 
 Every equation in a model has the same right-hand side except M4/M5's winter wheat equation, so
 seemingly unrelated regression gives the same coefficients as OLS equation by equation.
@@ -47,9 +53,15 @@ LABEL = {
     "F_WHEAT": "July wheat futures, February ($/bu)", "F_WFALL": "July wheat futures, Aug 15-Sep 14 before ($/bu)",
     "R_CORN": "Corn expected net return ($100/acre)", "R_SOYBEANS": "Soybean expected net return ($100/acre)",
     "R_WHEAT": "Wheat expected net return ($100/acre)",
+    "L_LBASE": "Log total acres (corn + soybeans + wheat), previous year",
+    "lF_CORN": "Log December corn futures, February", "lF_SOYBEANS": "Log November soybean futures, February",
+    "lF_WHEAT": "Log July wheat futures, February", "D19": "2019 (wet spring) dummy",
+    "LS_CORN": "Logit corn share, previous year", "LS_SOYBEANS": "Logit soybean share, previous year",
+    "LS_WHEAT": "Logit wheat share, previous year", "lWW": "Log winter wheat acres sown for this year",
 }
 EQ_LABEL = {"CORN": "Corn", "SOYBEANS": "Soybeans", "WHEAT": "Wheat", "SW": "Spring and durum wheat",
-            "WW": "Winter wheat"}
+            "WW": "Winter wheat", "LBASE": "Log total acres", "S_CORN": "Logit corn share",
+            "S_SOYBEANS": "Logit soybean share", "S_WHEAT": "Logit wheat share"}
 
 
 # ------------------------------------------------------------------ data
@@ -291,6 +303,85 @@ def predict(P, key, m, t, oos_rmse=None):
     return out, note
 
 
+# ------------------------------------------------------------------ M6: shares of a modeled total
+
+M6_NAME = "Shares of a modeled total, winter wheat taken as sown"
+M6_PRICES = ["lF_CORN", "lF_SOYBEANS", "lF_WHEAT"]
+
+
+def _m6_columns(P):
+    P = P.copy()
+    P["BASE"] = P[CROPS].sum(axis=1, min_count=3)
+    P["LBASE"] = np.log(P.BASE)
+    P["L_LBASE"] = P.LBASE.shift(1)
+    for c in CROPS:
+        sh = P[c] / P.BASE
+        P[f"S_{c}"] = np.log(sh / (1 - sh))
+        P[f"LS_{c}"] = P[f"S_{c}"].shift(1)
+        P[f"lF_{c}"] = np.log(P[f"F_{c}"].where(P[f"F_{c}"] > 0))
+    P["D19"] = (P.index == 2019).astype(float)
+    P["lWW"] = np.log(P.WW_SEED.fillna(P.WW))
+    return P
+
+
+def _m6_eqs(years):
+    eqs = {"LBASE": ["const", "L_LBASE", *M6_PRICES]}
+    for c in CROPS:
+        eqs[f"S_{c}"] = ["const", f"LS_{c}", *M6_PRICES] + (["lWW"] if c == "WHEAT" else [])
+    if 2019 in years:
+        eqs = {e: r + ["D19"] for e, r in eqs.items()}
+    return eqs
+
+
+def fit_m6(P, years):
+    Q = _m6_columns(P)
+    yrs = [t for t in years if t in Q.index]
+    out = {}
+    for eq, regs in _m6_eqs(yrs).items():
+        X = _design(Q, regs, False)
+        ok = X.join(Q[eq].rename("_y")).loc[yrs].dropna()
+        if len(ok) < len(regs) + 4:
+            return None
+        r = ols(ok["_y"].to_numpy(float), ok[regs].to_numpy(float))
+        r.update(regs=regs, first=int(ok.index.min()), last=int(ok.index.max()))
+        out[eq] = r
+    ww = fit(P, "M4", years)  # winter wheat equation for years before the seedings report
+    out["_ww"] = ww["WW"] if ww else None
+    return out
+
+
+def predict_m6(P, m, t, oos_rmse=None):
+    Q = _m6_columns(P)
+    row = Q.loc[[t]].copy()
+    row["D19"] = 0.0
+    note = "NASS winter wheat seedings report"
+    if not np.isfinite(row.lWW.iloc[0]) or not np.isfinite(Q.at[t, "WW_SEED"]):
+        if m.get("_ww") is None:
+            return None, None
+        w = m["_ww"]
+        x = _design(P.loc[[t]], w["regs"], True).iloc[0].to_numpy(float)
+        if np.isnan(x).any():
+            return None, None
+        row["lWW"] = float(x @ w["b"])
+        note = "winter wheat equation, on last fall's July wheat price"
+    val = {}
+    for eq in ["LBASE", *[f"S_{c}" for c in CROPS]]:
+        x = _design(row, m[eq]["regs"], False).iloc[0].to_numpy(float)
+        if np.isnan(x).any():
+            return None, None
+        val[eq] = float(x @ m[eq]["b"])
+    base = np.exp(val["LBASE"])
+    sh = {c: 1 / (1 + np.exp(-val[f"S_{c}"])) for c in CROPS}
+    tot = sum(sh.values())
+    out = {}
+    for c in CROPS:
+        p = base * sh[c] / tot
+        half = Z95 * oos_rmse[c] if oos_rmse and np.isfinite(oos_rmse[c]) else np.nan
+        out[c] = (p, p - half, p + half)
+    out["_BASE"] = base
+    return out, note
+
+
 def _complete(P, t):
     return all(np.isfinite(P.at[t, c]) for c in CROPS) if t in P.index else False
 
@@ -308,7 +399,7 @@ def run(ctx):
     T = max(future)
     keys = ["M1", "M2", "M3", "M4", "M5"]
     oos_years = [t for t in hist if t >= OOS_FROM]
-    err = {k: {c: [] for c in CROPS} for k in keys + ["ENS", "naive", "baseline", "pp"]}
+    err = {k: {c: [] for c in CROPS} for k in keys + ["M6", "ENS", "naive", "baseline", "pp"]}
     for t in oos_years:
         got = {}
         train = [y for y in hist if y < t]
@@ -322,7 +413,13 @@ def run(ctx):
             got[k] = f
             for c in CROPS:
                 err[k][c].append((t, f[c][0] - P.at[t, c]))
-        if len(got) == len(keys):  # equal-weight ensemble, scored only in years every model forecast
+        m6 = fit_m6(P, train)
+        f6 = predict_m6(P, m6, t)[0] if m6 else None
+        if f6:
+            got["M6"] = f6
+            for c in CROPS:
+                err["M6"][c].append((t, f6[c][0] - P.at[t, c]))
+        if len(got) == len(keys) + 1:  # equal-weight ensemble, scored only in years every model forecast
             for c in CROPS:
                 err["ENS"][c].append((t, np.mean([g[c][0] for g in got.values()]) - P.at[t, c]))
         for c in CROPS:
@@ -344,20 +441,30 @@ def run(ctx):
         complete = all(rmse[k][c][1] == len(oos_years) for c in CROPS)
         models[k] = dict(key=k, name=_spec(k)["name"], log=_spec(k)["log"], eqs=m, fc=f, ww_note=note,
                          rmse=r, mean_rmse=float(np.mean(list(r.values()))) if complete else np.nan)
+    m6 = fit_m6(P, hist)
+    if m6:
+        r = {c: rmse["M6"][c][0] for c in CROPS}
+        f, note = predict_m6(P, m6, T, oos_rmse=r)
+        if f is not None:
+            complete = all(rmse["M6"][c][1] == len(oos_years) for c in CROPS)
+            models["M6"] = dict(key="M6", name=M6_NAME, log=False, eqs={e: q for e, q in m6.items() if not e.startswith("_")},
+                                fc=f, ww_note=note, rmse=r,
+                                mean_rmse=float(np.mean(list(r.values()))) if complete else np.nan)
     if not models:
         return None
     scored = {k: v for k, v in models.items() if np.isfinite(v["mean_rmse"])}
     best = min(scored, key=lambda k: scored[k]["mean_rmse"]) if scored else "M1" if "M1" in models else next(iter(models))
     ens = None
-    if len(models) == len(keys):
+    if len(models) == len(keys) + 1:
         r = {c: rmse["ENS"][c][0] for c in CROPS}
         fc = {}
         for c in CROPS:
             pt = float(np.mean([m["fc"][c][0] for m in models.values()]))
             half = 1.96 * r[c] if np.isfinite(r[c]) else np.nan
             fc[c] = (pt, pt - half, pt + half)
-        ens = dict(key="ENS", name="Ensemble: equal-weight average of M1 to M5", fc=fc, rmse=r,
+        ens = dict(key="ENS", name="Ensemble: equal-weight average of M1 to M6", fc=fc, rmse=r,
                    mean_rmse=float(np.mean(list(r.values()))))
-    return dict(ens=ens, err=err, P=P, T=int(T), models=models, best=best, rmse=rmse, oos=(min(oos_years), max(oos_years)),
+    head = "M6" if "M6" in models else best
+    return dict(ens=ens, err=err, P=P, T=int(T), models=models, best=best, head=head, rmse=rmse, oos=(min(oos_years), max(oos_years)),
                 n_oos=len(oos_years), hist=(min(hist), max(hist)),
                 last={c: float(P.at[T - 1, c]) for c in CROPS}, basis=str(P.at[T, "price_basis"]))
