@@ -1334,8 +1334,8 @@ def chart_basis(ctx):
                                 customdata=m.contract_year,
                                 hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: %{{y:.0f}}¢ (July %{{customdata}})<extra></extra>",
                                 row=2, col=1)
-                o = o.join(m.set_index("date")[["cash", "contract_year", "close", "basis_july_cents"]]
-                           .rename(columns={"cash": "cash_usd_bu", "contract_year": "july_contract", "close": "july_close_cents"}),
+                o = o.join(m.set_index("date")[["contract_year", "basis_july_cents"]]  # basis only, no futures quotes
+                           .rename(columns={"contract_year": "july_contract"}),
                            how="outer")
         out.append(o.reset_index(names="date").assign(crop=crop))
     if not out:
