@@ -17,7 +17,7 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from plotly.subplots import make_subplots
 
-from common import DATA, MANIFEST, ROOT
+from common import DATA, MANIFEST, PRIVATE, ROOT
 import freshness as fr
 
 SITE = ROOT / "site"
@@ -113,6 +113,8 @@ LAYOUT = dict(
 
 def load(name, **kw):
     p = DATA / f"{name}.csv"
+    if not p.exists():
+        p = PRIVATE / f"{name}.csv"  # licensed data, present only during a workflow run
     return pd.read_csv(p, **kw) if p.exists() else None
 
 
@@ -920,7 +922,8 @@ def chart_acres_futures(ctx):
     fig = _acre_scatter(pts, "November soybean ÷ December corn futures, average Jan 1 to Mar 1 of the planting year",
                         "new-crop futures ratio", cur)
     data = pts.merge(f.reset_index(), on="year", how="left").rename(columns={"y": "soy_corn_acre_ratio", "x": "futures_ratio"})
-    return fig, data.drop(columns=["soy_corn_ratio"], errors="ignore")
+    keep = ["year", "soy_corn_acre_ratio", "futures_ratio", "window", "through", "days"]  # ratios only, no futures quotes
+    return fig, data[[c for c in keep if c in data.columns]]
 
 
 # ---- Acreage system: corn, soybean and wheat planted acres on last year's acres and pre-planting futures.
@@ -1046,9 +1049,8 @@ def chart_acreage_model(ctx):
             f"same years: the USDA baseline is scored with the vintage released for each crop (full February "
             f"release for past years, November early release for the newest), and Prospective Plantings is a "
             f"March farmer survey, so it uses information no model here has. The {T} forecasts use "
-            f"{T - 1} acres and {T} contracts ({r['basis']}): December corn ${prices.F_CORN:.2f}, November "
-            f"soybeans ${prices.F_SOYBEANS:.2f}, July wheat ${prices.F_WHEAT:.2f}; July wheat averaged "
-            f"${prices.F_WFALL:.2f} from August 15 to September 14, {T - 1}." + wsplit + "</p>")
+            f"{T - 1} acres and the {T} December corn, November soybean and July wheat contracts ({r['basis']}), "
+            f"with July wheat's August 15 to September 14, {T - 1} average." + wsplit + "</p>")
     table = (f'<div class="bs"><table class="bs"><caption>Planted acres: {T} forecasts and out-of-sample '
              f'accuracy of six specifications and their average</caption><thead>{head}</thead><tbody>' + "".join(body) +
              "</tbody></table></div>" + note)
@@ -2189,7 +2191,7 @@ def main():
         "idx": load("nass_price_indexes"), "prime": load("fred_prime_rate"),
         "wasde": load("wasde_us_balance"),
         "acres": load("nass_us_planted_acres"), "bcf": load("barchart_newcrop_futures"),
-        "near": load("barchart_nearby"), "july": load("barchart_july_futures"), "diesel": load("eia_weekly_diesel"), "wbfert": load("worldbank_fertilizer"),
+        "july": load("barchart_july_futures"), "diesel": load("eia_weekly_diesel"), "wbfert": load("worldbank_fertilizer"),
         "acdet": load("nass_acreage_detail"), "baseline": load("usda_baseline_planted"), "wcost": load("ers_wheat_costs"),
     }
     for k in ("car", "car_fc"):  # ERS pads some item names with spaces ("Fertilizer  ")

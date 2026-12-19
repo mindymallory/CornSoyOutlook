@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 DATA.mkdir(exist_ok=True)
 MANIFEST = DATA / "manifest.json"
+# Licensed data (Barchart futures) lives here for one workflow run only: never committed or published.
+PRIVATE = ROOT / "private_data"
+PRIVATE.mkdir(exist_ok=True)
 
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "outlook-charts/0.1 (GitHub Actions data refresh)"
@@ -56,8 +59,11 @@ def require_env(name: str) -> str:
     return v
 
 
-def write_csv(df: pd.DataFrame, name: str, source: str, release: dict | None = None) -> bool:
+def write_csv(df: pd.DataFrame, name: str, source: str, release: dict | None = None, private: bool = False) -> bool:
     """Write data/<name>.csv only when the content changed; record the fetch in manifest.json.
+
+    private=True writes to private_data/ instead (gitignored, so the file never reaches the public
+    repo); the manifest still records its dates, which carry no prices.
 
     The manifest also records which vintage of data the file holds (latest_obs, latest_key), when
     the source released it (release_et, release_basis; see freshness.py), and first_seen_utc, the
@@ -68,7 +74,7 @@ def write_csv(df: pd.DataFrame, name: str, source: str, release: dict | None = N
     """
     import freshness
     df, info = freshness.describe(name, df, release)
-    path = DATA / f"{name}.csv"
+    path = (PRIVATE if private else DATA) / f"{name}.csv"
     new = df.to_csv(index=False)
     old = path.read_text() if path.exists() else None
     changed = new != old

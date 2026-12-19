@@ -11,11 +11,11 @@ Window:   January 1 to March 1 of the planting year (the weeks before Prospectiv
           Also: the February average (the crop-insurance projected-price window for corn and soybeans,
           used for the July wheat contract too) and, for July wheat, the August 15 to September 14
           average of the year before (the fall window when winter wheat is sown).
-Nearby:   Barchart's front-month symbols (ZC*0 corn, ZS*0 soybeans; ZC*1 and ZS*1 tried if those
-          return nothing), the last 252 trading days (one year), written to barchart_nearby.csv.
 July:     daily closes of each July corn (ZCN) and July soybean (ZSN) contract from the July 2021
           contracts on, from July 1 of the year before through expiry, written to
           barchart_july_futures.csv; the basis chart measures cash bids against the following July.
+Licence:  futures prices are written to private_data/ (gitignored), used by build_site.py in the
+          same workflow run, and never committed or published. Every run pulls the full history again.
 Output:   one row per planting year with the window's average daily close of each contract, plus a
           row for the next planting year holding the latest close, if its window has not started.
 """
@@ -75,28 +75,6 @@ def _avg(d, start, end):
     return (d.close.mean(), len(d), d.date.max()) if len(d) else None
 
 
-def nearby(key, today):
-    """Last 252 trading days (one year) of the front-month corn and soybean contracts."""
-    parts = []
-    for crop, root in (("Corn", "ZC"), ("Soybeans", "ZS")):
-        for sym in (f"{root}*0", f"{root}*1"):
-            try:
-                d = history(key, sym, today - timedelta(days=400), today)
-            except Exception as e:
-                print(f"::warning::Barchart {sym}: {e}")
-                continue
-            if not d.empty:
-                parts.append(d.sort_values("date").tail(252).assign(crop=crop, symbol=sym))
-                break
-    if not parts:
-        print("::warning::Barchart nearby: no bars for ZC*0, ZC*1, ZS*0 or ZS*1")
-        return
-    df = pd.concat(parts)
-    print(f"Barchart nearby: {df.groupby('crop').date.agg(['min', 'max', 'count']).to_string()}")
-    write_csv(df.assign(date=df.date.dt.date.astype(str))[["crop", "symbol", "date", "close"]],
-              "barchart_nearby", "Barchart OnDemand getHistory (CBOT nearby corn and soybean futures)")
-
-
 def july(key, today):
     """Daily closes of July corn and soybean contracts, July 2021 through next July."""
     parts = []
@@ -120,7 +98,7 @@ def july(key, today):
     df = pd.concat(parts).sort_values(["crop", "date"])
     print(f"Barchart July contracts: {df.groupby(['crop', 'contract_year']).date.agg(['min', 'max', 'count']).to_string()}")
     write_csv(df.assign(date=df.date.dt.date.astype(str))[["crop", "symbol", "contract_year", "date", "close"]],
-              "barchart_july_futures", "Barchart OnDemand getHistory (CBOT July corn and soybean futures)")
+              "barchart_july_futures", "Barchart OnDemand getHistory (CBOT July corn and soybean futures)", private=True)
 
 
 def main():
@@ -128,7 +106,6 @@ def main():
     if not key:
         return
     today = date.today()
-    nearby(key, today)
     july(key, today)
     rows, missing = [], []
     for y in range(FIRST_YEAR, today.year + 2):
@@ -196,7 +173,7 @@ def main():
     if df.wheat_close.isna().all():
         print("::warning::Barchart: no July wheat (ZWN) bars; the acreage model needs them")
     print(f"Barchart host: {_host}; years {df.year.min()} to {df.year.max()}; sample:\n{df.tail(4).to_string()}")
-    write_csv(df, "barchart_newcrop_futures", "Barchart OnDemand getHistory (CBOT November soybeans, December corn, July wheat)")
+    write_csv(df, "barchart_newcrop_futures", "Barchart OnDemand getHistory (CBOT November soybeans, December corn, July wheat)", private=True)
 
 
 if __name__ == "__main__":

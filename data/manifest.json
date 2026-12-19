@@ -11,18 +11,6 @@
     "source": "Barchart OnDemand getHistory (CBOT July corn and soybean futures)",
     "updated_utc": "2026-12-19T19:33+00:00"
   },
-  "barchart_nearby": {
-    "checked_utc": "2026-12-19T19:49+00:00",
-    "first_seen_utc": "2026-12-19T19:33+00:00",
-    "latest_key": "2026-12-18",
-    "latest_obs": "settle of Fri Dec 18, 2026",
-    "release_basis": "not stated by the source",
-    "release_et": null,
-    "rows": 504,
-    "sha1": "93cd820bab3d",
-    "source": "Barchart OnDemand getHistory (CBOT nearby corn and soybean futures)",
-    "updated_utc": "2026-12-19T19:33+00:00"
-  },
   "barchart_newcrop_futures": {
     "checked_utc": "2026-12-19T19:50+00:00",
     "first_seen_utc": "2026-12-19T19:34+00:00",
