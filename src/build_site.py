@@ -1132,6 +1132,45 @@ def chart_nearby(ctx):
     return fig, d.assign(date=d.date.dt.date)
 
 
+def chart_indiana_cash(ctx):
+    """Daily Indiana spot cash bids, average across country-elevator regions, last 252 report days."""
+    d = ctx["bids"]
+    if d is None or d.empty:
+        return None
+    dc = _date_col(d)
+    com = _col(d, "commodity", "class")
+    sec = _col(d, "section")
+    if sec:  # drop the report header rows
+        d = d[d[sec].astype("string").str.contains("detail", case=False, na=False)]
+    cur = _col(d, "current")
+    if cur and d[cur].notna().any():  # spot bids only
+        d = d[d[cur].astype("string").str.lower() == "yes"]
+    d = d.assign(date=pd.to_datetime(d[dc], errors="coerce"), cash=_value(d, "price"))
+    punit = _col(d, "price_unit")
+    if punit:  # a few files quote cents
+        cents = d[punit].astype("string").str.contains("¢", regex=False, na=False)
+        d.loc[cents, "cash"] = d.loc[cents, "cash"] / 100
+    deliv = _col(d, "delivery_point", "delivery_period", "delivery")
+    if deliv and d[deliv].notna().any():
+        d = d[d[deliv] == d[deliv].mode().iloc[0]]  # country elevators, the report's most common line
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08)
+    out = []
+    for i, (crop, pat) in enumerate((("CORN", "corn"), ("SOYBEANS", "soybean")), start=1):
+        s = d[d[com].astype(str).str.lower().str.contains(pat)].groupby("date")["cash"].mean().dropna().sort_index()
+        s = s.iloc[-252:]
+        if s.empty:
+            continue
+        fig.add_scatter(x=s.index, y=s.values, name=LABEL[crop], line=dict(color=COLOR[crop], width=2), showlegend=False,
+                        hovertemplate=f"{LABEL[crop]} %{{x|%b %d, %Y}}: $%{{y:,.2f}}/bu<extra></extra>", row=1, col=i)
+        out.append(s.rename("cash_usd_bu").reset_index().assign(crop=LABEL[crop]))
+    if not out:
+        return None
+    fig.update_layout(**{**LAYOUT, "hovermode": "closest"})
+    fig.update_yaxes(title_text="Dollars per bushel", row=1, col=1)
+    o = pd.concat(out)
+    return fig, o.assign(date=o.date.dt.date)
+
+
 def chart_diesel(ctx):
     d = ctx.get("diesel")
     if d is None or d.empty:
@@ -1777,13 +1816,14 @@ CHARTS = [
               "April 2024.",
          series="World Bank Commodity Price Data (Pink Sheet), monthly averages, nominal US$/mt.",
          cadence="Monthly, in the first days of the following month."),
-    dict(id="futures-nearby", fn=chart_nearby, sources=["barchart"], inputs=["barchart_nearby"],
-         title="Nearby corn and soybean futures, last 252 trading days (one year)",
-         text="Daily closing price of the front-month CBOT corn and soybean futures contracts over the last 252 "
-              "trading days (one year), in cents per bushel. The series follows Barchart's nearby contract, so it steps to "
-              "the next contract at each expiration.",
-         series="Barchart getHistory, CBOT corn (ZC*0) and soybean (ZS*0) nearby futures, daily close.",
-         cadence="Every scheduled run."),
+    dict(id="indiana-cash", fn=chart_indiana_cash, sources=["mmn"], inputs=["mmn_indiana_grain_bids"],
+         title="Indiana cash corn and soybean prices, last 252 report days (about one year)",
+         text="The average spot cash bid at Indiana country elevators, across the regions in USDA Market News' "
+              "Indiana Grain Bids report, in dollars per bushel (nominal), for the last 252 daily reports. These "
+              "are the cash prices behind the basis chart below; the basis chart shows how they sit against futures.",
+         series="USDA AMS Market News, Indiana Grain Bids (report 3463), spot (current) country-elevator bids, "
+                "average of the regional bids each day.",
+         cadence="Daily, business days (AMS Market News)."),
     dict(id="diesel", fn=chart_diesel, sources=["eia"], inputs=["eia_weekly_diesel"],
          title="U.S. retail diesel price, weekly, last five years",
          text="The U.S. average retail price of on-highway No. 2 diesel, taxes included, in dollars per gallon, "
@@ -1974,7 +2014,7 @@ CHARTS = [
 
 GROUPS = [
     ("Supply, use and price", ["us-production-price", "balance-sheet", "use-components", "use-shares",
-                               "stocks-to-use", "stocks-price", "futures-nearby",
+                               "stocks-to-use", "stocks-price", "indiana-cash",
                                "planted-acres", "acres-mya", "acres-futures", "acreage-model", "acreage-coefs"]),
     ("Profitability and costs", ["returns", "breakeven", "input-costs", "fertilizer", "world-fertilizer", "diesel", "price-ratio", "basis"]),
     ("Biofuel demand", ["biofuel-feedstocks", "biofuel-feedstocks-long", "ethanol", "ethanol-long", "crush", "crush-long"]),
