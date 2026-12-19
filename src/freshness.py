@@ -50,7 +50,6 @@ META = {
     "ers_wheat_costs": ("ERS wheat costs and returns", "ers_costs_returns"),
     "usda_baseline_planted": ("USDA Agricultural Baseline Projections, planted acres", None),
     "worldbank_fertilizer": ("World Bank Pink Sheet fertilizer prices", None),
-    "barchart_nearby": ("Barchart nearby futures (corn, soybeans)", None),
     "barchart_july_futures": ("Barchart July futures (corn, soybeans)", None),
     "eia_weekly_diesel": ("EIA weekly U.S. retail diesel price", None),
     "barchart_newcrop_futures": ("Barchart new-crop futures (Nov soybeans, Dec corn)", None),
@@ -184,7 +183,7 @@ def _latest(name: str, df: pd.DataFrame):
     if name == "usda_baseline_planted":
         v = df["vintage"].astype(int)
         return f"projections to {v.max()} (first projected crop {v.max() - 9})", str(v.max()), v == v.max()
-    if name in ("barchart_nearby", "barchart_july_futures"):
+    if name == "barchart_july_futures":
         d = pd.to_datetime(df["date"])
         m = d.max()
         return f"settle of {_fmt_day(m)}", m.date().isoformat(), d == m
@@ -358,8 +357,6 @@ def _last_dated(key: str, before: date) -> str | None:
 
 EXPECT = {
     # dataset: (rule, newest key expected on day d, or None when the rule cannot say)
-    "barchart_nearby": ("Daily futures settles; the newest should be at most 4 days old.",
-                        lambda d: (d - timedelta(days=4)).isoformat()),
     "barchart_july_futures": ("Daily futures settles; the newest should be at most 4 days old.",
                               lambda d: (d - timedelta(days=4)).isoformat()),
     "eia_weekly_diesel": ("Weekly, the Monday price, posted Monday afternoon; the newest should be at most 9 days old.",

@@ -1039,7 +1039,6 @@ def chart_acreage_model(ctx):
     if "_WW" in hw.get("fc", {}):
         wsplit = (f" In {best}, {T} wheat is {hw['fc']['_WW']:.1f} million acres of winter wheat, from the "
                   f"{ww}, plus {hw['fc']['_SW']:.1f} of spring and durum.")
-    prices = P.loc[T]
     note = (f"<p class=bsnote>Each model is re-estimated for every year from {f0} to {f1} on earlier years only "
             f"({r['hist'][0]} onward) and forecasts that year from February information; the error is the root "
             f"mean squared miss against NASS final planted acres ({r['n_oos']} years). The headline is M6. The ensemble "
@@ -1117,21 +1116,6 @@ def chart_acreage_coefs(ctx):
             for i, x in enumerate(q["regs"]):
                 rows.append(dict(model=k, equation=acreage.EQ_LABEL[e], term=acreage.LABEL[x], coef=q["b"][i], se=q["se"][i]))
     return table, pd.DataFrame(rows)
-
-
-def chart_nearby(ctx):
-    d = ctx.get("near")
-    if d is None or d.empty:
-        return None
-    d = d.assign(date=pd.to_datetime(d.date))
-    fig = make_subplots(rows=1, cols=2, subplot_titles=("Corn", "Soybeans"), horizontal_spacing=0.08)
-    for i, (crop, key) in enumerate((("Corn", "CORN"), ("Soybeans", "SOYBEANS")), start=1):
-        s = d[d.crop == crop].sort_values("date")
-        fig.add_scatter(x=s.date, y=s.close, name=crop, line=dict(color=COLOR[key], width=2), showlegend=False,
-                        hovertemplate=f"{crop} %{{x|%b %d, %Y}}: %{{y:,.2f}}<extra></extra>", row=1, col=i)
-    fig.update_layout(**{**LAYOUT, "hovermode": "closest"})
-    fig.update_yaxes(title_text="Cents per bushel", row=1, col=1)
-    return fig, d.assign(date=d.date.dt.date)
 
 
 def chart_indiana_cash(ctx):
