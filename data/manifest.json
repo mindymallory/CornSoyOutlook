@@ -1,6 +1,6 @@
 {
   "barchart_july_futures": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:12+00:00",
     "first_seen_utc": "2026-12-25T19:31+00:00",
     "latest_key": "2026-12-24",
     "latest_obs": "settle of Thu Dec 24, 2026",
@@ -9,10 +9,10 @@
     "rows": 3370,
     "sha1": "95c5cd5c7582",
     "source": "Barchart OnDemand getHistory (CBOT July corn and soybean futures)",
-    "updated_utc": "2026-12-25T19:31+00:00"
+    "updated_utc": "2026-12-25T22:12+00:00"
   },
   "barchart_newcrop_futures": {
-    "checked_utc": "2026-12-25T19:32+00:00",
+    "checked_utc": "2026-12-25T22:12+00:00",
     "first_seen_utc": "2026-12-25T19:32+00:00",
     "latest_key": "2026-12-24",
     "latest_obs": "2027 planting year, latest close 2026-12-24",
@@ -21,10 +21,10 @@
     "rows": 28,
     "sha1": "dcb4758e39cd",
     "source": "Barchart OnDemand getHistory (CBOT November soybeans, December corn, July wheat)",
-    "updated_utc": "2026-12-25T19:32+00:00"
+    "updated_utc": "2026-12-25T22:12+00:00"
   },
   "eia_biofuel_feedstocks": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-16T19:35+00:00",
     "latest_key": "2026-09",
     "latest_obs": "September 2026",
@@ -36,7 +36,7 @@
     "updated_utc": "2026-12-16T19:35+00:00"
   },
   "eia_monthly_ethanol": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-18T01:03+00:00",
     "latest_key": "2026-09",
     "latest_obs": "September 2026",
@@ -48,7 +48,7 @@
     "updated_utc": "2026-12-18T01:03+00:00"
   },
   "eia_weekly_diesel": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-22T21:57+00:00",
     "latest_key": "2026-12-21",
     "latest_obs": "price of Monday Mon Dec 21, 2026",
@@ -60,7 +60,7 @@
     "updated_utc": "2026-12-22T21:57+00:00"
   },
   "eia_weekly_ethanol": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-23T22:13+00:00",
     "latest_key": "2026-12-18",
     "latest_obs": "week ending Fri Dec 18, 2026",
@@ -72,7 +72,7 @@
     "updated_utc": "2026-12-23T22:13+00:00"
   },
   "ers_cost_forecasts": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -85,7 +85,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_costs_returns": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11-10",
@@ -98,7 +98,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "ers_farm_income": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2026-12-02",
@@ -111,7 +111,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "ers_feed_grains": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-12T06:52+00:00",
     "latest_key": "2026-12-11",
     "latest_obs": "through 2026",
@@ -123,7 +123,7 @@
     "updated_utc": "2026-12-12T06:52+00:00"
   },
   "ers_oil_crops": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:32+00:00",
     "latest_key": "2026-03-23",
@@ -136,7 +136,7 @@
     "updated_utc": "2026-12-09T23:32+00:00"
   },
   "ers_wheat_costs": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-17T17:16+00:00",
     "latest_key": "2026-11-10",
     "latest_obs": "latest rows",
@@ -148,7 +148,7 @@
     "updated_utc": "2026-12-17T17:16+00:00"
   },
   "esr_weekly_by_country": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-23T22:11+00:00",
     "latest_key": "2026-12-17",
     "latest_obs": "week ending Thu Dec 17, 2026",
@@ -160,7 +160,7 @@
     "updated_utc": "2026-12-23T22:11+00:00"
   },
   "fgis_weekly_inspections": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-21T23:34+00:00",
     "latest_key": "2026-12-17",
     "latest_obs": "week ending Thu Dec 17, 2026",
@@ -172,7 +172,7 @@
     "updated_utc": "2026-12-21T23:34+00:00"
   },
   "fred_prime_rate": {
-    "checked_utc": "2026-12-25T19:32+00:00",
+    "checked_utc": "2026-12-25T22:12+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:39+00:00",
     "latest_key": "2026-11",
@@ -185,7 +185,7 @@
     "updated_utc": "2026-12-10T00:39+00:00"
   },
   "mmn_illinois_production_cost": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-24T19:55+00:00",
     "latest_key": "2026-12-21",
     "latest_obs": "report of Mon Dec 21, 2026",
@@ -197,7 +197,7 @@
     "updated_utc": "2026-12-24T19:55+00:00"
   },
   "mmn_indiana_grain_bids": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:12+00:00",
     "first_seen_utc": "2026-12-23T22:13+00:00",
     "latest_key": "2026-12-23",
     "latest_obs": "report of Wed Dec 23, 2026",
@@ -209,7 +209,7 @@
     "updated_utc": "2026-12-23T22:13+00:00"
   },
   "nass_acreage_detail": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-17T17:16+00:00",
     "latest_key": "2026-11-10",
     "latest_obs": "latest rows",
@@ -221,7 +221,7 @@
     "updated_utc": "2026-12-17T17:16+00:00"
   },
   "nass_land_values": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026",
@@ -234,7 +234,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_other_crops_planted": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-18T01:24+00:00",
     "latest_key": "2026-12-10",
     "latest_obs": "latest rows",
@@ -246,7 +246,7 @@
     "updated_utc": "2026-12-18T01:46+00:00"
   },
   "nass_price_indexes": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:47+00:00",
     "latest_key": "2025",
@@ -259,7 +259,7 @@
     "updated_utc": "2026-12-10T00:47+00:00"
   },
   "nass_soybean_crush": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:43+00:00",
     "latest_key": "2026-10",
@@ -272,7 +272,7 @@
     "updated_utc": "2026-12-10T00:43+00:00"
   },
   "nass_us_monthly_price": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2026-10",
@@ -285,7 +285,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_mya_price": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-10T00:07+00:00",
     "latest_key": "2025",
@@ -298,7 +298,7 @@
     "updated_utc": "2026-12-10T00:07+00:00"
   },
   "nass_us_planted_acres": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-16T21:04+00:00",
     "latest_key": "2026",
     "latest_obs": "2026 crop, year",
@@ -310,7 +310,7 @@
     "updated_utc": "2026-12-17T16:39+00:00"
   },
   "nass_us_production": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_backfilled": true,
     "first_seen_utc": "2026-12-09T23:31+00:00",
     "latest_key": "2026",
@@ -323,7 +323,7 @@
     "updated_utc": "2026-12-09T23:31+00:00"
   },
   "psd_country_balance": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-10T18:49+00:00",
     "latest_key": "2026-12",
     "latest_obs": "December 2026 PSD update",
@@ -335,7 +335,7 @@
     "updated_utc": "2026-12-10T18:49+00:00"
   },
   "usda_baseline_planted": {
-    "checked_utc": "2026-12-25T19:31+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-17T20:17+00:00",
     "latest_key": "2036",
     "latest_obs": "projections to 2036 (first projected crop 2027)",
@@ -347,7 +347,7 @@
     "updated_utc": "2026-12-17T20:17+00:00"
   },
   "wasde_us_balance": {
-    "checked_utc": "2026-12-25T19:30+00:00",
+    "checked_utc": "2026-12-25T22:11+00:00",
     "first_seen_utc": "2026-12-10T18:49+00:00",
     "latest_key": "2026-12",
     "latest_obs": "December 2026 WASDE",
@@ -359,7 +359,7 @@
     "updated_utc": "2026-12-10T18:49+00:00"
   },
   "worldbank_fertilizer": {
-    "checked_utc": "2026-12-25T19:32+00:00",
+    "checked_utc": "2026-12-25T22:12+00:00",
     "first_seen_utc": "2026-12-16T21:12+00:00",
     "latest_key": "2026-11",
     "latest_obs": "November 2026",
