@@ -284,7 +284,6 @@ period,million_lb,feedstock,series_id
 2026-07,816.0,"Soybean oil, biodiesel plants",PET.M_EPOOBDSOD_YIFBP_NUS_MMLB.M
 2026-08,775.0,"Soybean oil, biodiesel plants",PET.M_EPOOBDSOD_YIFBP_NUS_MMLB.M
 2026-09,779.0,"Soybean oil, biodiesel plants",PET.M_EPOOBDSOD_YIFBP_NUS_MMLB.M
-2026-10,843.0,"Soybean oil, biodiesel plants",PET.M_EPOOBDSOD_YIFBP_NUS_MMLB.M
 2021-01,,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
 2021-02,,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
 2021-03,,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
@@ -354,7 +353,6 @@ period,million_lb,feedstock,series_id
 2026-07,871.0,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
 2026-08,625.0,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
 2026-09,634.0,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
-2026-10,443.0,"Soybean oil, renewable diesel plants",PET.M_EPOOBDSOR_YIFBP_NUS_MMLB.M
 2021-01,109.0,Tallow,PET.M_EPOOBDFSTL_YIFBP_NUS_MMLB.M
 2021-02,102.0,Tallow,PET.M_EPOOBDFSTL_YIFBP_NUS_MMLB.M
 2021-03,119.0,Tallow,PET.M_EPOOBDFSTL_YIFBP_NUS_MMLB.M
@@ -494,4 +492,3 @@ period,million_lb,feedstock,series_id
 2026-07,610.0,Yellow grease (incl. used cooking oil),PET.M_EPOOBDFSYG_YIFBP_NUS_MMLB.M
 2026-08,607.0,Yellow grease (incl. used cooking oil),PET.M_EPOOBDFSYG_YIFBP_NUS_MMLB.M
 2026-09,619.0,Yellow grease (incl. used cooking oil),PET.M_EPOOBDFSYG_YIFBP_NUS_MMLB.M
-2026-10,660.0,Yellow grease (incl. used cooking oil),PET.M_EPOOBDFSYG_YIFBP_NUS_MMLB.M
